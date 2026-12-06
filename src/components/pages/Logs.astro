@@ -1,0 +1,399 @@
+---
+import type { LogEntry } from '@/data/logs';
+
+interface Props {
+  entries: LogEntry[];
+}
+
+const { entries } = Astro.props;
+const latestDate = entries[0]?.date ?? '';
+const dateParts = (date: string) => {
+  const [, month, day] = date.split('-').map(Number);
+  return { month, day };
+};
+const yearGroups = [...new Set(entries.map((entry) => entry.date.slice(0, 4)))].map(
+  (year) => ({
+    year,
+    entries: entries.filter((entry) => entry.date.startsWith(year)),
+  }),
+);
+---
+
+<div class="log-page">
+  <section class="log-overview">
+    <div class="log-overview-copy">
+      <span class="log-kicker">BUILD LOG</span>
+      <p>建站、改版、修 bug，和这个博客有关的小事都记在这里。</p>
+    </div>
+    <div class="log-stats">
+      <div>
+        <strong>{entries.length}</strong>
+        <span>条记录</span>
+      </div>
+      <i aria-hidden="true"></i>
+      <div>
+        <strong>{latestDate.replaceAll('-', '.')}</strong>
+        <span>最近更新</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="log-timeline">
+    {yearGroups.map((group) => (
+      <section class="log-year">
+        <header class="log-year-head">
+          <span>{group.year}</span>
+          <em>{group.entries.length} 条</em>
+        </header>
+
+        <div class="log-year-list">
+          {group.entries.map((entry) => {
+            const { month, day } = dateParts(entry.date);
+            const isLatest = entry.date === latestDate;
+            return (
+              <article class="log-entry" id={`log-${entry.date}`}>
+                <div class="log-date">
+                  <strong>{day}</strong>
+                  <span>{month}月</span>
+                </div>
+                <div class="log-axis" aria-hidden="true">
+                  <span class:list={['log-dot', { 'is-latest': isLatest }]}></span>
+                </div>
+                <div class="log-card">
+                  <div class="log-card-head">
+                    <h3>{entry.title}</h3>
+                    <div class="log-badges">
+                      <span class="log-tag">{entry.tag}</span>
+                      {isLatest && <span class="log-latest">最新</span>}
+                    </div>
+                  </div>
+                  {entry.summary && <p class="log-summary">{entry.summary}</p>}
+                  <ul class="log-items">
+                    {entry.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .log-page {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .log-overview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 26px;
+    background:
+      radial-gradient(
+        120% 150% at 0% 0%,
+        color-mix(in srgb, var(--efu-main) 16%, transparent),
+        transparent 62%
+      ),
+      var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 16px;
+    box-shadow: var(--efu-shadow-border);
+  }
+
+  .log-overview-copy {
+    min-width: 0;
+  }
+
+  .log-kicker {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: var(--efu-main);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
+
+  .log-overview-copy p {
+    margin: 0;
+    color: var(--efu-secondtext);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .log-stats {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .log-stats div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .log-stats strong {
+    color: var(--efu-fontcolor);
+    font-size: 1.05rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-stats span {
+    color: var(--efu-secondtext);
+    font-size: 10px;
+  }
+
+  .log-stats i {
+    width: 1px;
+    height: 28px;
+    background: var(--style-border);
+  }
+
+  .log-timeline {
+    margin-top: 26px;
+  }
+
+  .log-year + .log-year {
+    margin-top: 24px;
+  }
+
+  .log-year-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  .log-year-head span {
+    color: var(--efu-fontcolor);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .log-year-head em {
+    padding: 2px 8px;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    font-style: normal;
+    background: var(--efu-secondbg);
+    border-radius: 999px;
+  }
+
+  .log-year-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .log-entry {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .log-date {
+    display: flex;
+    flex: 0 0 48px;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-top: 18px;
+    color: var(--efu-secondtext);
+    line-height: 1;
+  }
+
+  .log-date strong {
+    color: var(--efu-fontcolor);
+    font-size: 1.3rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-date span {
+    margin-top: 3px;
+    font-size: 10px;
+  }
+
+  .log-axis {
+    position: relative;
+    display: flex;
+    flex: 0 0 28px;
+    justify-content: center;
+  }
+
+  .log-axis::before {
+    position: absolute;
+    top: 0;
+    bottom: -16px;
+    width: 2px;
+    content: '';
+    background: color-mix(in srgb, var(--efu-main) 22%, var(--style-border));
+  }
+
+  .log-entry:last-child .log-axis::before {
+    bottom: calc(100% - 31px);
+  }
+
+  .log-dot {
+    position: relative;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    margin-top: 24px;
+    background: var(--efu-card-bg);
+    border: 2px solid color-mix(in srgb, var(--efu-main) 45%, var(--style-border));
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--efu-card-bg);
+  }
+
+  .log-dot.is-latest {
+    background: var(--efu-main);
+    border-color: var(--efu-main);
+  }
+
+  .log-card {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 20px;
+    background: var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 13px;
+    box-shadow: var(--efu-shadow-border);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .log-card:hover {
+    border-color: color-mix(in srgb, var(--efu-main) 55%, var(--style-border));
+    box-shadow: var(--efu-shadow-main);
+    transform: translateX(3px);
+  }
+
+  .log-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .log-card-head h3 {
+    margin: 0;
+    color: var(--efu-fontcolor);
+    font-size: 1.02rem;
+    font-weight: 750;
+    line-height: 1.4;
+  }
+
+  .log-badges {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .log-tag,
+  .log-latest {
+    padding: 2px 7px;
+    font-size: 9px;
+    line-height: 1.6;
+    border-radius: 999px;
+  }
+
+  .log-tag {
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 11%, transparent);
+  }
+
+  .log-latest {
+    color: #fff;
+    background: var(--efu-main);
+  }
+
+  .log-summary {
+    margin: 7px 0 0;
+    color: var(--efu-secondtext);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .log-items {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .log-items li {
+    position: relative;
+    padding-left: 13px;
+    color: var(--efu-fontcolor);
+    font-size: 0.86rem;
+    line-height: 1.65;
+  }
+
+  .log-items li::before {
+    position: absolute;
+    top: 0.66em;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    content: '';
+    background: color-mix(in srgb, var(--efu-main) 55%, var(--efu-secondtext));
+    border-radius: 50%;
+  }
+
+  @media (max-width: 720px) {
+    .log-overview {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .log-stats {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .log-entry {
+      gap: 0;
+    }
+
+    .log-date {
+      flex-basis: 38px;
+    }
+
+    .log-axis {
+      flex-basis: 22px;
+    }
+
+    .log-card {
+      padding: 16px;
+    }
+
+    .log-card-head {
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .log-badges {
+      justify-content: flex-start;
+    }
+  }
+</style>

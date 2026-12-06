@@ -1,0 +1,743 @@
+---
+import type { Book } from '@/data/books';
+
+interface Props {
+  books: Book[];
+}
+
+const { books } = Astro.props;
+const categories = ['全部', ...new Set(books.map((book) => book.category))];
+const platforms = ['全部', ...new Set(books.map((book) => book.platform))];
+const statuses = ['全部', '已完结', '连载中'];
+const finishedCount = books.filter((book) => book.status === '已完结').length;
+const readingCount = books.filter((book) => book.status === '连载中').length;
+const platformKey = (platform: Book['platform']) =>
+  ({
+    起点中文网: 'qidian',
+    纵横中文网: 'zongheng',
+    番茄小说: 'fanqie',
+    其他平台: 'other',
+  })[platform] ?? 'other';
+const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
+  value === '全部'
+    ? books.length
+    : books.filter((book) => book[type] === value).length;
+---
+
+<div class="library-page" data-library>
+  <section class="library-hero">
+    <div class="library-hero-copy">
+      <span class="library-kicker">BOOKSHELF</span>
+      <h2>读过的故事，放在这里</h2>
+      <p>
+        共 {books.length} 本，已完结 {finishedCount} 本，连载中 {readingCount} 本。按阅读顺序整理，
+        支持按分类、平台和状态筛选。
+      </p>
+    </div>
+    <div class="library-hero-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
+        <path d="M4 5.5v16M8 7h8M8 11h6"></path>
+      </svg>
+    </div>
+  </section>
+
+  <section class="library-toolbar" aria-label="书单筛选">
+    <label class="library-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        type="search"
+        placeholder="搜索书名、作者或关键词"
+        autocomplete="off"
+        data-book-search
+      />
+      <button type="button" class="library-search-clear" data-book-clear hidden aria-label="清空搜索">
+        ×
+      </button>
+    </label>
+
+    <div class="library-filter-row">
+      <span class="library-filter-label">分类</span>
+      <div class="library-chips">
+        {categories.map((category) => (
+          <button
+            type="button"
+            class:list={['library-chip', { 'is-active': category === '全部' }]}
+            data-filter="category"
+            data-value={category}
+            aria-pressed={category === '全部' ? 'true' : 'false'}
+          >
+            {category}
+            <em>{countFor('category', category)}</em>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="library-filter-row">
+      <span class="library-filter-label">平台</span>
+      <div class="library-chips">
+        {platforms.map((platform) => (
+          <button
+            type="button"
+            class:list={['library-chip', { 'is-active': platform === '全部' }]}
+            data-filter="platform"
+            data-value={platform}
+            aria-pressed={platform === '全部' ? 'true' : 'false'}
+          >
+            {platform}
+            <em>{countFor('platform', platform)}</em>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="library-filter-row">
+      <span class="library-filter-label">状态</span>
+      <div class="library-chips">
+        {statuses.map((status) => (
+          <button
+            type="button"
+            class:list={['library-chip', { 'is-active': status === '全部' }]}
+            data-filter="status"
+            data-value={status}
+            aria-pressed={status === '全部' ? 'true' : 'false'}
+          >
+            {status}
+            <em>{countFor('status', status)}</em>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="library-result">
+      <span><strong data-book-count>{books.length}</strong> 本在架</span>
+      <span class="library-filter-note" data-book-filter-note></span>
+      <button type="button" class="library-reset" data-book-reset>重置筛选</button>
+    </div>
+  </section>
+
+  <div class="library-grid">
+    {books.map((book) => {
+      const key = platformKey(book.platform);
+      const searchText = [
+        book.title,
+        book.author,
+        book.category,
+        book.subcategory,
+        book.platform,
+        book.description,
+      ].join(' ');
+      return (
+        <a
+          class="library-card"
+          href={book.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-book-card
+          data-category={book.category}
+          data-platform={book.platform}
+          data-status={book.status}
+          data-search={searchText}
+        >
+          <div class="library-cover-wrap">
+            <img
+              class="library-cover inline-img no-lightbox"
+              src={book.cover}
+              alt={`${book.title} 封面`}
+              loading="lazy"
+              decoding="async"
+            />
+            <span class:list={['library-platform', `platform-${key}`]}>
+              {book.platform}
+            </span>
+          </div>
+          <div class="library-info">
+            <div class="library-title-row">
+              <h3>{book.title}</h3>
+              <span
+                class:list={[
+                  'library-status',
+                  { 'is-reading': book.status === '连载中' },
+                ]}
+              >
+                {book.status}
+              </span>
+            </div>
+            <p class="library-author">{book.author}</p>
+            <p class="library-desc">{book.description}</p>
+            <div class="library-tags">
+              <span>{book.category}</span>
+              {book.subcategory && <span>{book.subcategory}</span>}
+            </div>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+
+  <div class="library-empty" data-book-empty hidden>
+    <strong>没有找到对应的书</strong>
+    <span>换个关键词，或者重置筛选试试。</span>
+    <button type="button" data-book-reset>清空筛选</button>
+  </div>
+</div>
+
+<script>
+  type FilterKey = 'category' | 'platform' | 'status';
+  const root = document.querySelector<HTMLElement>('[data-library]');
+  if (root) {
+    const state: Record<FilterKey, string> & { q: string } = {
+      category: '全部',
+      platform: '全部',
+      status: '全部',
+      q: '',
+    };
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-book-card]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const search = root.querySelector<HTMLInputElement>('[data-book-search]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-book-clear]')!;
+    const count = root.querySelector<HTMLElement>('[data-book-count]')!;
+    const note = root.querySelector<HTMLElement>('[data-book-filter-note]')!;
+    const empty = root.querySelector<HTMLElement>('[data-book-empty]')!;
+    const resets = [...root.querySelectorAll<HTMLButtonElement>('[data-book-reset]')];
+
+    const apply = () => {
+      const q = state.q.trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const matches =
+          (state.category === '全部' || card.dataset.category === state.category) &&
+          (state.platform === '全部' || card.dataset.platform === state.platform) &&
+          (state.status === '全部' || card.dataset.status === state.status) &&
+          (!q || (card.dataset.search || '').toLowerCase().includes(q));
+
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      count.textContent = String(visible);
+      empty.hidden = visible !== 0;
+      clear.hidden = !state.q;
+
+      const labels: string[] = [];
+      if (state.category !== '全部') labels.push(`分类：${state.category}`);
+      if (state.platform !== '全部') labels.push(`平台：${state.platform}`);
+      if (state.status !== '全部') labels.push(`状态：${state.status}`);
+      note.textContent = labels.length ? `· ${labels.join(' / ')}` : '';
+
+      buttons.forEach((button) => {
+        const group = button.dataset.filter as FilterKey | undefined;
+        if (!group) return;
+        const active = state[group] === button.dataset.value;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const group = button.dataset.filter as FilterKey | undefined;
+        if (!group) return;
+        state[group] = button.dataset.value ?? '全部';
+        apply();
+      });
+    });
+
+    search.addEventListener('input', () => {
+      state.q = search.value;
+      apply();
+    });
+
+    clear.addEventListener('click', () => {
+      state.q = '';
+      search.value = '';
+      search.focus();
+      apply();
+    });
+
+    resets.forEach((button) => {
+      button.addEventListener('click', () => {
+        state.category = '全部';
+        state.platform = '全部';
+        state.status = '全部';
+        state.q = '';
+        search.value = '';
+        apply();
+      });
+    });
+
+    apply();
+  }
+</script>
+
+<style>
+  .library-page {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .library-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 28px;
+    background:
+      radial-gradient(
+        120% 150% at 0% 0%,
+        color-mix(in srgb, var(--efu-main) 15%, transparent),
+        transparent 60%
+      ),
+      var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 16px;
+    box-shadow: var(--efu-shadow-border);
+  }
+
+  .library-kicker {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: var(--efu-main);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
+
+  .library-hero h2 {
+    margin: 0 0 7px;
+    color: var(--efu-fontcolor);
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .library-hero p {
+    max-width: 640px;
+    margin: 0;
+    color: var(--efu-secondtext);
+    font-size: 0.86rem;
+    line-height: 1.7;
+  }
+
+  .library-hero-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 12%, transparent);
+    border-radius: 18px;
+  }
+
+  .library-hero-mark svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .library-toolbar {
+    margin-top: 16px;
+    padding: 18px 20px;
+    background: var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 14px;
+    box-shadow: var(--efu-shadow-border);
+  }
+
+  .library-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    background: var(--efu-secondbg);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: text;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .library-search:focus-within {
+    border-color: var(--efu-main);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--efu-main) 10%, transparent);
+  }
+
+  .library-search > svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--efu-secondtext);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .library-search input {
+    min-width: 0;
+    flex: 1;
+    padding: 0;
+    color: var(--efu-fontcolor);
+    font: inherit;
+    font-size: 0.88rem;
+    background: transparent;
+    border: 0;
+    outline: 0;
+  }
+
+  .library-search input::placeholder {
+    color: var(--efu-secondtext);
+  }
+
+  .library-search-clear {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    color: var(--efu-secondtext);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .library-search-clear:hover {
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 10%, transparent);
+  }
+
+  .library-filter-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 13px;
+  }
+
+  .library-filter-label {
+    flex: 0 0 34px;
+    padding-top: 5px;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+  }
+
+  .library-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .library-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    line-height: 1.4;
+    cursor: pointer;
+    background: var(--efu-secondbg);
+    border: 1px solid var(--style-border-always);
+    border-radius: 999px;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .library-chip em {
+    color: inherit;
+    font-size: 9px;
+    font-style: normal;
+    opacity: 0.62;
+  }
+
+  .library-chip:hover {
+    color: var(--efu-main);
+    border-color: color-mix(in srgb, var(--efu-main) 55%, var(--style-border));
+  }
+
+  .library-chip.is-active {
+    color: #fff;
+    background: var(--efu-main);
+    border-color: var(--efu-main);
+  }
+
+  .library-result {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding-top: 12px;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    border-top: 1px dashed var(--style-border);
+  }
+
+  .library-result strong {
+    color: var(--efu-main);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .library-filter-note {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .library-reset {
+    margin-left: auto;
+    padding: 0;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+  }
+
+  .library-reset:hover {
+    color: var(--efu-main);
+  }
+
+  .library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px;
+    margin: 18px 0 40px;
+  }
+
+  .library-card {
+    display: flex;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px;
+    color: inherit;
+    text-decoration: none;
+    background: var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 13px;
+    box-shadow: var(--efu-shadow-border);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .library-card:hover {
+    border-color: color-mix(in srgb, var(--efu-main) 55%, var(--style-border));
+    box-shadow: var(--efu-shadow-main);
+    transform: translateY(-3px);
+  }
+
+  .library-card[hidden],
+  .library-empty[hidden] {
+    display: none;
+  }
+
+  .library-cover-wrap {
+    position: relative;
+    flex: 0 0 88px;
+    align-self: flex-start;
+  }
+
+  .library-cover {
+    display: block;
+    width: 88px;
+    height: 122px;
+    object-fit: cover;
+    background: var(--efu-secondbg);
+    border-radius: 8px;
+  }
+
+  .library-cover-wrap .img-alt {
+    display: none;
+  }
+
+  .library-platform {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    max-width: calc(100% - 10px);
+    padding: 2px 5px;
+    overflow: hidden;
+    color: #fff;
+    font-size: 8px;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: rgb(0 0 0 / 58%);
+    border-radius: 5px;
+    backdrop-filter: blur(4px);
+  }
+
+  .library-info {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .library-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .library-title-row h3 {
+    min-width: 0;
+    margin: 0;
+    color: var(--efu-fontcolor);
+    font-size: 0.98rem;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .library-status {
+    flex: none;
+    padding: 2px 6px;
+    color: var(--efu-secondtext);
+    font-size: 8px;
+    line-height: 1.5;
+    background: var(--efu-secondbg);
+    border-radius: 999px;
+  }
+
+  .library-status.is-reading {
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 11%, transparent);
+  }
+
+  .library-author {
+    margin: 3px 0 0;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+  }
+
+  .library-desc {
+    display: -webkit-box;
+    margin: 8px 0 0;
+    overflow: hidden;
+    color: var(--efu-fontcolor);
+    font-size: 11px;
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .library-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: auto;
+    padding-top: 9px;
+  }
+
+  .library-tags span {
+    padding: 2px 7px;
+    color: var(--efu-main);
+    font-size: 9px;
+    line-height: 1.5;
+    background: color-mix(in srgb, var(--efu-main) 9%, transparent);
+    border-radius: 999px;
+  }
+
+  .library-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 40px;
+    padding: 52px 20px;
+    color: var(--efu-secondtext);
+    text-align: center;
+    background: var(--efu-card-bg);
+    border: 1px dashed var(--style-border);
+    border-radius: 14px;
+  }
+
+  .library-empty strong {
+    color: var(--efu-fontcolor);
+    font-size: 0.95rem;
+  }
+
+  .library-empty span {
+    font-size: 0.8rem;
+  }
+
+  .library-empty button {
+    margin-top: 8px;
+    padding: 6px 12px;
+    color: var(--efu-main);
+    font-size: 11px;
+    cursor: pointer;
+    background: color-mix(in srgb, var(--efu-main) 10%, transparent);
+    border: 0;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 720px) {
+    .library-hero {
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .library-hero-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+
+    .library-hero-mark svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .library-toolbar {
+      padding: 15px;
+    }
+
+    .library-filter-row {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .library-filter-label {
+      flex-basis: auto;
+      padding-top: 0;
+    }
+
+    .library-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .library-card {
+      padding: 12px;
+    }
+
+    .library-cover-wrap {
+      flex-basis: 80px;
+    }
+
+    .library-cover {
+      width: 80px;
+      height: 112px;
+    }
+  }
+</style>
