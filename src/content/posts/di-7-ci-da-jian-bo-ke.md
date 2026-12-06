@@ -2,7 +2,7 @@
 title: "第7次搭建博客"
 date: 2026-08-30T00:00:00+08:00
 description: "从 Hexo 到 Astro，第七次重建博客的记录。"
-cover: "https://img.liuranblog.top/file/1789225720795_1.avif"
+cover: "https://img.liuranblog.top/file/1796568518535_post_0.png"
 categories: ["闲聊"]
 tags: ["闲聊"]
 slug: "di-7-ci-da-jian-bo-ke"
