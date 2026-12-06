@@ -1,131 +1,85 @@
 import type { AboutData } from '@/types/about';
 
-const about = {
-  title: 'About Solitude',
+const about: AboutData = {
+  title: '流然',
   sections: [
     {
       type: 'intro',
-      greeting: 'Hello, welcome to Solitude',
-      name_prefix: 'This is',
-      name: 'Solitude',
-      description: 'An Astro theme for stories and ideas.',
+      greeting: '你好，我是',
+      name_prefix: '',
+      name: '流然',
+      description: '一名学生、独立开发者',
       pursuit: {
-        label: 'Our focus',
-        lines: ['Make room', 'for your story'],
-        rotating_words: ['Fast', 'Reliable', 'Native', 'Extensible'],
+        label: '追求',
+        lines: ['源于热爱而去', '感受生活'],
+        rotating_words: ['学习', '生活', '程序', '体验'],
       },
     },
     {
       type: 'skills_career',
       skills: {
-        label: 'The toolkit',
-        title: 'From words to pages',
+        label: '技能',
+        title: '开启创造力',
         items: [
-          {
-            name: 'Astro',
-            icon: 'lucide:zap',
-            color: '#ff4088',
-          },
-          {
-            name: 'Astro Components',
-            icon: 'lucide:code',
-            color: '#00add8',
-          },
-          {
-            name: 'TypeScript',
-            icon: 'simple-icons:typescript',
-            color: '#3178c6',
-          },
-          {
-            name: 'CSS',
-            icon: 'simple-icons:css',
-            color: '#264de4',
-          },
-          {
-            name: 'Markdown',
-            icon: 'simple-icons:markdown',
-            color: '#111827',
-          },
-          {
-            name: 'Vite',
-            icon: 'lucide:settings',
-            color: '#7c3aed',
-          },
-          {
-            name: 'Taxonomies',
-            icon: 'lucide:tags',
-            color: '#16a34a',
-          },
-          {
-            name: 'Search',
-            icon: 'lucide:search',
-            color: '#f59e0b',
-          },
-          {
-            name: 'RSS',
-            icon: 'lucide:rss',
-            color: '#f26522',
-          },
-          {
-            name: 'Accessibility',
-            icon: 'lucide:accessibility',
-            color: '#8b5cf6',
-          },
-          {
-            name: 'Performance',
-            icon: 'lucide:gauge',
-            color: '#059669',
-          },
-          {
-            name: 'Git',
-            icon: 'simple-icons:git',
-            color: '#f05032',
-          },
+          { name: 'Java', image: '/img/skills/java.jpg', color: '#fff' },
+          { name: 'Docker', image: '/img/skills/docker.png', color: '#57b6e6' },
+          { name: 'Photoshop', image: '/img/skills/photoshop.png', color: '#4082c3' },
+          { name: 'Node', image: '/img/skills/node.svg', color: '#333' },
+          { name: 'Webpack', image: '/img/skills/webpack.png', color: '#2e3a41' },
+          { name: 'Pinia', image: '/img/skills/pinia.svg', color: '#fff' },
+          { name: 'Python', image: '/img/skills/python.png', color: '#fff' },
+          { name: 'Vite', image: '/img/skills/vite.svg', color: '#937df7' },
+          { name: 'Flutter', image: '/img/skills/flutter.png', color: '#4499e4' },
+          { name: 'Vue', image: '/img/skills/vue.png', color: '#b8f0ae' },
+          { name: 'CSS3', image: '/img/skills/css3.png', color: '#2c51db' },
+          { name: 'JS', image: '/img/skills/js.png', color: '#f7cb4f' },
+          { name: 'HTML', image: '/img/skills/html.png', color: '#e9572b' },
+          { name: 'Git', image: '/img/skills/git.webp', color: '#df5b40' },
+          { name: 'Minecraft', icon: 'lucide:pickaxe', color: '#323232' },
+          { name: 'Apifox', image: '/img/skills/apifox.png', color: '#e65164' },
         ],
       },
       career: {
-        label: 'The journey',
-        title: 'Always evolving',
+        label: '经历',
+        title: '正在书写',
         summary: [
-          {
-            name: '2023, Solitude demo',
-            color: '#425aef',
-          },
-          {
-            name: '2026, Native Astro',
-            color: '#ff4088',
-          },
-          {
-            name: 'Today, growing together',
-            color: '#16a34a',
-          },
+          { name: '学生', color: '#425aef' },
+          { name: '独立开发者', color: '#4c9e45' },
+          { name: 'Minecraft Mod 开发', color: '#e6a23c' },
         ],
         timeline: {
           start: 2023,
-          end: 2027,
-          start_label: 2023,
-          end_label: 'Next',
-          track_label: 'SOLITUDE',
-          aria_label:
-            'Solitude timeline from the original demo to a native Astro theme',
+          end: 2026,
+          start_label: '2023',
+          end_label: '2026',
+          track_label: '成长轨迹',
           events: [
             {
-              label: 'First demo',
+              label: '开始写博客',
               from: 2023,
-              to: 2025,
+              to: 2024,
+              period: '2023 — 2024',
               color: '#425aef',
             },
             {
-              label: 'Move to Astro',
-              from: 2025,
-              to: 2026,
-              color: '#ff4088',
+              label: '独立开发',
+              from: 2024,
+              to: 2025,
+              period: '2024 — 2025',
+              color: '#4c9e45',
             },
             {
-              label: 'Keep improving',
+              label: '星屹工作室',
+              from: 2025,
+              to: 2026,
+              period: '2025 — 2026',
+              color: '#e6a23c',
+            },
+            {
+              label: 'StoneAdventure-JE',
               from: 2026,
-              to: 2027,
-              color: '#16a34a',
+              period: '2026 —',
+              color: '#8b5cf6',
             },
           ],
         },
@@ -134,37 +88,37 @@ const about = {
     {
       type: 'personality_photo',
       personality: {
-        label: 'Personality',
-        title: 'Protagonist',
-        type: 'ENFJ-A',
-        color: '#56ad83',
-        image: '/img/demo/about/personality-enfj-v2.png',
-        image_alt: 'Low-poly illustration of a protagonist holding a sword',
+        label: '性格',
+        title: '活动家',
+        type: 'ENFP-T',
+        color: '#357ef5',
+        image: '/img/about/personality-enfp.png',
+        image_alt: 'ENFP-T',
         link: {
-          text: 'Explore the Protagonist profile',
-          url: 'https://www.16personalities.com/enfj-personality',
+          text: '16personalities',
+          url: 'https://www.16personalities.com/ch/enfp-人格',
           external: true,
         },
       },
       photo: {
-        image: '/img/brand/creative-space.webp',
-        alt: 'Paper-cut creative workspace with a notebook and paper airplane',
-        badge: '/img/brand/paper-plane-badge.webp',
+        image: '/img/about/myphoto.webp',
+        alt: '流然的照片',
+        badge: '/img/logo.webp',
       },
     },
     {
       type: 'values',
       motto: {
-        label: 'A little motto',
-        prefix: 'Stay curious.',
-        content: 'Keep creating.',
+        label: '座右铭',
+        prefix: '天行有常，',
+        content: '人心无住。',
       },
       expertise: {
-        label: 'What we do',
-        prefix: 'Built for',
-        specialist: 'great reading',
-        content: 'Thoughtful',
-        level: 'details',
+        label: '现状',
+        prefix: '星屹工作室成员',
+        specialist: '',
+        content: '参与 StoneCraft-JE 的维护与 StoneAdventure-JE 的开发',
+        level: '',
       },
     },
     {
@@ -172,72 +126,81 @@ const about = {
       items: [
         {
           variant: 'game',
-          label: 'Off the clock',
-          title: 'League of Legends',
-          background: '/img/demo/about/game-aram-v2.webp',
+          label: '爱好游戏',
+          title: 'Minecraft',
+          subtitle: 'UID: Liuran2024',
+          background: '/img/about/game.webp',
+          color: '#4c9e45',
           mode: {
-            name: 'ARAM',
-            tooltip: 'All Random All Mid',
-            image: '/img/demo/about/mode-aram-v2.webp',
+            name: 'Minecraft',
+            image: '/img/skills/minecraft.svg',
+            tooltip: 'Minecraft',
           },
-          heroes: [
-            {
-              name: 'Twitch',
-              image: '/img/demo/about/hero-twitch-v2.webp',
-            },
-            {
-              name: 'Neeko',
-              image: '/img/demo/about/hero-neeko-v2.webp',
-            },
-            {
-              name: 'Hwei',
-              image: '/img/demo/about/hero-hwei-v2.webp',
-            },
-            {
-              name: 'Mel',
-              image: '/img/demo/about/hero-mel-v2.webp',
-            },
-            {
-              name: 'Smolder',
-              image: '/img/demo/about/hero-smolder-v2.webp',
-            },
-            {
-              name: 'Aurelion Sol',
-              image: '/img/demo/about/hero-aurelion-sol-v2.webp',
-            },
-          ],
-          right_text: 'One more game',
-          right_tip: 'A few favorite champions for a quick match',
+          right_text: '保持热爱',
+          right_tip: '在方块世界里继续折腾',
         },
         {
           variant: 'media',
-          label: 'On repeat',
-          title_lines: ['Rap, folk,', 'and pop'],
-          subtitle: 'A soundtrack for an afternoon of writing',
-          background: '/img/demo/about/music-listening-v2.webp',
+          label: '爱好小说',
+          title_lines: ['遮天 · 雪中', '诡秘之主'],
+          subtitle: '最近在追的书',
+          background: '/img/books/book-08.webp',
+          color: '#425aef',
+          right_text: '20 本',
+          right_tip: '书单持续更新',
           button: {
-            text: 'Explore more',
-            url: '/archives/',
-            icon: 'lucide:circle-chevron-right',
-            external: false,
+            text: '查看书单',
+            url: '/zbook/',
+            icon: 'lucide:book-open',
           },
         },
       ],
     },
     {
+      type: 'stats_profile',
+      statistics: {
+        label: '站点数据',
+        title: '持续记录',
+        metrics: [
+          { label: '文章', field: 'posts', fallback: '6' },
+          { label: '分类', field: 'categories', fallback: '4' },
+          { label: '标签', field: 'tags', fallback: '10' },
+        ],
+        button: {
+          url: '/archives/',
+          text: '浏览文章',
+        },
+      },
+      location: {
+        label: '坐标',
+        title: '中国，郑州',
+        map_light: '/img/map/map_light.webp',
+        map_dark: '/img/map/map_dark.webp',
+      },
+      profile: {
+        label: '档案',
+        title: '关于我',
+        items: [
+          { icon: 'lucide:cake', label: '生日', value: '2010' },
+          { icon: 'lucide:school', label: '学校', value: '郑州一中' },
+          { icon: 'lucide:book-marked', label: '年级', value: '高二' },
+          { icon: 'lucide:badge-check', label: '身份', value: '学生 / 独立开发者' },
+        ],
+      },
+    },
+    {
       type: 'story',
-      label: 'Our story',
-      title: 'Why Solitude?',
-      content: `Solitude is a place to collect ideas and tell stories at your own pace. Each post deserves a clear structure, comfortable reading, and a home where it can be found again.
+      label: '关于本站',
+      title: '为什么是流然博客？',
+      content: `
+从 2023 年开始折腾博客，写过 Hexo，也换过不少主题。每一次重建，都是把散落在各处的想法重新收拢起来的过程。
 
-The Astro edition keeps the familiar visual style while using content collections, Astro components, and a static build pipeline. Node.js powers development and builds; the generated website can be served by a static host.
+现在这里使用 **Astro + Solitude**，页面更轻，打开更快。内容还是那些内容：学习记录、生活碎片、一些不太成熟的技术折腾，以及 Minecraft 模组开发里的踩坑笔记。
 
-This demo is a working starting point. Replace its stories and sample profile with your own, then explore the homepage, posts, friends, equipment, and short updates. Comments and online music are available when you choose to configure them.
-
-Solitude keeps improving around **reading, accessibility, performance, and long-term maintenance**. The features are here to support what you want to share.
+如果你也在做类似的事情，欢迎通过友链或邮箱找我聊聊。
 `,
     },
   ],
-} satisfies AboutData;
+};
 
 export default about;

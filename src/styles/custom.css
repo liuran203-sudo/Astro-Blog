@@ -1,1 +1,200 @@
 /* Site overrides load after the theme. Keep personal customizations here. */
+
+/* 书单 */
+.book-shelf-note {
+  color: var(--efu-secondtext);
+  margin: 8px 0 20px;
+}
+
+.book-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 20px 0 32px;
+}
+
+.book-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--efu-card-bg);
+  box-shadow: var(--efu-shadow-border);
+  text-decoration: none;
+  color: inherit;
+  border-bottom: none;
+  font-weight: 400;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--efu-shadow-main);
+}
+
+.book-cover {
+  width: 88px;
+  height: 118px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  background: var(--efu-secondbg, #f2f2f2);
+}
+
+.book-card .img-alt {
+  display: none;
+}
+
+.book-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.book-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.book-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--efu-secondtext);
+}
+
+.book-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--efu-fontcolor);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-tags {
+  margin: auto 0 0;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.book-tags span {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--efu-main) 12%, transparent);
+  color: var(--efu-main);
+}
+
+/* CPU 资料库 */
+.cpu-index-note {
+  color: var(--efu-secondtext);
+}
+
+.cpu-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.cpu-index-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--efu-card-bg);
+  box-shadow: var(--efu-shadow-border);
+  text-decoration: none;
+  color: inherit;
+  border-bottom: none;
+  font-weight: 400;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.cpu-index-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--efu-shadow-main);
+}
+
+.cpu-index-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.cpu-index-card p {
+  margin: 0;
+  color: var(--efu-secondtext);
+  font-size: 0.9rem;
+}
+
+.cpu-index-card span {
+  color: var(--efu-main);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .book-shelf {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 关于页细节 */
+#about-page .skills-marquee {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+#about-page .about-profile-list {
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+
+#about-page .about-profile-list > div {
+  padding: 0.5rem 0.7rem;
+}
+
+#about-page .about-story {
+  min-height: 300px;
+}
+
+/* 友链页顶部头像墙 */
+body[data-type="links"] .flink#banners {
+  background:
+    radial-gradient(
+      120% 90% at 12% 0%,
+      color-mix(in srgb, var(--efu-main) 18%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--efu-main) 7%, var(--efu-card-bg)),
+      var(--efu-card-bg)
+    );
+}
+
+body[data-type="links"] .flink .tags-group-all.nowrapMove {
+  padding-bottom: 3rem;
+}
+
