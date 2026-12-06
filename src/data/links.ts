@@ -9,26 +9,16 @@ const links: LinksData = {
       type: 'card',
       link_list: [
         {
-          name: 'Hexo',
-          link: 'https://hexo.io/zh-tw/',
-          avatar:
-            'https://d33wubrfki0l68.cloudfront.net/6657ba50e702d84afb32fe846bed54fba1a77add/827ae/logo.svg',
-          topimg:
-            'https://d33wubrfki0l68.cloudfront.net/6657ba50e702d84afb32fe846bed54fba1a77add/827ae/logo.svg',
-          descr: '快速、简单且强大的网站框架',
-        },
-        {
-          name: 'Anzhiyu 主题',
-          link: 'https://hexo.anheyu.com/',
-          avatar: 'https://npm.elemecdn.com/anzhiyu-blog-static@1.0.4/img/avatar.jpg',
-          topimg:
-            'https://npm.elemecdn.com/anzhiyu-theme-static@1.1.6/img/blog.anheyu.com.jpg',
-          descr: '生活明朗，万物可爱',
+          name: 'Astro',
+          link: 'https://astro.build/',
+          avatar: '/img/brand/astro.svg',
+          topimg: '/img/brand/astro.svg',
+          descr: '现代静态站点框架，内容优先、默认零 JS',
         },
         {
           name: 'Solitude',
           link: 'https://solitude.js.org/',
-          avatar: '/img/logo.webp',
+          avatar: '/img/brand/solitude.svg',
           topimg: '/img/brand/solitude-banner.webp',
           descr: 'Astro 主题，快速、优雅、功能丰富',
         },

@@ -126,6 +126,27 @@
   box-shadow: var(--efu-shadow-main);
 }
 
+.cpu-index-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  color: var(--efu-main);
+  background: color-mix(in srgb, var(--efu-main) 11%, transparent);
+  border-radius: 14px;
+}
+
+.cpu-index-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .cpu-index-card h3 {
   margin: 0;
   font-size: 1.15rem;

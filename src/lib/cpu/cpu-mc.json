@@ -1,0 +1,1622 @@
+{
+  "title": "手机处理器",
+  "description": "移动端 SoC，手机芯片参数、制程、跑分、发布时间，苹果A系列跑分为GeekBench，天玑/晓龙/玄戒为安兔兔,资料来自网络。如有遗漏请联系我",
+  "brands": [
+    {
+      "name": "高通骁龙",
+      "icon": "fas fa-microchip",
+      "chips": [
+        {
+          "name": "骁龙 8Elite Extreme Gen6",
+          "process": "2nm",
+          "cores": "2+3+3 核",
+          "freq": "5.0+4.0+3.74Ghz",
+          "gpu": "Adreno 850",
+          "release": "2026-09",
+          "score": "待补充",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 8Elite Gen6",
+          "process": "2nm",
+          "cores": "待补充",
+          "freq": "待补充",
+          "gpu": "待补充",
+          "release": "2026-09",
+          "score": "待补充",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 8Gen5",
+          "process": "3nm",
+          "cores": "2+6 核",
+          "freq": "3.8+3.32GHz",
+          "gpu": "Adreno 840",
+          "release": "2025-09",
+          "score": "1933243",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 8Elite Gen5",
+          "process": "3nm",
+          "cores": "2+6 核",
+          "freq": "4.6+3.62GHz",
+          "gpu": "Adreno 840",
+          "release": "2025-09",
+          "score": "2449060",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 8sGen4",
+          "process": "3nm",
+          "cores": "1+3+2+2 核",
+          "freq": "3.2+3.0+2.8+2.02GHz",
+          "gpu": "Adreno 800",
+          "release": "2025-04",
+          "score": "1416433",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 8Elite",
+          "process": "3nm",
+          "cores": "2+6 核",
+          "freq": "4.32+3.53GHz",
+          "gpu": "Adreno 830",
+          "release": "2024-10",
+          "score": "1990417",
+          "desc": "被天玑9300+打急的产物"
+        },
+        {
+          "name": "骁龙 8sGen3",
+          "process": "4nm",
+          "cores": "1+4+3 核",
+          "freq": "3+2.8+2.0GHz",
+          "gpu": "Adreno 735",
+          "release": "2024-03",
+          "score": "1023936",
+          "desc": ""
+        },
+        {
+          "name": "骁龙 8Gen3",
+          "process": "4nm",
+          "cores": "1+3+2+2 核",
+          "freq": "3.3+3.2+3+2.3GHz",
+          "gpu": "Adreno 750",
+          "release": "2023-10",
+          "score": "1372529",
+          "desc": ""
+        },
+        {
+          "name": "骁龙 8Gen2",
+          "process": "4nm",
+          "cores": "1+2+2+3 核",
+          "freq": "3.2+2.8+2.8+2GHz",
+          "gpu": "Adreno 740",
+          "release": "2022-11",
+          "score": "952809",
+          "desc": ""
+        },
+        {
+          "name": "骁龙 8+Gen1",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.2+2.5+1.8GHz",
+          "gpu": "Adreno 730",
+          "release": "2022-05",
+          "score": "728767",
+          "desc": "救火英雄"
+        },
+        {
+          "name": "骁龙 8Gen1",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3+2.5+1.8GHz",
+          "gpu": "Adreno 730",
+          "release": "2021-11",
+          "score": "655840",
+          "desc": "火龙王Pro"
+        },
+        {
+          "name": "骁龙 888+",
+          "process": "5nm",
+          "cores": "1+3+4 核",
+          "freq": "3+2.42+1.8GHz",
+          "gpu": "Adreno 660",
+          "release": "2020-12",
+          "score": "609011",
+          "desc": "火龙王"
+        },
+        {
+          "name": "骁龙 870",
+          "process": "7nm",
+          "cores": "1+3+4 核",
+          "freq": "3.2+2.42+1.8GHz",
+          "gpu": "Adreno 650-645MHz",
+          "release": "2020-12",
+          "score": "587845",
+          "desc": "一代神U"
+        },
+        {
+          "name": "骁龙 888",
+          "process": "5nm",
+          "cores": "1+3+4 核",
+          "freq": "2.84+2.42+1.8GHz",
+          "gpu": "Adreno 660",
+          "release": "2020-12",
+          "score": "598064",
+          "desc": "火龙降世，小米最严厉的父亲，有着炎龙侠之称号"
+        },
+        {
+          "name": "骁龙 865+",
+          "process": "7nm",
+          "cores": "1+3+4 核",
+          "freq": "3.1+2.42+1.8GHz",
+          "gpu": "Adreno 650-545MHz",
+          "release": "2020-07",
+          "score": "585852",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 865",
+          "process": "7nm",
+          "cores": "1+3+4 核",
+          "freq": "2.84+2.42+1.8GHz",
+          "gpu": "Adreno 640-587MHz",
+          "release": "2019-12",
+          "score": "555091",
+          "desc": "一代神U"
+        },
+        {
+          "name": "骁龙 855+",
+          "process": "7nm",
+          "cores": "1+3+4 核",
+          "freq": "2.96+2.42+1.8GHz",
+          "gpu": "Adreno 640-675MHz",
+          "release": "2019-07",
+          "score": "436738",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 860",
+          "process": "7nm",
+          "cores": "1+3+4 核",
+          "freq": "2.96+2.42+1.8GHz",
+          "gpu": "Adreno 640-675MHz",
+          "release": "2019-07",
+          "score": "417652",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 855",
+          "process": "7nm",
+          "cores": "1+3+4 核",
+          "freq": "2.84+2.42+1.8GHz",
+          "gpu": "Adreno 640-585MHz",
+          "release": "2018-12",
+          "score": "429777",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 845",
+          "process": "10nm",
+          "cores": "4+4 核",
+          "freq": "2.8+1.8GHz",
+          "gpu": "Adreno 630-710MHz",
+          "release": "2017-12",
+          "score": "317455",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 835",
+          "process": "10nm",
+          "cores": "4+4 核",
+          "freq": "2.45+1.9GHz",
+          "gpu": "Adreno 540-710MHz",
+          "release": "2016-10",
+          "score": "253008",
+          "desc": "一代神U"
+        },
+        {
+          "name": "骁龙 821(MSM8996Pro-AC)",
+          "process": "14nm",
+          "cores": "2+2 核",
+          "freq": "2.342+2.188GHz",
+          "gpu": "Adreno 530-653MHz",
+          "release": "2016-10",
+          "score": "190965",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 820",
+          "process": "14nm",
+          "cores": "2+2 核",
+          "freq": "2.15+1.593GHz",
+          "gpu": "Adreno 530-624MHz",
+          "release": "2015-12",
+          "score": "190169",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 810",
+          "process": "20nm",
+          "cores": "4+4 核",
+          "freq": "2.0+1.5GHz",
+          "gpu": "Adreno 430-600MHz",
+          "release": "2014-04",
+          "score": "58338",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 808",
+          "process": "20nm",
+          "cores": "2+4 核",
+          "freq": "1.82+1.44GHz",
+          "gpu": "Adreno 418-600MHz",
+          "release": 2014,
+          "score": "71432",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 800",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "2.36GHz",
+          "gpu": "Adreno 330-578MHz",
+          "release": 2013,
+          "score": "未知",
+          "desc": "晓龙8系列!"
+        },
+        {
+          "name": "骁龙 7Gen4",
+          "process": "4nm",
+          "cores": "1+4+3 核",
+          "freq": "2.8+2.4+1.8GHz",
+          "gpu": "Adreno 730",
+          "release": "2025-05",
+          "score": "738579",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 7sGen3",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "2.5+2.4+1.8GHz",
+          "gpu": "Adreno 810",
+          "release": "2024-08",
+          "score": "572667",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 7+Gen3",
+          "process": "4nm",
+          "cores": "1+4+3 核",
+          "freq": "2.8+2.6+1.9GHz",
+          "gpu": "Adreno 732",
+          "release": "2023-11",
+          "score": "905324",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 7Gen3",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "2.6+2.4+1.8GHz",
+          "gpu": "Adreno 720",
+          "release": "2023-11",
+          "score": "607094",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 7sGen2",
+          "process": "4nm",
+          "cores": "4+4 核",
+          "freq": "2.4+1.95GHz",
+          "gpu": "Adreno 710",
+          "release": "2023-09",
+          "score": "399300",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 7+Gen2",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "2.9+2.5+1.8GHz",
+          "gpu": "Adreno 725",
+          "release": "2023-03",
+          "score": "672317",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 7Gen1",
+          "process": "4nm",
+          "cores": "4+4 核",
+          "freq": "2.4+1.8GHz",
+          "gpu": "Adreno 662",
+          "release": "2022-05",
+          "score": "432428",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 778G",
+          "process": "台积电 6nm",
+          "cores": "1+4+3 核",
+          "freq": "2.4+2.2+1.9GHz",
+          "gpu": "Adreno 642L",
+          "release": "2021-05",
+          "score": "400426",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 780G",
+          "process": "5nm",
+          "cores": "1+4+3 核",
+          "freq": "2.4+2.2+1.9GHz",
+          "gpu": "Adreno 642",
+          "release": "2021-03",
+          "score": "414162",
+          "desc": "小火龙"
+        },
+        {
+          "name": "骁龙 750G",
+          "process": "8nm",
+          "cores": "2+6 核",
+          "freq": "2.3+1.8GHz",
+          "gpu": "Adreno 619",
+          "release": "2020-09",
+          "score": "275764",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 720G",
+          "process": "8nm",
+          "cores": "2+6 核",
+          "freq": "2.3+1.8GHz",
+          "gpu": "Adreno 618",
+          "release": "2020-01",
+          "score": "282758",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 765G",
+          "process": "8nm",
+          "cores": "1+1+6 核",
+          "freq": "2.4+2.2+1.8GHz",
+          "gpu": "Adreno 620",
+          "release": "2019-12",
+          "score": "307327",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 730G",
+          "process": "8nm",
+          "cores": "2+6 核",
+          "freq": "2.2+1.8GHz",
+          "gpu": "Adreno 618",
+          "release": "2019-04",
+          "score": "261461",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 712",
+          "process": "20nm",
+          "cores": "2+6 核",
+          "freq": "2.3+1.7GHz",
+          "gpu": "Adreno 616",
+          "release": "2019-02",
+          "score": "217055",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 710",
+          "process": "20nm",
+          "cores": "2+6 核",
+          "freq": "2.2+1.7GHz",
+          "gpu": "Adreno 616",
+          "release": "2018-05",
+          "score": "206611",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 6Gen4",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "2.3+2.21+1.8GHz",
+          "gpu": "Adreno 800",
+          "release": "2024-10",
+          "score": "523312",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 6Gen3",
+          "process": "4nm",
+          "cores": "4+4 核",
+          "freq": "2.4+1.8GHz",
+          "gpu": "Adreno 710",
+          "release": "2024-09",
+          "score": "389396",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 6sGen3",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.3+1.7GHz",
+          "gpu": "Adreno 619",
+          "release": "2024-06",
+          "score": "319746",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 6Gen1",
+          "process": "4nm",
+          "cores": "4+4 核",
+          "freq": "2.2+1.8GHz",
+          "gpu": "Adreno 710",
+          "release": "2022-09",
+          "score": "367251",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 690",
+          "process": "8nm",
+          "cores": "2+6 核",
+          "freq": "2.0+1.7GHz",
+          "gpu": "Adreno 619L",
+          "release": "2020-06",
+          "score": "290969",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 680",
+          "process": "6nm",
+          "cores": "4+4 核",
+          "freq": "2.4+1.8GHz",
+          "gpu": "Adreno 610",
+          "release": "2020-12",
+          "score": "211189",
+          "desc": "未解之谜：晓龙到底造了多少颗680"
+        },
+        {
+          "name": "骁龙 670",
+          "process": "10nm",
+          "cores": "2+6 核",
+          "freq": "2.0+1.7GHz",
+          "gpu": "Adreno 615",
+          "release": "2018-08",
+          "score": "191333",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 660",
+          "process": "14nm",
+          "cores": "4+4 核",
+          "freq": "2.2+1.84GHz",
+          "gpu": "Adreno 512",
+          "release": "2017-05",
+          "score": "169306",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 630",
+          "process": "14nm",
+          "cores": "4+4 核",
+          "freq": "1.7GHz",
+          "gpu": "Adreno 508",
+          "release": "2017-05",
+          "score": "114761",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 625",
+          "process": "14nm",
+          "cores": "8 核",
+          "freq": "2.0GHz",
+          "gpu": "Adreno 506-650MHz",
+          "release": "2015-02",
+          "score": "54314",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 617",
+          "process": "28nm",
+          "cores": "4+4 核",
+          "freq": "1.5+1.2GHz",
+          "gpu": "Adreno 405-550MHz",
+          "release": "2015-09",
+          "score": "40147",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 618",
+          "process": "28nm",
+          "cores": "2+4 核",
+          "freq": "1.8+1.4GHz",
+          "gpu": "Adreno 510-600MHz",
+          "release": "2015-02",
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 615",
+          "process": "28nm",
+          "cores": "4+4 核",
+          "freq": "1.5+1.0GHz",
+          "gpu": "Adreno 405-550MHz",
+          "release": "2014-02",
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 610",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.7GHz",
+          "gpu": "Adreno 405-550MHz",
+          "release": "2014-02",
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 600",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.9GHz",
+          "gpu": "Adreno 320-450MHz",
+          "release": "2013-01",
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 4sGen2",
+          "process": "4nm",
+          "cores": "2+6 核",
+          "freq": "2.3GHz",
+          "gpu": "Adreno - ",
+          "release": "2024-06",
+          "score": "253265",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 4Gen2",
+          "process": "4nm",
+          "cores": "2+6 核",
+          "freq": "2.2GHz",
+          "gpu": "Adreno 613",
+          "release": "2023-06",
+          "score": "282323",
+          "desc": "4纳米芯片！"
+        },
+        {
+          "name": "骁龙 4Gen1",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.016GHz",
+          "gpu": "Adreno 619",
+          "release": "2022-10",
+          "score": "280652",
+          "desc": "6纳米芯片！"
+        },
+        {
+          "name": "骁龙 480+",
+          "process": "8nm",
+          "cores": "2+6 核",
+          "freq": "2.2GHz",
+          "gpu": "Adreno 619",
+          "release": "2021-04",
+          "score": "266376",
+          "desc": "8纳米芯片！"
+        },
+        {
+          "name": "骁龙 480",
+          "process": "8nm",
+          "cores": "2+6 核",
+          "freq": "2GHz",
+          "gpu": "Adreno 619",
+          "release": "2021-04",
+          "score": "258298",
+          "desc": "8纳米芯片！"
+        },
+        {
+          "name": "骁龙 460",
+          "process": "11nm",
+          "cores": "2+6 核",
+          "freq": "1.8GHz",
+          "gpu": "Adreno 610",
+          "release": 2020,
+          "score": "182071",
+          "desc": "11nm！！！"
+        },
+        {
+          "name": "骁龙 439",
+          "process": "12nm",
+          "cores": "4+4 核",
+          "freq": "1.95GHz",
+          "gpu": "Adreno 505",
+          "release": "2018-06",
+          "score": "95471",
+          "desc": "12nm！！！"
+        },
+        {
+          "name": "骁龙 450",
+          "process": "28nm",
+          "cores": "8 核",
+          "freq": "1.8GHz",
+          "gpu": "Adreno 506-600MHz",
+          "release": "2017-06",
+          "score": "81744",
+          "desc": "战神登场"
+        },
+        {
+          "name": "骁龙 435",
+          "process": "28nm",
+          "cores": "8 核",
+          "freq": "1.4GHz",
+          "gpu": "Adreno 550",
+          "release": "2016-02",
+          "score": "36900",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 430",
+          "process": "28nm",
+          "cores": "8 核",
+          "freq": "1.4GHz",
+          "gpu": "Adreno 405-450MHz",
+          "release": "2016-02",
+          "score": "30814",
+          "desc": "八核时代！"
+        },
+        {
+          "name": "骁龙 410",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.4GHz",
+          "gpu": "Adreno 306-450MHz",
+          "release": "2013-12",
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 400",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.7GHz",
+          "gpu": "Adreno 305-400MHz",
+          "release": 2013,
+          "score": "232",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 215",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.3GHz",
+          "gpu": "Adreno 308",
+          "release": "2019-07",
+          "score": "395",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 212",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.3GHz",
+          "gpu": "Adreno 304",
+          "release": "2015-07",
+          "score": "131",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 200",
+          "process": "45nm",
+          "cores": "4 核",
+          "freq": "1.4GHz",
+          "gpu": "Adreno 203-400MHz",
+          "release": 2013,
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 S4 Pro(APQ8064)",
+          "process": "28nm",
+          "cores": "4 核",
+          "freq": "1.7GHz",
+          "gpu": "Adreno 320-400MHz",
+          "release": "2012-03",
+          "score": "未知",
+          "desc": "4核时代！"
+        },
+        {
+          "name": "骁龙 S4 Pro",
+          "process": "28nm",
+          "cores": "2 核",
+          "freq": "1.7GHz",
+          "gpu": "Adreno 320-400MHz",
+          "release": "2012-03",
+          "score": "未知",
+          "desc": " "
+        },
+        {
+          "name": "骁龙 S4 Plus",
+          "process": "28nm",
+          "cores": "2 核",
+          "freq": "1.5GHz",
+          "gpu": "Adreno 225-400MHz",
+          "release": "2012-03",
+          "score": "未知",
+          "desc": "制程再破新高！"
+        },
+        {
+          "name": "骁龙 S4 Paly",
+          "process": "45nm",
+          "cores": "2 核",
+          "freq": "1.2GHz",
+          "gpu": "Adreno 203-320MHz",
+          "release": 2012,
+          "score": "未知",
+          "desc": "S4赛季！"
+        },
+        {
+          "name": "骁龙 MSM8620",
+          "process": "45nm",
+          "cores": "2 核",
+          "freq": "1.7GHz",
+          "gpu": "Adreno 220-266MHz",
+          "release": 2010,
+          "score": "未知",
+          "desc": "双核时代！！"
+        },
+        {
+          "name": "骁龙 QSD8250",
+          "process": "45nm",
+          "cores": "1 核",
+          "freq": "1GHz",
+          "gpu": "Adreno 200-226MHz",
+          "release": 2008,
+          "score": "未知",
+          "desc": "制程突破！"
+        },
+        {
+          "name": "骁龙 MSM7225",
+          "process": "65nm",
+          "cores": "1 核",
+          "freq": "528MHz",
+          "gpu": "未知",
+          "release": 2007,
+          "score": "未知",
+          "desc": "上古产物"
+        }
+      ]
+    },
+    {
+      "name": "联发科天玑",
+      "icon": "fas fa-microchip",
+      "chips": [
+        {
+          "name": "天玑 9600 Pro",
+          "process": "2nm",
+          "cores": "2+3+3 核",
+          "freq": "4.55+4.35+3.1Ghz",
+          "gpu": "Mali-G2 Ultra NX",
+          "release": "2026-09",
+          "score": "待补充"
+        },
+        {
+          "name": "天玑 9600",
+          "process": "2nm",
+          "cores": "待补充",
+          "freq": "待补充",
+          "gpu": "待补充",
+          "release": "2026-09",
+          "score": "待补充"
+        },
+        {
+          "name": "天玑 9500 Monster",
+          "process": "3nm",
+          "cores": "1+3+4 核",
+          "freq": "4.21+3.5+2.7GHz",
+          "gpu": "Mali-G1 Ultra",
+          "release": "2026-05",
+          "score": 3859748
+        },
+        {
+          "name": "天玑 9500",
+          "process": "3nm",
+          "cores": "1+3+4 核",
+          "freq": "4.21+3.5+2.7GHz",
+          "gpu": "Mali-G1 Ultra",
+          "release": "2025-09",
+          "score": 3803273
+        },
+        {
+          "name": "天玑 9500s",
+          "process": "3nm",
+          "cores": "1+3+4 核",
+          "freq": "3.73+3.3+2.4GHz",
+          "gpu": "Immortalis-G925",
+          "release": "2026-01",
+          "score": 3612095
+        },
+        {
+          "name": "天玑 9400+",
+          "process": "3nm",
+          "cores": "1+3+4 核",
+          "freq": "3.73+3.3+2.4GHz",
+          "gpu": "Immortalis-G925",
+          "release": "2024-10",
+          "score": 2735909
+        },
+        {
+          "name": "天玑 9400",
+          "process": "3nm",
+          "cores": "1+3+4 核",
+          "freq": "3.626+3.3+2.4GHz",
+          "gpu": "Immortalis-G925",
+          "release": "2024-10",
+          "score": 2659169
+        },
+        {
+          "name": "天玑 9400e",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.4+2.85+2.0GHz",
+          "gpu": "Mali-G720",
+          "release": "2025-Q2",
+          "score": 2148772
+        },
+        {
+          "name": "天玑 9300+",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.4+2.85+2.0GHz",
+          "gpu": "Mali-G720",
+          "release": "2024-Q2",
+          "score": 2124162,
+          "desc": "斗龙士！"
+        },
+        {
+          "name": "天玑 9300",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.25+2.85+2.0GHz",
+          "gpu": "Mali-G720",
+          "release": "2023-Q4",
+          "score": 2014182
+        },
+        {
+          "name": "迅鲲 1380",
+          "process": "6nm",
+          "cores": "8 核",
+          "freq": "3.0GHz",
+          "gpu": "Mali-G57",
+          "release": "2022-Q1",
+          "score": 1482965
+        },
+        {
+          "name": "天玑 8450",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.25+3.0+2.1GHz",
+          "gpu": "Mali-G720",
+          "release": "2025-Q2",
+          "score": 1233216
+        },
+        {
+          "name": "天玑 9200+",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.35+3.0+2.0GHz",
+          "gpu": "Mali-G715",
+          "release": "2023-Q2",
+          "score": 1022511
+        },
+        {
+          "name": "天玑 9200",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.05+2.85+1.8GHz",
+          "gpu": "Mali-G715",
+          "release": "2022-Q4",
+          "score": 1003162
+        },
+        {
+          "name": "天玑 8350 Ultimate",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.35+3.2+3.2GHz",
+          "gpu": "Mali-G615",
+          "release": "2024-Q4",
+          "score": 907369
+        },
+        {
+          "name": "天玑 9000+",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.20+2.85+1.8GHz",
+          "gpu": "Mali-G710",
+          "release": "2022-Q3",
+          "score": 814697
+        },
+        {
+          "name": "天玑 9000",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.05+2.85+1.8GHz",
+          "gpu": "Mali-G710",
+          "release": "2021-Q4",
+          "score": 786290
+        },
+        {
+          "name": "天玑 8300-Ultra",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.35+3.2+2.2GHz",
+          "gpu": "Mali-G615",
+          "release": "2023-Q4",
+          "score": 796852
+        },
+        {
+          "name": "天玑 8250",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.1+3.0+2.0GHz",
+          "gpu": "Mali-G610",
+          "release": "2024-Q2",
+          "score": 681908,
+          "desc": " "
+        },
+        {
+          "name": "天玑 8200",
+          "process": "4nm",
+          "cores": "1+3+4 核",
+          "freq": "3.1+3.0+2.0GHz",
+          "gpu": "Mali-G610",
+          "release": "2023-Q1",
+          "score": 661580,
+          "desc": " "
+        },
+        {
+          "name": "天玑 8100-Max",
+          "process": "5nm",
+          "cores": "4+4 核",
+          "freq": "2.85+2.0GHz",
+          "gpu": "Mali-G610",
+          "release": "2022-Q1",
+          "score": 606490,
+          "desc": " "
+        },
+        {
+          "name": "天玑 8100",
+          "process": "5nm",
+          "cores": "4+4 核",
+          "freq": "2.85+2.0GHz",
+          "gpu": "Mali-G610",
+          "release": "2022-Q1",
+          "score": 599131,
+          "desc": " "
+        },
+        {
+          "name": "天玑 8000",
+          "process": "5nm",
+          "cores": "4+4 核",
+          "freq": "2.75+2.0GHz",
+          "gpu": "Mali-G610",
+          "release": "2022-Q1",
+          "score": 527011,
+          "desc": " "
+        },
+        {
+          "name": "天玑 1300",
+          "process": "6nm",
+          "cores": "1+3+4 核",
+          "freq": "3.0+2.6+2.0GHz",
+          "gpu": "Mali-G77",
+          "release": "2022-03",
+          "score": 505476,
+          "desc": " "
+        },
+        {
+          "name": "天玑 1100",
+          "process": "6nm",
+          "cores": "4+4 核",
+          "freq": "2.6+2.0GHz",
+          "gpu": "Mali-G77",
+          "release": "2021-Q3",
+          "score": 471293,
+          "desc": " "
+        },
+        {
+          "name": "天玑 8020",
+          "process": "6nm",
+          "cores": "4+4 核",
+          "freq": "2.6+2.0GHz",
+          "gpu": "Mali-G77",
+          "release": "2023-Q2",
+          "score": 426891,
+          "desc": " "
+        },
+        {
+          "name": "天玑 7300X",
+          "process": "4nm",
+          "cores": "4+4 核",
+          "freq": "2.5+2.0GHz",
+          "gpu": "Mali-G615",
+          "release": 2024,
+          "score": 387539,
+          "desc": " "
+        },
+        {
+          "name": "天玑 1050",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.5+2.0GHz",
+          "gpu": "Mali-G610",
+          "release": 2022,
+          "score": 358760,
+          "desc": " "
+        },
+        {
+          "name": "天玑 900",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.4+2.0GHz",
+          "gpu": "Mali G68",
+          "release": "2021-05",
+          "score": 328482,
+          "desc": " "
+        },
+        {
+          "name": "天玑 7025-Ultra",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.5+2.0GHz",
+          "gpu": "PowerVR BXM-8-256",
+          "release": 2024,
+          "score": 314527,
+          "desc": " "
+        },
+        {
+          "name": "天玑 810",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.4+2.0GHz",
+          "gpu": "Mali-G57",
+          "release": 2021,
+          "score": 261680,
+          "desc": " "
+        },
+        {
+          "name": "天玑 700",
+          "process": "7nm",
+          "cores": "2+6 核",
+          "freq": "2.2+2.0GHz",
+          "gpu": "Mali-G57",
+          "release": "2020-11",
+          "score": 249313,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio G90T",
+          "process": "12nm",
+          "cores": "2+6 核",
+          "freq": "2.05+2.0GHz",
+          "gpu": "PowerVR GM 9446",
+          "release": "2018-Q3",
+          "score": 243158,
+          "desc": " "
+        },
+        {
+          "name": "天玑 6020",
+          "process": "7nm",
+          "cores": "2+6 核",
+          "freq": "2.2+2.0GHz",
+          "gpu": "Mali-G57",
+          "release": "2023-Q1",
+          "score": 241199,
+          "desc": " "
+        },
+        {
+          "name": "天玑 720",
+          "process": "7nm",
+          "cores": "2+6 核",
+          "freq": "2.0+2.0GHz",
+          "gpu": "Mali-G57",
+          "release": "2023-07",
+          "score": 230095,
+          "desc": " "
+        },
+        {
+          "name": "天玑 7020",
+          "process": "6nm",
+          "cores": "2+6 核",
+          "freq": "2.2+2.0GHz",
+          "gpu": "BXM-8-256",
+          "release": "2023-Q3",
+          "score": 229931,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P90",
+          "process": "12nm",
+          "cores": "2+6 核",
+          "freq": "2.2+2.0GHz",
+          "gpu": "PowerVR GM 9446",
+          "release": "2017-Q3",
+          "score": 184468,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio G88",
+          "process": "12nm",
+          "cores": "2+6 核",
+          "freq": "2.0+1.8GHz",
+          "gpu": "Mali-G52",
+          "release": "2020",
+          "score": 168805,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P60",
+          "process": "12nm",
+          "cores": "4+4 核",
+          "freq": "2.0+2.0GHz",
+          "gpu": "Mali-G72",
+          "release": "2017-Q3",
+          "score": 165107,
+          "desc": " "
+        },
+        {
+          "name": "天玑 6360-Max",
+          "process": "未知",
+          "cores": "2+6 核",
+          "freq": "2.4+2.0GHz",
+          "gpu": "未知",
+          "release": "2026-04",
+          "score": 133562,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio X30",
+          "process": "10nm",
+          "cores": "2+4+4 核",
+          "freq": "2.6+1.9+2.2GHz",
+          "gpu": "PowerVR 7XTP-MT4",
+          "release": "2016-Q1",
+          "score": 132180,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio G35",
+          "process": "12nm",
+          "cores": "8 核",
+          "freq": "2.3GHz",
+          "gpu": "PowerVR GE8320",
+          "release": "2017-Q1",
+          "score": 104597,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P25",
+          "process": "16nm",
+          "cores": "4+4 核",
+          "freq": "2.6+1.6GHz",
+          "gpu": "Mali-T880",
+          "release": "2016-Q2",
+          "score": 103227,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P23",
+          "process": "16nm",
+          "cores": "8 核",
+          "freq": "2.5GHz",
+          "gpu": "Mali-G71",
+          "release": "2016-Q2",
+          "score": 97454,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P22",
+          "process": "12nm",
+          "cores": "8 核",
+          "freq": "2.0GHz",
+          "gpu": "PowerVR GE8320",
+          "release": "2017-Q1",
+          "score": 93591,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P20",
+          "process": "16nm",
+          "cores": "8 核",
+          "freq": "2.3GHz",
+          "gpu": "Mali-T880",
+          "release": "2016-Q2",
+          "score": 92612,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio G25",
+          "process": "12nm",
+          "cores": "8 核",
+          "freq": "2.0GHz",
+          "gpu": "PowerVR GE8320",
+          "release": "2017-Q1",
+          "score": 89004,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio G36",
+          "process": "12nm",
+          "cores": "8 核",
+          "freq": "2.2GHz",
+          "gpu": "PowerVR GE8320",
+          "release": "2023-02",
+          "score": 86218,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio P10",
+          "process": "28nm",
+          "cores": "8 核",
+          "freq": "1.2GHz",
+          "gpu": "Mali-T860 MP2",
+          "release": "2015-Q4",
+          "score": 77195,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio A22",
+          "process": "12nm",
+          "cores": "4 核",
+          "freq": "2.0GHz",
+          "gpu": "PowerVR GE8320",
+          "release": "2018-06",
+          "score": 67140,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio A20",
+          "process": "12nm",
+          "cores": "4 核",
+          "freq": "1.8GHz",
+          "gpu": "PowerVR GE8300",
+          "release": "2017",
+          "score": 65547,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio X25",
+          "process": "20nm",
+          "cores": "2+4+4 核",
+          "freq": "2.5+2.0+1.4GHz",
+          "gpu": "Mali T880",
+          "release": "2018-10",
+          "score": 59167,
+          "desc": " "
+        },
+        {
+          "name": "联发科 Helio X20",
+          "process": "20nm",
+          "cores": "2+4+4 核",
+          "freq": "2.5+2.0+1.4GHz",
+          "gpu": "Mali T880",
+          "release": "2016-Q2",
+          "score": 54852,
+          "desc": "首款十核Soc芯片！"
+        },
+        {
+          "name": "联发科 MT6750",
+          "process": "28nm",
+          "cores": "8 核",
+          "freq": "1.5GHz",
+          "gpu": "Mali T860MP",
+          "release": "2016-01",
+          "score": 30814,
+          "desc": " "
+        }
+      ]
+    },
+    {
+      "name": "苹果 A 系列",
+      "icon": "fas fa-microchip",
+      "chips": [
+        {
+          "name": "A20 Pro",
+          "process": "2nm",
+          "cores": "2+4 核",
+          "freq": "4.93+2.64GHz",
+          "gpu": "Apple自研六核心",
+          "release": "2029-09",
+          "score": "单核4732 多核12727"
+        },
+        {
+          "name": "A20",
+          "process": "2nm",
+          "cores": "2+4 核",
+          "freq": "4.93+2.64GHz",
+          "gpu": "Apple自研五核心",
+          "release": "2026-09",
+          "score": "待补充"
+        },
+        {
+          "name": "A19 Pro",
+          "process": "3nm",
+          "cores": "2+4 核",
+          "freq": "4.22+2.58GHz",
+          "gpu": "Apple自研六核心",
+          "release": "2025-09",
+          "score": "单核4019 多核11054"
+        },
+        {
+          "name": "A19",
+          "process": "3nm",
+          "cores": "2+4 核",
+          "freq": "4.22+2.58GHz",
+          "gpu": "Apple自研五核心",
+          "release": "2025-09",
+          "score": "单核3849 多核10307"
+        },
+        {
+          "name": "A18 Pro",
+          "process": "3nm",
+          "cores": "2+4 核",
+          "freq": "4.05+2.42GHz",
+          "gpu": "Apple自研六核心",
+          "release": "2024-09",
+          "score": "单核3118 多核8648"
+        },
+        {
+          "name": "A18",
+          "process": "3nm",
+          "cores": "2+4 核",
+          "freq": "4.05+2.42GHz",
+          "gpu": "Apple自研五核心",
+          "release": "2024-09",
+          "score": "单核3071 多核8452"
+        },
+        {
+          "name": "A17 Pro",
+          "process": "3nm",
+          "cores": "2+4 核",
+          "freq": "3.78+2.11GHz",
+          "gpu": "Apple自研六核心",
+          "release": "2023-09",
+          "score": "单核2725 多核7679"
+        },
+        {
+          "name": "A16",
+          "process": "4nm",
+          "cores": "2+4 核",
+          "freq": "3.46+2.02GHz",
+          "gpu": "Apple自研五核心",
+          "release": "2022-09",
+          "score": "单核2427 多核6962"
+        },
+        {
+          "name": "A15",
+          "process": "5nm",
+          "cores": "2+4 核",
+          "freq": "3.23+2.02GHz",
+          "gpu": "Apple自研五核心",
+          "release": "2021-09",
+          "score": "单核2228 多核6090"
+        },
+        {
+          "name": "A14",
+          "process": "5nm",
+          "cores": "2+4 核",
+          "freq": "3.0+1.8GHz",
+          "gpu": "Apple自研四核心",
+          "release": "2020-10",
+          "score": "单核2031 多核5210"
+        },
+        {
+          "name": "A12Z",
+          "process": "7nm",
+          "cores": "4+4 核",
+          "freq": "2.49GHz",
+          "gpu": "Apple自研八核心",
+          "release": "2020-03",
+          "score": "单核1418 多核5386"
+        },
+        {
+          "name": "A13",
+          "process": "7nm",
+          "cores": "2+4 核",
+          "freq": "2.65+1.8GHz",
+          "gpu": "Apple自研四核心",
+          "release": "2019-09",
+          "score": "单核1622 多核4216"
+        },
+        {
+          "name": "A12X",
+          "process": "7nm",
+          "cores": "4+4 核",
+          "freq": "2.5GHz",
+          "gpu": "Apple自研七核心",
+          "release": "2018-10",
+          "score": "单核1409 多核5382"
+        },
+        {
+          "name": "A12",
+          "process": "7nm",
+          "cores": "2+4 核",
+          "freq": "2.5+1.6GHz",
+          "gpu": "Apple自研四核心",
+          "release": "2018-09",
+          "score": "单核1351 多核3239"
+        },
+        {
+          "name": "A11",
+          "process": "10nm",
+          "cores": "2+4 核",
+          "freq": "2.45+2.06GHz",
+          "gpu": "Apple自研三核心",
+          "release": "2017-09"
+        },
+        {
+          "name": "A10X",
+          "process": "10nm",
+          "cores": "3+3 核",
+          "freq": "2.36+1.15GHz",
+          "gpu": "PowerVR GT7600 Plus",
+          "release": "2017-06"
+        },
+        {
+          "name": "A10",
+          "process": "16nm",
+          "cores": "2+2 核",
+          "freq": "2.34+1.05GHz",
+          "gpu": "PowerVR GT7600 Plus",
+          "release": "2016-09"
+        },
+        {
+          "name": "A9X",
+          "process": "16nm",
+          "cores": "双核 Twist",
+          "freq": "2.26GHz",
+          "gpu": "PowerVR 7XT MP12",
+          "release": "2015-11"
+        },
+        {
+          "name": "A9",
+          "process": "16nm",
+          "cores": "双核 Twist",
+          "freq": "1.85GHz",
+          "gpu": "PowerVR GT7600 450MHz",
+          "release": "2015-09"
+        },
+        {
+          "name": "A8X",
+          "process": "20nm",
+          "cores": "双核 Typhoon",
+          "freq": "1.5GHz",
+          "gpu": "PowerVR G6850 450MHz",
+          "release": "2014-09"
+        },
+        {
+          "name": "A8",
+          "process": "20nm",
+          "cores": "双核 Typhoon",
+          "freq": "1.1-1.5GHz",
+          "gpu": "PowerVR G6450 450MHz",
+          "release": "2014-09"
+        },
+        {
+          "name": "A7",
+          "process": "28nm",
+          "cores": "双核 Cyclone",
+          "freq": "1.3GHz",
+          "gpu": "PowerVR G6430 450MHz",
+          "release": "2013-09"
+        },
+        {
+          "name": "A6X",
+          "process": "32nm",
+          "cores": "双核 Swift",
+          "freq": "1.4GHz",
+          "gpu": "PowerVR SGX554 266MHz",
+          "release": "2012-10"
+        },
+        {
+          "name": "A6",
+          "process": "32nm",
+          "cores": "双核 Swift",
+          "freq": "1.3GHz",
+          "gpu": "PowerVR SGX543 266MHz",
+          "release": "2012-09"
+        },
+        {
+          "name": "A5X",
+          "process": "45nm",
+          "cores": "双核 A9",
+          "freq": "1.0GHz",
+          "gpu": "PowerVR SGX543 MP4 250MHz",
+          "release": "2012-03"
+        },
+        {
+          "name": "A5 工艺改良版",
+          "process": "32nm",
+          "cores": "双核 A9",
+          "freq": "800MHz-1.0GHz",
+          "gpu": "PowerVR SGX54 200-250MHz",
+          "release": "2012-03"
+        },
+        {
+          "name": "A5",
+          "process": "45nm",
+          "cores": "双核 A9",
+          "freq": "800MHz-1.0GHz",
+          "gpu": "PowerVR SGX54 200-250MHz",
+          "release": "2011-03"
+        },
+        {
+          "name": "A4",
+          "process": "45nm",
+          "cores": "单核 A8",
+          "freq": "800MHz-1.0GHz",
+          "gpu": "PowerVR SGX538 200-250MHz",
+          "release": "2010-03"
+        },
+        {
+          "name": "APL2298",
+          "process": "45nm",
+          "cores": "单核 A8",
+          "freq": "600-800MHz",
+          "gpu": "PowerVR SGX538 150-200MHz",
+          "release": "2009-09"
+        },
+        {
+          "name": "APL0298",
+          "process": "65nm",
+          "cores": "单核 A8",
+          "freq": "600MHz",
+          "gpu": "PowerVR SGX538 150MHz",
+          "release": "2009-06"
+        },
+        {
+          "name": "APL0278",
+          "process": "65nm",
+          "cores": "单核",
+          "freq": "533MHz",
+          "gpu": "PowerVR MBX Lite",
+          "release": "2008-09"
+        },
+        {
+          "name": "APL0098",
+          "process": "90nm",
+          "cores": "单核",
+          "freq": "412MHz",
+          "gpu": "PowerVR MBX Lite",
+          "release": "2007-06"
+        }
+      ]
+    },
+    {
+      "name": "小米",
+      "icon": "fas fa-microchip",
+      "chips": [
+        {
+          "name": "玄戒 O3",
+          "process": "3nm",
+          "cores": "2+4+4 核",
+          "freq": "4.35+3.6+3.15GHz",
+          "gpu": "Mail G2 Ultra",
+          "release": "2026-09",
+          "score": "待补充"
+        },
+        {
+          "name": "玄戒 O1",
+          "process": "3nm",
+          "cores": "2+4+2+2 核",
+          "freq": "3.9+3.4+1.9+1.8GHz",
+          "gpu": "ARM G925",
+          "release": "2025-05",
+          "score": 1582587,
+          "desc": "小米首款Soc芯片"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+---
+title: 手机处理器
+description: 移动端 SoC，手机芯片参数、制程、跑分、发布时间
+url: /cpu/mc/
+comment: false
+aside: false
+---
+
+import CpuCards from '../../components/pages/CpuCards.astro';
+import { cpuMc } from '../../lib/cpu';
+
+<CpuCards data={cpuMc} backHref="/cpu/" backLabel="返回 CPU 资料库" />
+

@@ -1,0 +1,13 @@
+---
+title: 电脑处理器
+description: 桌面端 CPU，Intel / AMD 处理器规格汇总
+url: /cpu/pc/
+comment: false
+aside: false
+---
+
+import CpuCards from '../../components/pages/CpuCards.astro';
+import { cpuPc } from '../../lib/cpu';
+
+<CpuCards data={cpuPc} backHref="/cpu/" backLabel="返回 CPU 资料库" />
+

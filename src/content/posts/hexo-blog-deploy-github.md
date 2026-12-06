@@ -2,7 +2,7 @@
 title: "从零搭建Hexo博客并部署到GitHub"
 date: 2026-09-12T14:52:51+08:00
 description: "从安装 Hexo 到推送 GitHub，一步步搭起自己的第一个博客。"
-cover: "/img/posts/cover-hexo-github.webp"
+cover: "https://img.liuranblog.top/file/1789736847371_post_1.png"
 categories: ["Hexo"]
 tags: ["Hexo","博客"]
 slug: "hexo-blog-deploy-github"

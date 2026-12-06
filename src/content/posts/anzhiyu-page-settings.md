@@ -2,7 +2,7 @@
 title: "Anzhiyu主题的页面设置"
 date: 2026-09-22T00:17:50+08:00
 description: "Anzhiyu 主题下关于、友链、装备、相册等页面的配置方法。"
-cover: "/img/posts/cover-anzhiyu-pages.webp"
+cover: "https://img.liuranblog.top/file/1790269367957_post_3.png"
 categories: ["Hexo"]
 tags: ["Hexo","安知鱼主题","博客"]
 slug: "anzhiyu-page-settings"
