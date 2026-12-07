@@ -1,21 +1,25 @@
 ---
 import { cfg, config, t, url, dateLabel, json } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
 import { contentPath, type Post } from '@/lib/content';
 interface Props {
   posts: Post[];
 }
 const { posts } = Astro.props;
-const data = posts.map((p) => ({
-  title: p.data.title,
-  url: url(contentPath(p)),
-  cover: url(p.data.cover ?? cfg.post.default.cover[0]),
-  primaryCategory: p.data.categories[0] ?? t('uncategorized'),
-  dateLabel: dateLabel(p.data.date),
-  year: new Intl.DateTimeFormat('en', {
-    timeZone: config.timeZone,
-    year: 'numeric',
-  }).format(p.data.date),
-}));
+const data = posts.map((p) => {
+  const image = responsiveImage(p.data.cover ?? cfg.post.default.cover[0]);
+  return {
+    title: p.data.title,
+    url: url(contentPath(p)),
+    cover: url(image.src ?? p.data.cover ?? cfg.post.default.cover[0]),
+    primaryCategory: p.data.categories[0] ?? t('uncategorized'),
+    dateLabel: dateLabel(p.data.date),
+    year: new Intl.DateTimeFormat('en', {
+      timeZone: config.timeZone,
+      year: 'numeric',
+    }).format(p.data.date),
+  };
+});
 ---
 
 <div

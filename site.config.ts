@@ -1,7 +1,7 @@
 import { defineSolitudeConfig } from './src/config';
 
 export default defineSolitudeConfig({
-  site: 'https://www.liuranblog.top',
+  site: 'https://astro.liuranblog.top',
   title: '流然博客',
   description: '天行有常，人心无住',
   locale: 'zh-CN',
@@ -21,6 +21,7 @@ export default defineSolitudeConfig({
         { name: '归档', url: '/archives/', icon: 'lucide:archive' },
         { name: '分类', url: '/categories/', icon: 'lucide:folder-tree' },
         { name: '标签', url: '/tags/', icon: 'lucide:tags' },
+        { name: '系列', url: '/series/', icon: 'lucide:layers' },
       ],
     },
     { name: '友链', url: '/links/', icon: 'lucide:users-round' },
@@ -29,7 +30,9 @@ export default defineSolitudeConfig({
       icon: 'lucide:user',
       children: [
         { name: '书单', url: '/zbook/', icon: 'lucide:book-open' },
+        { name: '作品', url: '/projects/', icon: 'lucide:boxes' },
         { name: '日志', url: '/update/', icon: 'lucide:notebook-pen' },
+        { name: '时间', url: '/time/', icon: 'lucide:clock' },
         { name: '相册集', url: '/album/', icon: 'lucide:images' },
       ],
     },

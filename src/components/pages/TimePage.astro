@@ -1,0 +1,431 @@
+---
+import Icon from '@/components/Icon.astro';
+
+const now = new Date();
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Shanghai',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+}).format(now);
+const date = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+}).format(now);
+const weekday = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  weekday: 'long',
+}).format(now);
+---
+
+<section
+  class="time-page"
+  data-time-page
+  aria-labelledby="time-page-title"
+>
+  <div class="time-page-glow" aria-hidden="true"></div>
+  <div class="time-shell">
+    <header class="time-head">
+      <div>
+        <p class="time-eyebrow">
+          <span class="time-live-dot" aria-hidden="true"></span>
+          BEIJING TIME · UTC+8
+        </p>
+        <h1 id="time-page-title">北京时间</h1>
+      </div>
+      <button
+        class="time-fullscreen"
+        type="button"
+        data-time-fullscreen
+        aria-label="进入全屏"
+      >
+        <Icon name="lucide:maximize" aria-hidden="true" />
+        <span data-time-fullscreen-label>全屏</span>
+      </button>
+    </header>
+
+    <div class="time-display">
+      <time
+        class="time-clock"
+        data-time-clock
+        datetime={now.toISOString()}
+        aria-live="off"
+      >
+        {clock}
+      </time>
+      <div class="time-meta">
+        <time data-time-date datetime={now.toISOString()}>{date}</time>
+        <span class="time-weekday" data-time-weekday>{weekday}</span>
+      </div>
+    </div>
+
+    <footer class="time-foot">
+      <span class="time-zone">Asia / Shanghai</span>
+      <span class="time-note">
+        <span class="time-live-dot" aria-hidden="true"></span>
+        本机时间 · 每秒刷新
+      </span>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-time-page]');
+
+  if (root) {
+    const clock = root.querySelector<HTMLTimeElement>('[data-time-clock]');
+    const date = root.querySelector<HTMLTimeElement>('[data-time-date]');
+    const weekday = root.querySelector<HTMLElement>('[data-time-weekday]');
+    const button = root.querySelector<HTMLButtonElement>(
+      '[data-time-fullscreen]',
+    );
+    const buttonLabel = root.querySelector<HTMLElement>(
+      '[data-time-fullscreen-label]',
+    );
+
+    const clockFormat = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const weekdayFormat = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      weekday: 'long',
+    });
+
+    const render = () => {
+      const now = new Date();
+      if (clock) {
+        clock.textContent = clockFormat.format(now);
+        clock.dateTime = now.toISOString();
+      }
+      if (date) {
+        date.textContent = dateFormat.format(now);
+        date.dateTime = now.toISOString();
+      }
+      if (weekday) weekday.textContent = weekdayFormat.format(now);
+    };
+
+    render();
+    const timer = window.setInterval(render, 1000);
+
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === root;
+      root.classList.toggle('is-fullscreen', active);
+      if (buttonLabel) buttonLabel.textContent = active ? '退出全屏' : '全屏';
+      button?.setAttribute(
+        'aria-label',
+        active ? '退出全屏' : '进入全屏',
+      );
+    };
+
+    button?.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await root.requestFullscreen();
+        }
+      } catch {
+        // Fullscreen can be rejected by browser policy; keep the clock usable.
+      }
+    });
+
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    syncFullscreen();
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.clearInterval(timer),
+      { once: true },
+    );
+  }
+</script>
+
+<style>
+  .time-page {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: calc(100vh - 250px);
+    padding: clamp(28px, 5vw, 72px) 24px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .time-page-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .time-page-glow::before,
+  .time-page-glow::after {
+    content: '';
+    position: absolute;
+    width: min(55vw, 620px);
+    height: min(55vw, 620px);
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+  }
+
+  .time-page-glow::before {
+    top: -22%;
+    left: 4%;
+    background: color-mix(in srgb, var(--efu-main) 20%, transparent);
+  }
+
+  .time-page-glow::after {
+    right: -8%;
+    bottom: -28%;
+    background: color-mix(in srgb, #f2b94b 18%, transparent);
+  }
+
+  .time-shell {
+    position: relative;
+    width: min(100%, 900px);
+    padding: clamp(26px, 4.2vw, 48px);
+    overflow: hidden;
+    background:
+      linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--efu-card-bg) 94%, white),
+        color-mix(in srgb, var(--efu-card-bg) 88%, var(--efu-main))
+      );
+    border: 1px solid
+      color-mix(in srgb, var(--efu-main) 16%, var(--efu-border, transparent));
+    border-radius: clamp(22px, 3vw, 32px);
+    box-shadow:
+      0 30px 80px color-mix(in srgb, var(--efu-main) 10%, transparent),
+      0 2px 0 rgb(255 255 255 / 45%) inset;
+    backdrop-filter: blur(20px);
+  }
+
+  .time-shell::after {
+    content: '';
+    position: absolute;
+    right: -70px;
+    bottom: -130px;
+    width: 300px;
+    height: 300px;
+    border: 1px solid
+      color-mix(in srgb, var(--efu-main) 15%, transparent);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 38px color-mix(in srgb, var(--efu-main) 4%, transparent),
+      0 0 0 82px color-mix(in srgb, var(--efu-main) 3%, transparent);
+    pointer-events: none;
+  }
+
+  .time-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .time-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 8px;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .time-live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #42b883;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #42b883 16%, transparent);
+  }
+
+  .time-head h1 {
+    margin: 0;
+    color: var(--efu-fontcolor);
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .time-fullscreen {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 9px 13px;
+    color: var(--efu-secondtext);
+    background: color-mix(in srgb, var(--efu-card-bg) 72%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--efu-main) 15%, transparent);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .time-fullscreen:hover {
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 8%, var(--efu-card-bg));
+    border-color: color-mix(in srgb, var(--efu-main) 32%, transparent);
+  }
+
+  .time-fullscreen:focus-visible {
+    outline: 2px solid var(--efu-main);
+    outline-offset: 3px;
+  }
+
+  .time-display {
+    position: relative;
+    z-index: 1;
+    padding: clamp(44px, 8vw, 86px) 0 clamp(36px, 6vw, 64px);
+  }
+
+  .time-clock {
+    display: block;
+    color: var(--efu-fontcolor);
+    font-family:
+      'SFMono-Regular',
+      'Cascadia Code',
+      Consolas,
+      'Liberation Mono',
+      monospace;
+    font-size: clamp(3.25rem, 14.5vw, 9.4rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.08em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .time-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 22px;
+    color: var(--efu-secondtext);
+    font-size: clamp(0.85rem, 1.6vw, 1rem);
+  }
+
+  .time-weekday {
+    padding: 4px 9px;
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 8%, transparent);
+    border-radius: 999px;
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+
+  .time-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed
+      color-mix(in srgb, var(--efu-main) 18%, transparent);
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .time-zone {
+    font-family:
+      'SFMono-Regular',
+      'Cascadia Code',
+      Consolas,
+      monospace;
+  }
+
+  .time-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .time-page:fullscreen {
+    min-height: 100vh;
+    padding: clamp(20px, 5vw, 72px);
+    background: var(--efu-card-bg);
+  }
+
+  .time-page:fullscreen .time-shell {
+    width: min(92vw, 1200px);
+  }
+
+  .time-page:fullscreen .time-clock {
+    font-size: clamp(4rem, 15vw, 13rem);
+  }
+
+  @media (max-width: 560px) {
+    .time-page {
+      min-height: calc(100vh - 190px);
+      padding: 24px 18px;
+    }
+
+    .time-shell {
+      padding: 22px 18px;
+    }
+
+    .time-head {
+      gap: 10px;
+    }
+
+    .time-fullscreen {
+      padding: 8px 10px;
+    }
+
+    .time-fullscreen span {
+      display: none;
+    }
+
+    .time-display {
+      padding: 52px 0 46px;
+    }
+
+    .time-meta {
+      margin-top: 18px;
+    }
+
+    .time-foot {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .time-fullscreen {
+      transition: none;
+    }
+  }
+</style>

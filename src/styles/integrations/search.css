@@ -32,6 +32,20 @@
   line-height: 1;
 }
 
+.search-dialog .search-shortcut-hint {
+  margin-left: auto;
+  padding: 3px 6px;
+  color: var(--efu-secondtext);
+  background: var(--efu-secondbg);
+  border: 1px solid var(--efu-card-border);
+  border-radius: 5px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 .search-dialog .search-close-button {
   display: inline-flex;
   align-items: center;
@@ -102,6 +116,15 @@
   display: none;
 }
 
+.search-dialog #search-suggestions .search-suggestions-title {
+  flex: 0 0 100%;
+  margin-bottom: -2px;
+  color: var(--efu-secondtext);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
 .search-dialog #search-suggestions .tag-list {
   min-height: 30px;
   padding: 3px 8px;
@@ -120,6 +143,13 @@
   background: var(--efu-main);
   border-color: var(--efu-main);
   outline: 0;
+}
+
+.search-dialog .tag-list .search-tag-count {
+  margin-left: 4px;
+  color: inherit;
+  font-size: 0.78em;
+  opacity: 0.52;
 }
 
 .search-dialog #search-results {

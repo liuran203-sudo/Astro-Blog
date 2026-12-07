@@ -5,6 +5,7 @@ description: "从安装 Hexo 到推送 GitHub，一步步搭起自己的第一�
 cover: "https://img.liuranblog.top/file/1796548238213_post_1.png"
 categories: ["Hexo"]
 tags: ["Hexo","博客"]
+series: ["Hexo 建站笔记"]
 slug: "hexo-blog-deploy-github"
 aliases: ["/posts/6b218ca2/"]
 comment: false
@@ -156,6 +157,7 @@ date: 2019/3/26 hh:mm:ss # 时间
 categories: # 分类
 - Diary
 tags: # 标签
+series: ["Hexo 建站笔记"]
 - 1
 - 2
 ---

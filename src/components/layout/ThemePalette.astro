@@ -1,0 +1,153 @@
+---
+const palettes = [
+  {
+    id: 'default',
+    name: '默认蓝金',
+    light: '#425aef',
+    dark: '#f2b94b',
+  },
+  {
+    id: 'ocean',
+    name: '海盐青',
+    light: '#0e8a8a',
+    dark: '#5fd1d4',
+  },
+  {
+    id: 'forest',
+    name: '松林绿',
+    light: '#2f8f6b',
+    dark: '#7ad6a6',
+  },
+  {
+    id: 'sunset',
+    name: '落日橙',
+    light: '#c96a25',
+    dark: '#ffb46b',
+  },
+  {
+    id: 'rose',
+    name: '玫瑰粉',
+    light: '#c94f70',
+    dark: '#ff9db6',
+  },
+  {
+    id: 'violet',
+    name: '暮光紫',
+    light: '#6d55c8',
+    dark: '#b9a6ff',
+  },
+];
+---
+
+<div class="theme-palette" data-theme-palette>
+  <span class="theme-palette-label">主题色</span>
+  <div
+    class="theme-palette-swatches"
+    role="group"
+    aria-label="选择主题色"
+  >
+    {palettes.map((palette) => (
+      <button
+        class="theme-palette-swatch"
+        type="button"
+        data-theme-color={palette.id}
+        data-theme-light={palette.light}
+        data-theme-dark={palette.dark}
+        style={`--swatch-light:${palette.light};--swatch-dark:${palette.dark}`}
+        title={palette.name}
+        aria-label={`切换主题色：${palette.name}`}
+        aria-pressed={palette.id === 'default' ? 'true' : 'false'}
+      />
+    ))}
+  </div>
+</div>
+
+<style>
+  .theme-palette {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    margin: 10px auto 4px;
+    padding: 8px 12px;
+    color: var(--efu-secondtext);
+    background: color-mix(in srgb, var(--efu-card-bg) 72%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--efu-main) 12%, transparent);
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+  }
+
+  .theme-palette-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .theme-palette-swatches {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .theme-palette-swatch {
+    position: relative;
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    background: linear-gradient(
+      135deg,
+      var(--swatch-light),
+      var(--swatch-dark)
+    );
+    border: 2px solid transparent;
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 38%),
+      0 1px 4px rgb(0 0 0 / 12%);
+    cursor: pointer;
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .theme-palette-swatch:hover {
+    transform: translateY(-1px) scale(1.1);
+  }
+
+  .theme-palette-swatch:focus-visible {
+    outline: 2px solid var(--efu-main);
+    outline-offset: 3px;
+  }
+
+  .theme-palette-swatch[aria-pressed='true'] {
+    border-color: var(--efu-fontcolor);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 38%),
+      0 0 0 3px color-mix(in srgb, var(--efu-main) 18%, transparent);
+  }
+
+  @media (max-width: 560px) {
+    .theme-palette {
+      gap: 8px;
+      padding: 7px 10px;
+    }
+
+    .theme-palette-swatches {
+      gap: 5px;
+    }
+
+    .theme-palette-swatch {
+      width: 19px;
+      height: 19px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-palette-swatch {
+      transition: none;
+    }
+  }
+</style>

@@ -4,6 +4,7 @@ import type { IconName } from '@/lib/icons';
 import { cfg, config, t, url, dateLabel, isoDate } from '@/lib/site';
 import { taxonomy, wordCount, type Post } from '@/lib/content';
 import Menu from '@/components/layout/Menu.astro';
+import ThemePalette from '@/components/layout/ThemePalette.astro';
 interface Props {
   posts: Post[];
   comments?: boolean;
@@ -173,6 +174,7 @@ const contextItems: (readonly [string, IconName, string])[] = [
           </div>
         )}
       </div>
+      <ThemePalette />
       <div class="button-group tw:[#console_&]:flex tw:[#console_&]:justify-center">
         <div class="console-btn-item tw:[#console_.button-group_&]:cursor-pointer">
           <button

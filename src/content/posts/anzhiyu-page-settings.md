@@ -5,6 +5,7 @@ description: "Anzhiyu 主题下关于、友链、装备、相册等页面的配�
 cover: "https://img.liuranblog.top/file/1796548237963_post_3.png"
 categories: ["Hexo"]
 tags: ["Hexo","安知鱼主题","博客"]
+series: ["Hexo 建站笔记"]
 slug: "anzhiyu-page-settings"
 aliases: ["/posts/75815004/"]
 comment: false

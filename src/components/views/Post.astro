@@ -2,6 +2,7 @@
 import Icon from '@/components/Icon.astro';
 import { cfg, t, url, termPath, dateLabel } from '@/lib/site';
 import { contentPath } from '@/lib/content';
+import { responsiveImage } from '@/lib/images';
 import type { Post, RenderedContent } from '@/types/content';
 import type { PageMetadata } from '@/types/page';
 import Aside from '@/components/layout/Aside.astro';
@@ -33,15 +34,60 @@ const related = posts
   .filter((x) => x.score > 0)
   .sort((a, b) => b.score - a.score)
   .slice(0, cfg.related_post.limit)
-  .map((x) => x.item);
+  .map((x) => ({ ...x.item, image: responsiveImage(x.item.data.cover) }));
+const seriesName = post.data.series[0];
+const seriesPosts = seriesName
+  ? posts
+      .filter((item) => item.data.series.includes(seriesName))
+      .sort((a, b) => +a.data.date - +b.data.date)
+  : [];
 ---
 
 <main class="layout tw:[.layout&]:relative" id="content-inner">
+  <div
+    class="reading-progress"
+    data-reading-progress
+    role="progressbar"
+    aria-label="文章阅读进度"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+  >
+    <span data-reading-progress-bar></span>
+  </div>
   <div id="post">
     {post.data.not_cover && <PostMeta post={post} />}
     <article class="post-content article-container">
       {Content && <Content components={components} />}
     </article>
+    {seriesName && seriesPosts.length > 1 && (
+      <section class="post-series" aria-labelledby="post-series-title">
+        <div class="post-series-head">
+          <div>
+            <span class="post-series-kicker">系列文章</span>
+            <h2 id="post-series-title">{seriesName}</h2>
+          </div>
+          <a class="post-series-more" href={url(termPath('series', seriesName))}>
+            查看合集
+            <Icon name="lucide:arrow-right" />
+          </a>
+        </div>
+        <ol class="post-series-list">
+          {seriesPosts.map((item, i) => (
+            <li>
+              <a
+                href={url(contentPath(item))}
+                aria-current={item.id === post.id ? 'page' : undefined}
+              >
+                <span class="post-series-index">{String(i + 1).padStart(2, '0')}</span>
+                <span class="post-series-title">{item.data.title}</span>
+                {item.id === post.id && <span class="post-series-now">当前</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
     <Copyright post={post} />
     <div class="post-tools-right tw:[#post_&]:flex tw:[#post_&]:items-center tw:[#post_&]:flex-row tw:[#post_&]:justify-between tw:[#post_&]:flex-wrap">
       <div class="tag_share">
@@ -110,9 +156,12 @@ const related = posts
               <a class="relatedPosts-link" href={url(contentPath(item))}>
                 <img
                   class="cover"
-                  src={url(item.data.cover ?? cfg.post.default.cover[0])}
+                  src={url(item.image.src ?? cfg.post.default.cover[0])}
+                  srcset={item.image.srcset}
+                  sizes="(max-width: 768px) 100vw, 360px"
                   alt=""
                   loading="lazy"
+                  decoding="async"
                 />
                 <div class="content is-center">
                   <div class="title">{item.data.title}</div>

@@ -1,6 +1,11 @@
 ---
 import Icon from '@/components/Icon.astro';
 import { cfg, t, url, termPath } from '@/lib/site';
+import { getPosts, taxonomy } from '@/lib/content';
+
+const popularTags = taxonomy(await getPosts(), 'tags')
+  .sort((a, b) => b.posts.length - a.posts.length)
+  .slice(0, 8);
 ---
 
 {cfg.search.enable &&
@@ -23,6 +28,7 @@ import { cfg, t, url, termPath } from '@/lib/site';
             <span class="search-dialog-title" id="search-dialog-title">
               {t('search')}
             </span>
+            <kbd class="search-shortcut-hint">Ctrl / ⌘ + K</kbd>
             <button
               class="search-close-button"
               type="button"
@@ -38,9 +44,10 @@ import { cfg, t, url, termPath } from '@/lib/site';
               </div>
               <div id="search-results">
                 <div id="algolia-hits">
-                  {cfg.search.tags.map((tag: string) => (
-                    <a class="tag-list" href={url(termPath('tags', tag))}>
-                      {tag}
+                  {popularTags.map((tag) => (
+                    <a class="tag-list" href={url(termPath('tags', tag.name))}>
+                      {tag.name}
+                      <span class="search-tag-count">{tag.posts.length}</span>
                     </a>
                   ))}
                 </div>
@@ -64,9 +71,11 @@ import { cfg, t, url, termPath } from '@/lib/site';
                 />
               </div>
               <div id="search-suggestions">
-                {cfg.search.tags.map((tag: string) => (
-                  <button class="tag-list" type="button" data-query={tag}>
-                    {tag}
+                <span class="search-suggestions-title">热门标签</span>
+                {popularTags.map((tag) => (
+                  <button class="tag-list" type="button" data-query={tag.name}>
+                    {tag.name}
+                    <span class="search-tag-count">{tag.posts.length}</span>
                   </button>
                 ))}
               </div>

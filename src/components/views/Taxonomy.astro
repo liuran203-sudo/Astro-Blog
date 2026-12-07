@@ -1,6 +1,7 @@
 ---
 import Icon from '@/components/Icon.astro';
 import { cfg, url, dateLabel } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
 import { taxonomy, contentPath } from '@/lib/content';
 import type { Route } from '@/lib/routing';
 import type { Post, RenderedContent } from '@/types/content';
@@ -46,16 +47,21 @@ const { route, posts, p, headings, hideAside } = Astro.props;
       <>
         <div class="article-sort-title">{route.title}</div>
         <div class="article-sort">
-          {route.posts?.map((item) => (
+          {route.posts?.map((item) => {
+            const image = responsiveImage(item.data.cover);
+            return (
             <div class="article-sort-item tw:[.article-sort_&]:relative tw:[.article-sort_&]:flex tw:[.article-sort_&]:items-center tw:[.article-sort_&]:overflow-hidden">
               <a
                 class="article-sort-item-img tw:[.article-sort_.article-sort-item_&]:overflow-hidden"
                 href={url(contentPath(item))}
               >
                 <img
-                  src={url(item.data.cover ?? cfg.post.default.cover[0])}
+                  src={url(image.src ?? cfg.post.default.cover[0])}
+                  srcset={image.srcset}
+                  sizes="(max-width: 768px) 100vw, 180px"
                   alt={item.data.title}
                   loading="lazy"
+                  decoding="async"
                 />
               </a>
               <div class="article-sort-item-info tw:[.article-sort_.article-sort-item_&]:flex tw:[.article-sort_.article-sort-item_&]:flex-col">
@@ -70,7 +76,8 @@ const { route, posts, p, headings, hideAside } = Astro.props;
                 </a>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </>
     )}

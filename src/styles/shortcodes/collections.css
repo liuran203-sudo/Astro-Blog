@@ -679,6 +679,52 @@
   border-radius: 0;
 }
 
+.article-container .solitude-tag.tag-gallery .gallery-item {
+  border-radius: var(--efu-radius-lg);
+}
+
+.article-container .solitude-tag.tag-gallery .gallery-item-meta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 26px 12px 10px;
+  color: #fff;
+  background: linear-gradient(transparent, rgb(0 0 0 / 62%));
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(5px);
+  transition:
+    opacity var(--efu-motion-fast),
+    transform var(--efu-motion-fast);
+}
+
+.article-container .solitude-tag.tag-gallery .gallery-item-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.article-container .solitude-tag.tag-gallery .gallery-item:hover .gallery-item-meta,
+.article-container .solitude-tag.tag-gallery .gallery-item:focus-within .gallery-item-meta {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .article-container .solitude-tag.tag-gallery .gallery-item-meta {
+    padding: 20px 8px 7px;
+    font-size: 10px;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .article-container figure.solitude-tag.tag-gallery-group {
   width: min(100%, 480px);
   height: 250px;

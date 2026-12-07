@@ -50,6 +50,8 @@ export interface ShortcodeProps {
   img?: string;
   label?: string;
   layout?: string;
+  location?: string;
+  date?: string;
   notation?: string;
   open?: boolean;
   option?: string;

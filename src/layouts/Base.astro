@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import { applyInitialTheme } from '@/scripts/core/theme-bootstrap';
 import { cfg, config, t, url, absolute, json } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
 import { getPosts, getPages, contentPath, type Post } from '@/lib/content';
 import { runtimeConfig } from '@/lib/site/runtime-config';
 import Header from '@/components/layout/Header.astro';
@@ -58,6 +59,67 @@ const vars = {
 const inlineVars = Object.entries(vars)
   .map(([key, value]) => `--${key}:${value}`)
   .join(';');
+const canonical = post
+  ? absolute(contentPath(post))
+  : new URL(Astro.url.pathname, config.site).href;
+const socialImage =
+  post?.data.cover ??
+  page.cover ??
+  (type === 'solitude'
+    ? cfg.hometop.recommendList[0]?.cover
+    : cfg.site.icon);
+const heroImage = responsiveImage(cfg.hometop.recommendList[0]?.cover, [960, 1440]);
+const postCoverImage = responsiveImage(post?.data.cover, [960, 1440]);
+const jsonLd = post
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description ?? description,
+      url: canonical,
+      mainEntityOfPage: canonical,
+      datePublished: post.data.date.toISOString(),
+      dateModified: (post.data.lastmod ?? post.data.date).toISOString(),
+      author: {
+        '@type': 'Person',
+        name: config.author.name,
+        url: absolute('/about/'),
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: config.title,
+        logo: {
+          '@type': 'ImageObject',
+          url: absolute(cfg.site.icon),
+        },
+      },
+      image: socialImage ? [absolute(socialImage)] : undefined,
+      articleSection: post.data.categories[0],
+      keywords: post.data.tags.join(','),
+      inLanguage: config.locale,
+    }
+  : type === 'solitude'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: config.title,
+        url: absolute('/'),
+        description: config.description,
+        inLanguage: config.locale,
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        url: canonical,
+        description,
+        inLanguage: config.locale,
+        isPartOf: {
+          '@type': 'WebSite',
+          name: config.title,
+          url: absolute('/'),
+        },
+      };
 ---
 
 <!doctype html>
@@ -74,14 +136,7 @@ const inlineVars = Object.entries(vars)
     <meta name="generator" content={Astro.generator} />
     <title>{type==='solitude'?config.title:`${title} | ${config.title}`}</title>
     <meta name="description" content={description} />
-    <link
-      rel="canonical"
-      href={
-        post
-          ? absolute(contentPath(post))
-          : new URL(Astro.url.pathname, config.site).href
-      }
-    />
+    <link rel="canonical" href={canonical} />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -89,22 +144,70 @@ const inlineVars = Object.entries(vars)
       href={url('/index.xml')}
     />
     <link rel="icon" href={url(cfg.site.icon)} />
+    <link rel="preconnect" href="https://img.liuranblog.top" crossorigin />
+    <link rel="dns-prefetch" href="//img.liuranblog.top" />
+    {type === 'solitude' &&
+      cfg.hometop.recommendList[0]?.cover && (
+        <link
+          rel="preload"
+          as="image"
+          href={absolute(
+            heroImage.src ?? cfg.hometop.recommendList[0].cover,
+          )}
+          imagesrcset={heroImage.srcset}
+          imagesizes="(max-width: 768px) 100vw, 920px"
+          fetchpriority="high"
+        />
+      )}
+    {post?.data.cover && (
+      <link
+        rel="preload"
+        as="image"
+        href={absolute(postCoverImage.src ?? post.data.cover)}
+        imagesrcset={postCoverImage.srcset}
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )}
+    <meta name="author" content={config.author.name} />
+    <meta name="robots" content="index,follow" />
+    <meta property="og:site_name" content={config.title} />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta
-      property="og:url"
-      content={
-        post
-          ? absolute(contentPath(post))
-          : new URL(Astro.url.pathname, config.site).href
-      }
-    />
+    <meta property="og:url" content={canonical} />
     <meta property="og:type" content={post ? 'article' : 'website'} />
-    {(post?.data.cover || page.cover) && (
-      <meta
-        property="og:image"
-        content={absolute((post?.data.cover ?? page.cover)!)}
-      />
+    {socialImage && (
+      <>
+        <meta property="og:image" content={absolute(socialImage)} />
+        <meta property="og:image:alt" content={title} />
+      </>
+    )}
+    <meta
+      name="twitter:card"
+      content={socialImage ? 'summary_large_image' : 'summary'}
+    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {socialImage && (
+      <meta name="twitter:image" content={absolute(socialImage)} />
+    )}
+    {post && (
+      <>
+        <meta
+          property="article:published_time"
+          content={post.data.date.toISOString()}
+        />
+        {post.data.lastmod && (
+          <meta
+            property="article:modified_time"
+            content={post.data.lastmod.toISOString()}
+          />
+        )}
+        {post.data.tags.map((tag) => (
+          <meta property="article:tag" content={tag} />
+        ))}
+      </>
     )}
     {cfg.pwa.enable && (
       <>
@@ -151,6 +254,7 @@ const inlineVars = Object.entries(vars)
     {cfg.extends.head.map((html: string) => (
       <Fragment set:html={html} />
     ))}
+    <script type="application/ld+json" set:html={json(jsonLd)} />
   </head>
   <body
     class:list={{

@@ -13,6 +13,8 @@ import Equipment from '@/components/pages/Equipment.astro';
 import Brevity from '@/components/pages/Brevity.astro';
 import RecentComments from '@/components/pages/RecentComments.astro';
 import MessageBarrage from '@/components/pages/MessageBarrage.astro';
+import TimePage from '@/components/pages/TimePage.astro';
+import Projects from '@/components/pages/Projects.astro';
 
 interface Props {
   route: Route;
@@ -70,6 +72,10 @@ const { route, posts, p, type, Content, headings, hideAside, commentsEnabled } =
       </>
     ) : type === 'recentcomment' ? (
       <RecentComments title={route.title} page={p} />
+    ) : type === 'time' ? (
+      <TimePage />
+    ) : type === 'projects' ? (
+      <Projects />
     ) : (
       <>
         <header class="page-title-wrap">

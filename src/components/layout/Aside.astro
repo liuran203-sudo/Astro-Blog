@@ -1,9 +1,11 @@
 ---
 import Icon from '@/components/Icon.astro';
 import { cfg, t, url, dateLabel, isoDate } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
 import TocItems, { type Heading } from '@/components/navigation/TocItems.astro';
 import AsideGroup from '@/components/layout/AsideGroup.astro';
 import ProfileCard from '@/components/layout/ProfileCard.astro';
+import SolarTermCard from '@/components/home/SolarTermCard.astro';
 import {
   homePosts,
   contentPath,
@@ -79,7 +81,9 @@ for (const heading of headings) {
                 <span>{t('recentPosts')}</span>
               </div>
               <div class="aside-list tw:[#console_&]:flex tw:[#console_&]:flex-wrap tw:[#console_&]:flex-row tw:[#console_&]:justify-between tw:[#body-wrap.error_&]:flex tw:[#body-wrap.error_&]:flex-row">
-                {recent.map((p) => (
+                {recent.map((p) => {
+                  const image = responsiveImage(p.data.cover);
+                  return (
                   <a
                     class="aside-list-item"
                     href={url(contentPath(p))}
@@ -87,7 +91,14 @@ for (const heading of headings) {
                   >
                     {p.data.cover && (
                       <div class="thumbnail">
-                        <img src={url(p.data.cover)} alt="" loading="lazy" />
+                        <img
+                          src={url(image.src ?? p.data.cover)}
+                          srcset={image.srcset}
+                          sizes="80px"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </div>
                     )}
                     <div class="content">
@@ -95,67 +106,71 @@ for (const heading of headings) {
                       <span class="categories">{p.data.categories[0]}</span>
                     </div>
                   </a>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ) : name.trim() === 'allInfo' ? (
-            <div class="card-widget card-tags card-archives card-webinfo card-allinfo tw:[#aside-content_&]:overflow-hidden">
-              {cfg.aside.tags.enable && (
-                <>
-                  <div class="card-tag-cloud tw:overflow-hidden tw:relative tw:flex tw:flex-row tw:flex-wrap tw:[#console_.console-card.tags_&]:flex tw:[#console_.console-card.tags_&]:flex-wrap tw:[#sidebar_#sidebar-menus_&]:flex tw:[#sidebar_#sidebar-menus_&]:whitespace-nowrap tw:[#sidebar_#sidebar-menus_&]:flex-row tw:[#sidebar_#sidebar-menus_&]:flex-wrap">
-                    {tags.slice(0, cfg.aside.tags.limit).map((tag) => (
-                      <a
-                        href={url(tag.path)}
-                        class={
-                          cfg.aside.tags.highlight_list.includes(tag.name)
-                            ? 'highlight'
-                            : undefined
-                        }
-                      >
-                        {tag.name}
-                        <sup>{tag.posts.length}</sup>
-                      </a>
-                    ))}
-                  </div>
-                  {tags.length >= cfg.aside.tags.limit && (
-                    <span id="more-tags-btn" data-solitude-action="openAllTags">
-                      {t('moreTags')}
-                    </span>
-                  )}
-                  <hr />
-                </>
-              )}
-              <div class="webinfo tw:[#sidebar_#sidebar-menus_&]:flex tw:[#sidebar_#sidebar-menus_&]:whitespace-nowrap tw:[#sidebar_#sidebar-menus_&]:flex-col">
-                {cfg.aside.siteinfo.postcount && (
-                  <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
-                    <div class="item-name">{t('posts')}</div>
-                    <div class="item-count">{posts.length}</div>
-                  </div>
-                )}
-                {cfg.aside.siteinfo.runtimeenable && (
-                  <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
-                    <div class="item-name">{t('uptime')}</div>
-                    <div class="item-count runtimeshow" />
-                  </div>
-                )}
-                {cfg.aside.siteinfo.updatetime && (
-                  <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
-                    <div class="item-name">{t('lastUpdated')}</div>
-                    <time class="item-count" datetime={isoDate(updated)}>
-                      {dateLabel(updated)}
-                    </time>
-                  </div>
-                )}
-                {cfg.aside.siteinfo.wordcount && (
-                  <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
-                    <div class="item-name">{t('totalWords')}</div>
-                    <div class="item-count">
-                      {posts.reduce((n, p) => n + wordCount(p.body ?? ''), 0)}
+            <>
+              <div class="card-widget card-tags card-archives card-webinfo card-allinfo tw:[#aside-content_&]:overflow-hidden">
+                {cfg.aside.tags.enable && (
+                  <>
+                    <div class="card-tag-cloud tw:overflow-hidden tw:relative tw:flex tw:flex-row tw:flex-wrap tw:[#console_.console-card.tags_&]:flex tw:[#console_.console-card.tags_&]:flex-wrap tw:[#sidebar_#sidebar-menus_&]:flex tw:[#sidebar_#sidebar-menus_&]:whitespace-nowrap tw:[#sidebar_#sidebar-menus_&]:flex-row tw:[#sidebar_#sidebar-menus_&]:flex-wrap">
+                      {tags.slice(0, cfg.aside.tags.limit).map((tag) => (
+                        <a
+                          href={url(tag.path)}
+                          class={
+                            cfg.aside.tags.highlight_list.includes(tag.name)
+                              ? 'highlight'
+                              : undefined
+                          }
+                        >
+                          {tag.name}
+                          <sup>{tag.posts.length}</sup>
+                        </a>
+                      ))}
                     </div>
-                  </div>
+                    {tags.length >= cfg.aside.tags.limit && (
+                      <span id="more-tags-btn" data-solitude-action="openAllTags">
+                        {t('moreTags')}
+                      </span>
+                    )}
+                    <hr />
+                  </>
                 )}
+                <div class="webinfo tw:[#sidebar_#sidebar-menus_&]:flex tw:[#sidebar_#sidebar-menus_&]:whitespace-nowrap tw:[#sidebar_#sidebar-menus_&]:flex-col">
+                  {cfg.aside.siteinfo.postcount && (
+                    <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
+                      <div class="item-name">{t('posts')}</div>
+                      <div class="item-count">{posts.length}</div>
+                    </div>
+                  )}
+                  {cfg.aside.siteinfo.runtimeenable && (
+                    <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
+                      <div class="item-name">{t('uptime')}</div>
+                      <div class="item-count runtimeshow" />
+                    </div>
+                  )}
+                  {cfg.aside.siteinfo.updatetime && (
+                    <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
+                      <div class="item-name">{t('lastUpdated')}</div>
+                      <time class="item-count" datetime={isoDate(updated)}>
+                        {dateLabel(updated)}
+                      </time>
+                    </div>
+                  )}
+                  {cfg.aside.siteinfo.wordcount && (
+                    <div class="webinfo-item tw:flex tw:flex-row tw:justify-between tw:[#sidebar_#sidebar-menus_.webinfo_&]:justify-between">
+                      <div class="item-name">{t('totalWords')}</div>
+                      <div class="item-count">
+                        {posts.reduce((n, p) => n + wordCount(p.body ?? ''), 0)}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+              {home && <SolarTermCard variant="aside" />}
+            </>
           ) : name.trim() === 'newest_comment' &&
             cfg.comment.use &&
             cfg.comment.sidebar ? (

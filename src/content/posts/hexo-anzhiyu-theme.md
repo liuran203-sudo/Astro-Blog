@@ -5,6 +5,7 @@ description: "Anzhiyu 主题的安装、配置与常见问题记录。"
 cover: "https://img.liuranblog.top/file/1796548239713_post_2.png"
 categories: ["Hexo"]
 tags: ["Hexo","博客","安知鱼主题"]
+series: ["Hexo 建站笔记"]
 slug: "hexo-anzhiyu-theme"
 aliases: ["/posts/2414c1c1/"]
 comment: false

@@ -123,3 +123,288 @@ body[data-type="links"] .flink .tags-group-all.nowrapMove {
   padding-bottom: 3rem;
 }
 
+
+/* 文章阅读进度条 */
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10000;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgb(15 23 42 / 6%);
+}
+
+.reading-progress > span {
+  display: block;
+  width: var(--reading-progress, 0%);
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--solitude-theme-light, var(--efu-main)),
+    color-mix(in srgb, var(--solitude-theme-light, var(--efu-main)) 55%, #fff)
+  );
+  box-shadow: 0 0 14px
+    color-mix(in srgb, var(--solitude-theme-light, var(--efu-main)) 45%, transparent);
+  transition: width 0.12s linear;
+}
+
+.reading-progress.is-complete > span {
+  background: linear-gradient(
+    90deg,
+    var(--solitude-theme-light, var(--efu-main)),
+    #42b883
+  );
+}
+
+/* 首页 Hero 与卡片细节 */
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-center-content {
+  animation: hero-reveal 0.7s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.home-center-cover-img {
+  transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.home-center:hover .home-center-cover-img {
+  transform: scale(1.035);
+}
+
+.recent-post-item {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.recent-post-item:hover {
+  transform: translateY(-4px);
+}
+
+/* 页面切换时内容淡入 */
+@keyframes content-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-solitude-runtime='ready'] #content-inner {
+  animation: content-fade-in 0.36s ease both;
+}
+
+/* 暗色模式细节 */
+html[data-theme='dark'] ::selection {
+  color: #fff;
+  background: color-mix(in srgb, var(--efu-main) 48%, #000);
+}
+
+html[data-theme='dark'] .reading-progress {
+  background: rgb(255 255 255 / 8%);
+}
+
+html[data-theme='dark'] .reading-progress > span {
+  background: linear-gradient(
+    90deg,
+    var(--solitude-theme-dark, var(--efu-main)),
+    color-mix(in srgb, var(--solitude-theme-dark, var(--efu-main)) 55%, #111)
+  );
+  box-shadow: 0 0 14px
+    color-mix(in srgb, var(--solitude-theme-dark, var(--efu-main)) 38%, transparent);
+}
+
+html[data-theme='dark'] .recent-post-item:hover {
+  box-shadow:
+    0 16px 34px -20px rgb(0 0 0 / 90%),
+    0 0 0 1px color-mix(in srgb, var(--efu-main) 22%, transparent);
+}
+
+html[data-theme='dark'] .solar-card--aside {
+  border-color: color-mix(in srgb, var(--efu-main) 24%, var(--efu-card-border));
+}
+
+html[data-theme='dark'] .theme-palette {
+  background: color-mix(in srgb, var(--efu-card-bg) 82%, transparent);
+  border-color: color-mix(in srgb, var(--efu-main) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-center-content,
+  html[data-solitude-runtime='ready'] #content-inner {
+    animation: none;
+  }
+
+  .home-center-cover-img,
+  .recent-post-item,
+  .reading-progress > span {
+    transition: none;
+  }
+
+  .recent-post-item:hover {
+    transform: none;
+  }
+}
+
+/* 系列文章导航 */
+.post-series {
+  margin: 30px 0 20px;
+  padding: 22px 24px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--efu-radius-lg);
+  background:
+    radial-gradient(circle at 100% 0, var(--efu-theme-op), transparent 42%),
+    var(--efu-card-bg);
+  box-shadow: var(--efu-shadow-border);
+}
+
+.post-series-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.post-series-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--efu-theme);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.post-series-head h2 {
+  margin: 0;
+  color: var(--efu-fontcolor);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.post-series-more {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  color: var(--efu-secondtext);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--efu-motion-fast);
+}
+
+.post-series-more:hover {
+  color: var(--efu-theme);
+}
+
+.post-series-more .solitude-icon {
+  transition: transform var(--efu-motion-fast);
+}
+
+.post-series-more:hover .solitude-icon {
+  transform: translateX(3px);
+}
+
+.post-series-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.post-series-list li {
+  margin: 0;
+}
+
+.post-series-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--efu-radius-sm);
+  color: var(--efu-fontcolor);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--efu-motion-fast),
+    color var(--efu-motion-fast);
+}
+
+.post-series-list a:hover,
+.post-series-list a[aria-current='page'] {
+  background: var(--efu-secondbg);
+  color: var(--efu-theme);
+}
+
+.post-series-index {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--efu-theme-op);
+  color: var(--efu-theme);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 26px;
+  text-align: center;
+}
+
+.post-series-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-series-now {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--efu-theme) 26%, transparent);
+  border-radius: 999px;
+  color: var(--efu-theme);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+html[data-theme='dark'] .post-series {
+  box-shadow: 0 14px 28px -24px rgb(0 0 0 / 90%);
+}
+
+@media (max-width: 640px) {
+  .post-series {
+    margin-top: 24px;
+    padding: 18px 16px;
+  }
+
+  .post-series-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .post-series-title {
+    white-space: normal;
+  }
+}
+

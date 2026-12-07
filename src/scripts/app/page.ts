@@ -9,7 +9,9 @@ import {
   sidebarFn,
 } from '@/scripts/features/navigation';
 import { tabs } from '@/scripts/features/post';
+import { initReadingProgress } from '@/scripts/features/post/reading-progress';
 import { initToc } from '@/scripts/features/post/toc';
+import { initThemePalette } from '@/scripts/features/theme';
 import { scrollFn } from '@/scripts/features/scroll';
 import {
   coverColor,
@@ -94,6 +96,7 @@ export async function refreshPage() {
     'data-right-menu',
     String(Boolean(Solitude.config.right_menu)),
   );
+  initThemePalette();
   await loadFeatureModules();
   if (signal.aborted) return;
   Solitude.changeTimeFormat(document.querySelectorAll(timeSelector));
@@ -125,6 +128,7 @@ export async function refreshPage() {
   Solitude.config.friend_links.async && Solitude.friendLinks?.init();
   if (is_post) {
     initPostCoverTilt();
+    initReadingProgress();
   }
   Solitude.switchComments();
   initObserver();

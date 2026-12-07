@@ -1,5 +1,6 @@
 ---
 import { cfg, t, url } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
 import { homePosts, contentPath, type Post } from '@/lib/content';
 interface Props {
   posts: Post[];
@@ -24,14 +25,18 @@ for (const post of homePosts(posts).sort(
       label: post.data.categories[0],
     });
 }
-const slides = items.slice(0, 5).map((item) => ({
-  ...item,
-  description:
-    item.description ??
-    posts.find((post) => normalize(contentPath(post)) === normalize(item.url))
-      ?.data.description ??
-    '',
-}));
+const slides = items.slice(0, 5).map((item) => {
+  const cover = item.cover ?? cfg.post.default.cover[0];
+  return {
+    ...item,
+    description:
+      item.description ??
+      posts.find((post) => normalize(contentPath(post)) === normalize(item.url))
+        ?.data.description ??
+      '',
+    image: responsiveImage(cover),
+  };
+});
 const first = slides[0];
 ---
 
@@ -62,9 +67,13 @@ const first = slides[0];
               <div class="home-center-cover tw:shrink-0 tw:flex tw:items-center tw:justify-center">
                 <img
                   class="home-center-cover-img nolazyload"
-                  src={url(item.cover ?? cfg.post.default.cover[0])}
+                  src={url(item.image.src ?? cfg.post.default.cover[0])}
+                  srcset={item.image.srcset}
+                  sizes="(max-width: 768px) 100vw, 920px"
                   alt=""
                   loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  fetchpriority={i === 0 ? 'high' : 'auto'}
                   data-solitude-fallback={url(cfg.post.default.cover[0])}
                 />
               </div>

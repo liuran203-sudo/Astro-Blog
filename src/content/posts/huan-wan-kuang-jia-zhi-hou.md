@@ -5,6 +5,7 @@ description: "第七次重建博客之后，一些关于 Hexo、Astro 和折腾�
 cover: "https://img.liuranblog.top/file/1789225720795_1.avif"
 categories: ["闲聊"]
 tags: ["闲聊"]
+series: ["博客折腾记"]
 slug: "huan-wan-kuang-jia-zhi-hou"
 ---
 
@@ -25,3 +26,4 @@ slug: "huan-wan-kuang-jia-zhi-hou"
 折腾博客这件事，很容易陷入一种循环：换主题、调配置、加功能，然后觉得还不够，再换一轮。我以前也这样。但这次迁移完之后，我反而想停一停。框架只是房间的装修，真正让博客有内容的，还是那些坐下来写完的文章。
 
 所以接下来大概会少折腾一点，多写一点。至少，先把这篇写完。
+

@@ -5,6 +5,7 @@ description: "从 Hexo 到 Astro，第七次重建博客的记录。"
 cover: "https://img.liuranblog.top/file/1796568518535_post_0.png"
 categories: ["闲聊"]
 tags: ["闲聊"]
+series: ["Hexo 建站笔记"]
 slug: "di-7-ci-da-jian-bo-ke"
 aliases: ["/posts/20dcad40/"]
 comment: false

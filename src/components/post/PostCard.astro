@@ -1,6 +1,7 @@
 ---
 import Icon from '@/components/Icon.astro';
 import { cfg, t, url, termPath, dateLabel, isoDate } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
 import { contentPath, type Post } from '@/lib/content';
 interface Props {
   post: Post;
@@ -13,6 +14,7 @@ const right =
   cfg.index_post_list.direction !== 'column' &&
   (cfg.index_post_list.cover === 'right' ||
     (cfg.index_post_list.cover === 'both' && index % 2 === 1));
+const image = responsiveImage(p.cover ?? cfg.post.default.cover[0]);
 ---
 
 <article
@@ -25,9 +27,12 @@ const right =
     <a href={url(contentPath(post))} title={p.title}>
       <img
         class="post_bg nolazyload tw:[.recent-post-item_.post\_cover_img&]:object-cover"
-        src={url(p.cover ?? cfg.post.default.cover[0])}
+        src={url(image.src ?? p.cover ?? cfg.post.default.cover[0])}
+        srcset={image.srcset}
+        sizes="(max-width: 768px) 100vw, 440px"
         alt={p.title}
         loading="lazy"
+        decoding="async"
         data-solitude-fallback={url(cfg.post.default.cover[0])}
       />
     </a>

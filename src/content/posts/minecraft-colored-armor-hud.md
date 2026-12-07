@@ -5,6 +5,7 @@ description: "NeoForge 1.21.1 下为盔甲添加彩色 HUD 的完整实现记录
 cover: "https://img.liuranblog.top/file/1792919777687_post_4.png"
 categories: ["Minecraft MOD 开发"]
 tags: ["Minecraft","1.21.1","NeoForge","MOD开发"]
+series: ["Minecraft Mod 开发"]
 slug: "minecraft-colored-armor-hud"
 aliases: ["/posts/318fee4b/"]
 comment: false
@@ -790,3 +791,4 @@ case "examplemod:my_material":
 6. 大量防御性代码：负缓存、IO 容错、NPE 兜底、资源关闭，兼顾性能与稳定。
 
 > 配套还需要一个 Mixin 钩子：在原版 HUD 盔甲栏绘制处调用 `ArmorHudRenderer.renderColored()`，并在返回 `true` 时取消原版绘制；其余三个类即可独立工作。
+

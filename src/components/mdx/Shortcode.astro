@@ -119,9 +119,33 @@ const seriesPosts = allSeriesPosts
   </div>
 )}
 {kind === 'galleryItem' && (
-  <div class="solitude-tag tag-gallery-item gallery-item">
-    <img class="nolazyload" src={url(p.src)} alt={p.alt ?? ''} loading="lazy" />
-  </div>
+  <figure class="solitude-tag tag-gallery-item gallery-item">
+    <img
+      class="nolazyload"
+      src={url(p.src)}
+      alt={p.alt ?? ''}
+      loading="lazy"
+      decoding="async"
+      data-fancybox="gallery"
+      data-caption={[p.alt, p.location, p.date].filter(Boolean).join(' · ') || undefined}
+    />
+    {(p.location || p.date) && (
+      <figcaption class="gallery-item-meta">
+        {p.location && (
+          <span>
+            <Icon name="lucide:map-pin" aria-hidden="true" />
+            {p.location}
+          </span>
+        )}
+        {p.date && (
+          <span>
+            <Icon name="lucide:calendar-days" aria-hidden="true" />
+            {p.date}
+          </span>
+        )}
+      </figcaption>
+    )}
+  </figure>
 )}
 {kind === 'galleryGroup' && (
   <figure class="solitude-tag tag-gallery-group gallery-group">
@@ -130,6 +154,8 @@ const seriesPosts = allSeriesPosts
         class="gallery-group-img no-lightbox"
         src={url(p.img)}
         alt={p.title ?? p.name ?? ''}
+        loading="lazy"
+        decoding="async"
       />
     )}
     <figcaption>
