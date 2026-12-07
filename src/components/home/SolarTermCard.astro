@@ -1,0 +1,323 @@
+---
+import { formatSolarDate, getSolarTermInfo } from '@/lib/solar-terms';
+
+const info = getSolarTermInfo();
+const isToday = Boolean(info.current);
+const main = info.current ?? info.next;
+const glyph = main.name.slice(-1);
+const mainDate = formatSolarDate(main.date);
+const footLabel = isToday ? '下一个节气' : '今天';
+const footName = isToday ? info.next.name : formatSolarDate(info.today);
+const footDate = isToday
+  ? `${formatSolarDate(info.next.date)} · ${info.daysUntilNext} 天后`
+  : String(info.year);
+const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
+---
+
+<section
+  class:list={['solar-card', { 'is-today': isToday }]}
+  data-solar-term
+  data-state={isToday ? 'today' : 'next'}
+  aria-label="二十四节气"
+  style={`--solar-progress:${info.progress}%`}
+>
+  <div class="solar-card-head">
+    <span class="solar-kicker">
+      SOLAR TERM · <span data-solar-year>{main.date.slice(0, 4)}</span>
+    </span>
+    <span class="solar-badge" data-solar-badge>{badge}</span>
+  </div>
+
+  <div class="solar-card-main">
+    <span class="solar-glyph" data-solar-glyph aria-hidden="true">{glyph}</span>
+    <div class="solar-copy">
+      <span class="solar-label" data-solar-label>
+        {isToday ? '今日节气' : '下一个节气'}
+      </span>
+      <h2 class="solar-name" data-solar-name>{main.name}</h2>
+      <p class="solar-date" data-solar-date>{mainDate}</p>
+      <p class="solar-desc" data-solar-desc>{main.description}</p>
+    </div>
+  </div>
+
+  <div class="solar-card-foot">
+    <span class="solar-foot-label" data-solar-foot-label>{footLabel}</span>
+    <strong class="solar-foot-name" data-solar-foot-name>{footName}</strong>
+    <time class="solar-foot-date" data-solar-foot-date>{footDate}</time>
+  </div>
+
+  <div
+    class="solar-progress"
+    data-solar-progress-track
+    role="progressbar"
+    aria-label="本节气进度"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow={info.progress}
+  >
+    <span data-solar-progress style={`width:${info.progress}%`}></span>
+  </div>
+</section>
+
+<script>
+  import { formatSolarDate, getSolarTermInfo } from '@/lib/solar-terms';
+
+  const root = document.querySelector<HTMLElement>('[data-solar-term]');
+
+  if (root) {
+    const setText = (selector: string, value: string) => {
+      const node = root.querySelector<HTMLElement>(selector);
+      if (node) node.textContent = value;
+    };
+
+    const render = () => {
+      const info = getSolarTermInfo();
+      const isToday = Boolean(info.current);
+      const main = info.current ?? info.next;
+      const progress = root.querySelector<HTMLElement>(
+        '[data-solar-progress]',
+      );
+      const track = root.querySelector<HTMLElement>(
+        '[data-solar-progress-track]',
+      );
+
+      root.dataset.state = isToday ? 'today' : 'next';
+      root.classList.toggle('is-today', isToday);
+      setText('[data-solar-year]', main.date.slice(0, 4));
+      setText(
+        '[data-solar-badge]',
+        isToday ? '今日' : `还有 ${info.daysUntilNext} 天`,
+      );
+      setText(
+        '[data-solar-label]',
+        isToday ? '今日节气' : '下一个节气',
+      );
+      setText('[data-solar-name]', main.name);
+      setText('[data-solar-date]', formatSolarDate(main.date));
+      setText('[data-solar-desc]', main.description);
+      setText('[data-solar-glyph]', main.name.slice(-1));
+      setText(
+        '[data-solar-foot-label]',
+        isToday ? '下一个节气' : '今天',
+      );
+      setText(
+        '[data-solar-foot-name]',
+        isToday ? info.next.name : formatSolarDate(info.today),
+      );
+      setText(
+        '[data-solar-foot-date]',
+        isToday
+          ? `${formatSolarDate(info.next.date)} · ${info.daysUntilNext} 天后`
+          : String(info.year),
+      );
+
+      if (progress) progress.style.width = `${info.progress}%`;
+      if (track) track.setAttribute('aria-valuenow', String(info.progress));
+    };
+
+    render();
+    window.setInterval(render, 60 * 60 * 1000);
+  }
+</script>
+
+<style>
+  .solar-card {
+    --solar-accent: var(--efu-main);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 320px;
+    padding: 20px 22px 18px;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in srgb, var(--solar-accent) 16%, transparent),
+        transparent 56%
+      ),
+      var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 16px;
+    box-shadow: var(--efu-shadow-border);
+  }
+
+  .solar-card::before {
+    content: '';
+    position: absolute;
+    right: -58px;
+    bottom: -72px;
+    z-index: -1;
+    width: 170px;
+    height: 170px;
+    border: 1px solid
+      color-mix(in srgb, var(--solar-accent) 20%, transparent);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 22px color-mix(in srgb, var(--solar-accent) 4%, transparent),
+      0 0 0 46px color-mix(in srgb, var(--solar-accent) 3%, transparent);
+    opacity: 0.9;
+  }
+
+  .solar-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .solar-kicker {
+    overflow: hidden;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .solar-badge {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    color: var(--solar-accent);
+    background: color-mix(in srgb, var(--solar-accent) 11%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--solar-accent) 18%, transparent);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .solar-card-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0 14px;
+  }
+
+  .solar-glyph {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    color: var(--solar-accent);
+    background:
+      linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--solar-accent) 18%, var(--efu-card-bg)),
+        color-mix(in srgb, var(--solar-accent) 7%, var(--efu-card-bg))
+      );
+    border: 1px solid
+      color-mix(in srgb, var(--solar-accent) 20%, transparent);
+    border-radius: 21px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%);
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .solar-copy {
+    min-width: 0;
+  }
+
+  .solar-label {
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .solar-name {
+    margin: 2px 0 4px;
+    color: var(--efu-fontcolor);
+    font-size: 2.15rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.12;
+  }
+
+  .solar-date {
+    margin: 0;
+    color: var(--efu-secondtext);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .solar-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 8px 0 0;
+    color: var(--efu-secondtext);
+    font-size: 12px;
+    line-height: 1.65;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .solar-card-foot {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px dashed
+      color-mix(in srgb, var(--solar-accent) 18%, transparent);
+    white-space: nowrap;
+  }
+
+  .solar-foot-label {
+    color: var(--efu-secondtext);
+    font-size: 11px;
+  }
+
+  .solar-foot-name {
+    color: var(--efu-fontcolor);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .solar-foot-date {
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .solar-progress {
+    position: relative;
+    width: 100%;
+    height: 3px;
+    margin-top: 12px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--solar-accent) 10%, transparent);
+    border-radius: 999px;
+  }
+
+  .solar-progress > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--solar-accent), var(--efu-main));
+    border-radius: inherit;
+    transition: width 0.5s ease;
+  }
+
+  @media (max-width: 1100px) {
+    .solar-card {
+      min-height: 220px;
+    }
+
+    .solar-card-main {
+      padding: 14px 0 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .solar-progress > span {
+      transition: none;
+    }
+  }
+</style>

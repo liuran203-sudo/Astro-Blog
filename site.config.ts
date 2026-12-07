@@ -309,7 +309,7 @@ export default defineSolitudeConfig({
     copy: {
       enable: true,
       copyright: {
-        enable: false,
+        enable: true,
         limit: 50,
       },
     },
@@ -422,8 +422,27 @@ export default defineSolitudeConfig({
     },
 
     keyboard: {
-      enable: false,
-      list: [],
+      enable: true,
+      list: [
+        {
+          name: '站内搜索',
+          modifier: 'mod',
+          key: 'K',
+          action: 'openSearch',
+        },
+        {
+          name: '随机文章',
+          modifier: 'mod',
+          key: 'J',
+          action: 'randomPost',
+        },
+        {
+          name: '切换深浅色',
+          modifier: 'shift',
+          key: 'T',
+          action: 'toggleTheme',
+        },
+      ],
     },
 
     lazyload: {
@@ -464,7 +483,7 @@ export default defineSolitudeConfig({
     },
 
     pwa: {
-      enable: false,
+      enable: true,
       manifest: '/manifest.json',
       theme_color: '#425aef',
       mask_icon: '/img/pwa/favicon.png',

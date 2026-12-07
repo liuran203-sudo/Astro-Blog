@@ -6,6 +6,7 @@ import Aside from '@/components/layout/Aside.astro';
 import CategoryBar from '@/components/navigation/CategoryBar.astro';
 import Pagination from '@/components/navigation/Pagination.astro';
 import PostCard from '@/components/post/PostCard.astro';
+import SolarTermCard from '@/components/home/SolarTermCard.astro';
 import HomeTop from './HomeTop.astro';
 
 interface Props {
@@ -23,8 +24,9 @@ const { route, posts } = Astro.props;
     <div class="home-layout-row">
       <div id="home">
         {cfg.hometop.enable && route.current === 1 && (
-          <div id="home_top">
+          <div id="home_top" class="home-top-with-term">
             <HomeTop posts={posts} />
+            <SolarTermCard />
           </div>
         )}
         <div class="home-category-bar category-in-bar">
@@ -44,3 +46,23 @@ const { route, posts } = Astro.props;
     </div>
   </main>
 </div>
+
+<style>
+  .home-top-with-term {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .home-top-with-term :global(.home-center) {
+    min-width: 0;
+    height: 100%;
+  }
+
+  @media (max-width: 1100px) {
+    .home-top-with-term {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
