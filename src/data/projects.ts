@@ -35,19 +35,7 @@ export const projects: Project[] = [
     tags: ['NeoForge', '1.21.1', 'Minecraft'],
     icon: 'lucide:pickaxe',
     accent: '#4c9e45',
-    link: 'https://github.com/liuran203-sudo',
-  },
-  {
-    name: '星辰幻想 3',
-    en: 'Starry Fantasy 3',
-    description:
-      '从 Java 版延伸到基岩版的移植与重构企划，保留世界观，同时重新整理玩法与资源结构。',
-    status: '迭代中',
-    year: '2024 — 现在',
-    tags: ['Bedrock', 'Add-on', 'Worldbuilding'],
-    icon: 'lucide:sparkles',
-    accent: '#7c5ce5',
-    link: 'https://github.com/liuran203-sudo',
+    link: 'https://www.ctnstudios.top/wiki/works/mods/stone-adventure/',
   },
   {
     name: '自然之行',
@@ -59,18 +47,6 @@ export const projects: Project[] = [
     tags: ['Worldgen', '山海经', 'Concept'],
     icon: 'lucide:trees',
     accent: '#2f8f6b',
-  },
-  {
-    name: '吉运之环',
-    en: 'RingInGoodFortune',
-    description:
-      '围绕饰品与运气机制展开的 NeoForge 实验项目，用来验证一些轻量但有趣的系统设计。',
-    status: '实验中',
-    year: '2025 — 现在',
-    tags: ['NeoForge', 'Accessory', 'Experiment'],
-    icon: 'lucide:circle-dot',
-    accent: '#c96a25',
-    link: 'https://github.com/liuran203-sudo',
   },
 ];
 

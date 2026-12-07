@@ -8,6 +8,16 @@ export interface LogEntry {
 
 const logs: LogEntry[] = [
   {
+    date: '2026-12-08',
+    title: '作品页重新整理',
+    tag: '更新',
+    summary: '作品页只保留当前适合对外展示的项目，并把磐石之旅接到 CTN Studios 的正式页面。',
+    items: [
+      '作品页移除「星辰幻想 3」和「吉运之环」。',
+      '「磐石之旅」的查看项目链接改为 CTN Studios Wiki 的 StoneAdventure 页面。',
+    ],
+  },
+  {
     date: '2026-12-07',
     title: '首页和阅读体验一起升级',
     tag: '功能',
