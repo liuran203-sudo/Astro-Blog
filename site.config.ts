@@ -32,7 +32,6 @@ export default defineSolitudeConfig({
         { name: '书单', url: '/zbook/', icon: 'lucide:book-open' },
         { name: '作品', url: '/projects/', icon: 'lucide:boxes' },
         { name: '日志', url: '/update/', icon: 'lucide:notebook-pen' },
-        { name: '时间', url: '/time/', icon: 'lucide:clock' },
         { name: '相册集', url: '/album/', icon: 'lucide:images' },
       ],
     },
@@ -380,6 +379,7 @@ export default defineSolitudeConfig({
       },
       group: {
         服务: [{ name: '51la统计', url: 'https://v6.51.la/' }],
+        工具: [{ name: '时间', url: '/time/' }],
         站点: [{ name: '更新日志', url: '/update/' }],
         导航: [
           { name: '即刻短文', url: '/brevity/' },
