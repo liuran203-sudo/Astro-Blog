@@ -28,6 +28,10 @@
   width: calc(100% - 300px);
 }
 
+.layout > #post {
+  min-width: 0;
+}
+
 .hide-aside .layout > div:first-child {
   width: 100%;
 }
