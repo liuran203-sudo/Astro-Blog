@@ -35,6 +35,7 @@ const {
 } = Astro.props;
 const posts = await getPosts(),
   pages = await getPages();
+const iconVersion = '20261208';
 const runtime = runtimeConfig(posts, pages, { ...page, type });
 const pageConfig = {
   is_post: Boolean(post),
@@ -143,7 +144,11 @@ const jsonLd = post
       title={config.title}
       href={url('/index.xml')}
     />
-    <link rel="icon" href={url(cfg.site.icon)} />
+    <link
+      rel="icon"
+      href={`${url('/img/favicon.ico')}?v=${iconVersion}`}
+      sizes="any"
+    />
     <link rel="preconnect" href="https://img.liuranblog.top" crossorigin />
     <link rel="dns-prefetch" href="//img.liuranblog.top" />
     {type === 'solitude' &&
@@ -217,26 +222,29 @@ const jsonLd = post
         <link
           rel="apple-touch-icon"
           sizes="180x180"
-          href={url(cfg.pwa.apple_touch_icon)}
+          href={`${url(cfg.pwa.apple_touch_icon)}?v=${iconVersion}`}
         />
         <link
           rel="mask-icon"
-          href={url(cfg.pwa.mask_icon)}
+          href={`${url(cfg.pwa.mask_icon)}?v=${iconVersion}`}
           color={cfg.pwa.theme_color}
         />
         <link
           rel="icon"
           type="image/png"
           sizes="16x16"
-          href={url(cfg.pwa.favicon_16_16)}
+          href={`${url(cfg.pwa.favicon_16_16)}?v=${iconVersion}`}
         />
         <link
           rel="icon"
           type="image/png"
           sizes="32x32"
-          href={url(cfg.pwa.favicon_32_32)}
+          href={`${url(cfg.pwa.favicon_32_32)}?v=${iconVersion}`}
         />
-        <link rel="bookmark" href={url(cfg.pwa.bookmark_icon)} />
+        <link
+          rel="bookmark"
+          href={`${url(cfg.pwa.bookmark_icon)}?v=${iconVersion}`}
+        />
       </>
     )}
 

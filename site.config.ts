@@ -569,7 +569,7 @@ export default defineSolitudeConfig({
 
     extends: {
       head: [
-        '<link rel="icon" href="/img/favicon.ico" sizes="any" />',
+        '<link rel="icon" href="/img/favicon.ico?v=20261208" sizes="any" />',
         `<script>
 var _hmt = _hmt || [];
 (function() {
