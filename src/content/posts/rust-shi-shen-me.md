@@ -2,7 +2,7 @@
 title: "Rust 是什么：和 C#、Python、JavaScript、Java、Go 有什么不同"
 date: 2026-12-09T10:00:00+08:00
 description: "从所有权、垃圾回收和错误处理出发，聊聊 Rust 是一门什么样的语言，以及它和几种常见编程语言的区别。"
-cover: "https://img.liuranblog.top/file/1796548239713_post_2.png"
+cover: "https://img.liuranblog.top/file/post_5.png"
 categories: ["技术"]
 tags: ["Rust", "编程语言", "系统编程"]
 series: ["编程语言"]

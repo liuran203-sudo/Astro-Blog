@@ -2,7 +2,7 @@
 title: "从零搭建Hexo博客并部署到GitHub"
 date: 2026-09-12T14:52:51+08:00
 description: "从安装 Hexo 到推送 GitHub，一步步搭起自己的第一个博客。"
-cover: "https://img.liuranblog.top/file/1796548238213_post_1.png"
+cover: "https://img.liuranblog.top/file/post_1.png"
 categories: ["Hexo"]
 tags: ["Hexo","博客"]
 series: ["Hexo 建站笔记"]

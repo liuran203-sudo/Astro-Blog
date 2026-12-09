@@ -2,7 +2,7 @@
 title: "杂谈01"
 date: 2026-12-06T22:30:00+08:00
 description: "从 Hexo + Anzhiyu 到 Astro，一些关于换框架和折腾前端的碎碎念。"
-cover: "https://img.liuranblog.top/file/1789225720795_1.avif"
+cover: "https://img.liuranblog.top/file/zatan_01.png"
 categories: ["杂谈"]
 tags: ["杂谈", "博客"]
 series: ["杂谈"]

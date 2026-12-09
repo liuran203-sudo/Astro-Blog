@@ -2,7 +2,7 @@
 title: "中秋安康"
 date: 2026-09-25T00:00:00+08:00
 description: "中秋快乐，愿人长久，千里共婵娟。"
-cover: "https://img.liuranblog.top/file/1796548241791_sp_post_1.png"
+cover: "https://img.liuranblog.top/file/sp_post_1.png"
 categories: ["闲聊"]
 tags: ["闲聊"]
 slug: "zhong-qiu-an-kang"

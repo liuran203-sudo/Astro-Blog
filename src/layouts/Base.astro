@@ -35,7 +35,7 @@ const {
 } = Astro.props;
 const posts = await getPosts(),
   pages = await getPages();
-const iconVersion = '20261208';
+const iconVersion = '20261209';
 const runtime = runtimeConfig(posts, pages, { ...page, type });
 const pageConfig = {
   is_post: Boolean(post),

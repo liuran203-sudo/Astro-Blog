@@ -84,7 +84,7 @@ export default defineSolitudeConfig({
           title: 'Minecraft Mod 开发：彩色盔甲 HUD',
           description: '给盔甲加一层会呼吸的颜色',
           url: '/p/minecraft-colored-armor-hud/',
-          cover: 'https://img.liuranblog.top/file/1792919777687_post_4.png',
+          cover: 'https://img.liuranblog.top/file/post_4.png',
           label: 'Minecraft',
           enable: true,
         },
@@ -93,7 +93,7 @@ export default defineSolitudeConfig({
           title: '从零搭建 Hexo 博客并部署到 GitHub',
           description: '记录第一次把想法放到互联网上',
           url: '/p/hexo-blog-deploy-github/',
-          cover: 'https://img.liuranblog.top/file/1796548238213_post_1.png',
+          cover: 'https://img.liuranblog.top/file/post_1.png',
           label: 'Hexo',
           enable: true,
         },
@@ -102,7 +102,7 @@ export default defineSolitudeConfig({
           title: '让你的 Hexo 博客穿上 Anzhiyu 主题',
           description: '一次主题配置的折腾记录',
           url: '/p/hexo-anzhiyu-theme/',
-          cover: 'https://img.liuranblog.top/file/1796548239713_post_2.png',
+          cover: 'https://img.liuranblog.top/file/post_2.png',
           label: '主题',
           enable: true,
         },
@@ -111,7 +111,7 @@ export default defineSolitudeConfig({
           title: '中秋安康',
           description: '愿人长久，千里共婵娟',
           url: '/p/zhong-qiu-an-kang/',
-          cover: 'https://img.liuranblog.top/file/1796548241791_sp_post_1.png',
+          cover: 'https://img.liuranblog.top/file/sp_post_1.png',
           label: '随笔',
           enable: true,
         },
@@ -569,7 +569,7 @@ export default defineSolitudeConfig({
 
     extends: {
       head: [
-        '<link rel="icon" href="/img/favicon.ico?v=20261208" sizes="any" />',
+        '<link rel="icon" href="/img/favicon.ico?v=20261209" sizes="any" />',
         `<script>
 var _hmt = _hmt || [];
 (function() {

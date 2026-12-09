@@ -2,7 +2,7 @@
 title: "让你的Hexo博客穿上Anzhiyu主题"
 date: 2026-09-18T16:11:20+08:00
 description: "Anzhiyu 主题的安装、配置与常见问题记录。"
-cover: "https://img.liuranblog.top/file/1796548239713_post_2.png"
+cover: "https://img.liuranblog.top/file/post_2.png"
 categories: ["Hexo"]
 tags: ["Hexo","博客","安知鱼主题"]
 series: ["Hexo 建站笔记"]

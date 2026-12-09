@@ -2,7 +2,7 @@
 title: "Minecraft Mod 开发：彩色盔甲 HUD 完整实现"
 date: 2026-10-25T17:00:50+08:00
 description: "NeoForge 1.21.1 下为盔甲添加彩色 HUD 的完整实现记录。"
-cover: "https://img.liuranblog.top/file/1792919777687_post_4.png"
+cover: "https://img.liuranblog.top/file/post_4.png"
 categories: ["Minecraft MOD 开发"]
 tags: ["Minecraft","1.21.1","NeoForge","MOD开发"]
 series: ["Minecraft Mod 开发"]

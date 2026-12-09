@@ -1,24 +1,13 @@
-import manifest from '@/data/image-thumbs.json';
-
-type VariantMap = Record<string, string>;
-const thumbs = manifest as Record<string, VariantMap>;
-
+/**
+ * 封面统一使用图床原图。
+ *
+ * 不在本地生成缩略图：文章和封面增多后，本地缓存会不断膨胀，
+ * 而且每换一张封面都要重新跑一遍生成脚本。等以后迁到支持
+ * 图片处理的图床，再在那一层做缩放和格式转换。
+ */
 export function responsiveImage(
   src: string | undefined,
-  widths: number[] = [480, 960, 1440],
+  _widths?: number[],
 ) {
-  if (!src) return { src, srcset: undefined };
-  const variants = thumbs[src];
-  if (!variants) return { src, srcset: undefined };
-
-  const available = widths
-    .map((width) => [width, variants[String(width)]] as const)
-    .filter((entry): entry is readonly [number, string] => Boolean(entry[1]));
-  if (!available.length) return { src, srcset: undefined };
-
-  const fallback = available[available.length - 1][1];
-  return {
-    src: fallback,
-    srcset: available.map(([width, path]) => `${path} ${width}w`).join(', '),
-  };
+  return { src, srcset: undefined };
 }
