@@ -21,11 +21,15 @@ export function contentPath(entry: {
     throw new Error(`Invalid content URL: ${path}`);
   return path;
 }
-export function published<T extends { data: { draft?: boolean } }>(
-  entries: T[],
-  preview = false,
-): T[] {
-  return entries.filter((e) => preview || !e.data.draft);
+// Dev previews everything; production hides drafts and posts dated in the future.
+export function published<
+  T extends { data: { draft?: boolean; date?: Date } },
+>(entries: T[], preview = false, hideFuture = true, now = Date.now()): T[] {
+  return entries.filter((e) => {
+    if (e.data.draft) return preview;
+    if (preview || !hideFuture) return true;
+    return !e.data.date || +e.data.date <= now;
+  });
 }
 export function homePosts(posts: Post[]): Post[] {
   return posts
@@ -46,7 +50,11 @@ export async function getPosts() {
 }
 export async function getPages() {
   const { getCollection } = await import('astro:content');
-  return published<Page>(await getCollection('pages'), import.meta.env.DEV);
+  return published<Page>(
+    await getCollection('pages'),
+    import.meta.env.DEV,
+    false,
+  );
 }
 export function paginate<T>(items: T[], size: number) {
   if (size < 1 || !Number.isInteger(size)) throw new Error('Invalid page size');

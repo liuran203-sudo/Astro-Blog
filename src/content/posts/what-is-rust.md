@@ -5,7 +5,7 @@ description: "从所有权、垃圾回收和错误处理出发，聊聊 Rust 是
 cover: "https://img.liuranblog.top/file/post_5.png"
 categories: ["技术"]
 tags: ["Rust", "编程语言", "系统编程"]
-series: ["编程语言"]
+series: ["Rust语言初步"]
 slug: "rust-shi-shen-me"
 ---
 

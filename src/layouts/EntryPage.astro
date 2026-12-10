@@ -9,6 +9,7 @@ import Home from '@/components/views/Home.astro';
 import PostView from '@/components/views/Post.astro';
 import Archive from '@/components/views/Archive.astro';
 import Taxonomy from '@/components/views/Taxonomy.astro';
+import Series from '@/components/views/Series.astro';
 import Page from '@/components/views/Page.astro';
 import Redirect from '@/components/views/Redirect.astro';
 
@@ -39,7 +40,8 @@ const hideAside =
     'recentcomment',
     'message',
   ].includes(type) ||
-  route.kind === 'taxonomy';
+  route.kind === 'taxonomy' ||
+  route.taxonomy === 'series';
 const commentsEnabled =
   p.comment !== false &&
   ![
@@ -84,6 +86,8 @@ const commentsEnabled =
       />
     ) : type === 'archives' ? (
       <Archive posts={posts} hideAside={hideAside} />
+    ) : route.taxonomy === 'series' ? (
+      <Series route={route} posts={posts} />
     ) : route.kind === 'taxonomy' || route.kind === 'term' ? (
       <Taxonomy
         route={route}

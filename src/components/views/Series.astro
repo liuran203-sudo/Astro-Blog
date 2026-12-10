@@ -1,0 +1,1441 @@
+---
+import Icon from '@/components/Icon.astro';
+import { cfg, config, url, dateLabel, isoDate } from '@/lib/site';
+import { responsiveImage } from '@/lib/images';
+import {
+  contentPath,
+  taxonomy,
+  wordCount,
+  plainText,
+  type Post,
+} from '@/lib/content';
+import type { Route } from '@/lib/routing';
+
+interface Props {
+  route: Route;
+  posts: Post[];
+}
+
+const { route, posts } = Astro.props;
+
+const accents = ['#f08a5d', '#5b8def', '#42b883', '#a06cd5', '#d98e32'];
+
+const seriesNotes: Record<string, string> = {
+  'Rust语言初步':
+    '从 Rust 是什么开始，经过环境配置与基础语法，再到函数、控制流和闭包，按顺序把入门这条路走一遍。',
+};
+
+const groups = taxonomy(posts, 'series');
+const isTerm = route.kind === 'term';
+
+const series = isTerm
+  ? (groups.find((group) => group.name === route.title) ?? {
+      name: route.title,
+      path: route.path,
+      posts: route.posts ?? [],
+    })
+  : undefined;
+
+const readMinutes = (items: Post[]) =>
+  items.length
+    ? Math.max(
+        1,
+        Math.ceil(
+          items.reduce((total, post) => total + wordCount(post.body ?? ''), 0) /
+            (config.hasCJKLanguage ? 500 : 212),
+        ),
+      )
+    : 0;
+
+const yearOf = (date: Date) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: config.timeZone,
+    year: 'numeric',
+  }).format(date);
+
+const yearRange = (items: Post[]) => {
+  if (!items.length) return '—';
+
+  const dates = items.map((post) => +post.data.date).sort((a, b) => a - b);
+  const first = yearOf(new Date(dates[0]));
+  const last = yearOf(new Date(dates[dates.length - 1]));
+
+  return first === last ? first : `${first} – ${last}`;
+};
+
+const firstDateFor = (items: Post[]) => {
+  if (!items.length) return undefined;
+
+  return new Date(Math.min(...items.map((post) => +post.data.date)));
+};
+
+const blurbFor = (name: string, count: number) => {
+  if (name === 'Rust语言初步') {
+    if (count >= 3) return seriesNotes[name];
+    if (count === 2)
+      return '从 Rust 是什么开始，经过环境配置与基础语法，按顺序把入门这条路走一遍。';
+    return '从 Rust 是什么开始，按顺序把入门这条路走一遍。';
+  }
+
+  return (
+    seriesNotes[name] ??
+    `围绕「${name}」整理的文章，按时间顺序放在一起，适合从头读到尾。`
+  );
+};
+
+const summaryFor = (post: Post) =>
+  post.data.description ?? plainText(post.body ?? '').slice(0, 96);
+
+const coverFor = (post?: Post) =>
+  responsiveImage(post?.data.cover ?? cfg.post.default.cover[0]);
+
+const allSeriesPosts = [
+  ...new Map(
+    groups.flatMap((group) => group.posts).map((post) => [post.id, post]),
+  ).values(),
+];
+const totalMinutes = readMinutes(allSeriesPosts);
+
+const orderedPosts = series
+  ? [...series.posts].sort(
+      (a, b) => +a.data.date - +b.data.date || a.id.localeCompare(b.id),
+    )
+  : [];
+const latestPost = series?.posts[0];
+const firstPost = orderedPosts[0];
+const seriesImage = coverFor(latestPost);
+const seriesRange = series ? yearRange(series.posts) : '—';
+const seriesRangeLabel = seriesRange.includes('–') ? '跨度' : '更新';
+const seriesAccent = series
+  ? accents[
+      Math.max(
+        0,
+        groups.findIndex((group) => group.name === series.name),
+      ) % accents.length
+    ]
+  : accents[0];
+---
+
+<main class="layout layout--series tw:[.layout&]:relative" id="content-inner">
+  {series ? (
+    <section
+      class="series-page series-page--detail"
+      style={`--series-accent:${seriesAccent}`}
+    >
+      <a class="series-back" href={url('/series/')}>
+        <Icon name="lucide:arrow-left" aria-hidden="true" />
+        全部系列
+      </a>
+
+      <header class="series-detail-hero">
+        <img
+          class="series-detail-cover"
+          src={url(
+            seriesImage.src ??
+              latestPost?.data.cover ??
+              cfg.post.default.cover[0],
+          )}
+          srcset={seriesImage.srcset}
+          sizes="(max-width: 900px) 100vw, 1120px"
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+        <div class="series-detail-shade" aria-hidden="true"></div>
+        <div class="series-detail-content">
+          <p class="series-detail-eyebrow">
+            <span class="series-live-dot" aria-hidden="true"></span>
+            SERIES · {series.posts.length} 篇
+          </p>
+          <h1>{series.name}</h1>
+          <p class="series-detail-lede">{blurbFor(series.name, series.posts.length)}</p>
+          <div class="series-detail-stats">
+            <span><strong>{series.posts.length}</strong> 篇文章</span>
+            <span><strong>{readMinutes(series.posts)}</strong> 分钟</span>
+            <span><strong>{seriesRange}</strong> {seriesRangeLabel}</span>
+          </div>
+          <div class="series-detail-actions">
+            {firstPost && (
+              <a
+                class="series-btn series-btn--primary"
+                href={url(contentPath(firstPost))}
+              >
+                从第一篇开始
+                <Icon name="lucide:arrow-right" aria-hidden="true" />
+              </a>
+            )}
+            {latestPost && (
+              <a
+                class="series-btn series-btn--ghost"
+                href={url(contentPath(latestPost))}
+              >
+                读最新一篇
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div class="series-timeline">
+        <div class="series-timeline-head">
+          <div>
+            <p class="series-timeline-eyebrow">READING ORDER</p>
+            <h2>系列目录</h2>
+          </div>
+          <span>按时间从早到晚</span>
+        </div>
+
+        <div class="series-timeline-list">
+          {orderedPosts.map((post, index) => {
+            const image = coverFor(post);
+            const latest = index === orderedPosts.length - 1;
+            const minutes = Math.max(
+              1,
+              Math.ceil(
+                wordCount(post.body ?? '') /
+                  (config.hasCJKLanguage ? 500 : 212),
+              ),
+            );
+
+            return (
+              <article
+                class:list={['series-entry', { 'is-latest': latest }]}
+              >
+                <span class="series-entry-marker" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <a
+                  class="series-entry-cover"
+                  href={url(contentPath(post))}
+                  aria-label={post.data.title}
+                >
+                  <img
+                    src={url(
+                      image.src ??
+                        post.data.cover ??
+                        cfg.post.default.cover[0],
+                    )}
+                    srcset={image.srcset}
+                    sizes="(max-width: 760px) 100vw, 160px"
+                    alt={post.data.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+                <div class="series-entry-body">
+                  <div class="series-entry-meta">
+                    <time datetime={isoDate(post.data.date)}>
+                      {dateLabel(post.data.date)}
+                    </time>
+                    <span>{minutes} 分钟</span>
+                    {latest && <span class="series-entry-latest">最新</span>}
+                  </div>
+                  <h3>
+                    <a href={url(contentPath(post))}>{post.data.title}</a>
+                  </h3>
+                  <p>{summaryFor(post)}</p>
+                  {post.data.tags.length > 0 && (
+                    <div class="series-entry-tags">
+                      {post.data.tags.slice(0, 4).map((tag) => (
+                        <span>{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <a
+                  class="series-entry-arrow"
+                  href={url(contentPath(post))}
+                  aria-label={`阅读 ${post.data.title}`}
+                >
+                  <Icon name="lucide:arrow-up-right" aria-hidden="true" />
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <footer class="series-detail-foot">
+        <span>本系列共 {series.posts.length} 篇文章</span>
+        <a href={url('/series/')}>
+          返回全部系列
+          <Icon name="lucide:arrow-right" aria-hidden="true" />
+        </a>
+      </footer>
+    </section>
+  ) : (
+    <section class="series-page series-page--index">
+      <header class="series-intro">
+        <div class="series-intro-copy">
+          <p class="series-eyebrow">
+            <span class="series-live-dot" aria-hidden="true"></span>
+            COLLECTION · 系列
+          </p>
+          <h1>把零散的文章，<span>串成一条线。</span></h1>
+          <p class="series-lede">
+            同一主题下的文章不该散落在时间线里。这里按系列重新排好，从第一篇开始，顺着读下去。
+          </p>
+        </div>
+
+        <div class="series-stats">
+          <div class="series-stat">
+            <strong>{groups.length}</strong>
+            <span>个系列</span>
+          </div>
+          <div class="series-stat">
+            <strong>{allSeriesPosts.length}</strong>
+            <span>篇文章</span>
+          </div>
+          <div class="series-stat">
+            <strong>{totalMinutes}</strong>
+            <span>分钟阅读</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="series-section-head">
+        <div>
+          <p class="series-section-eyebrow">ALL COLLECTIONS</p>
+          <h2>全部系列</h2>
+        </div>
+        <span>{groups.length} 个主题</span>
+      </div>
+
+      {groups.length > 0 ? (
+        <div class="series-list">
+          {groups.map((group, index) => {
+            const accent = accents[index % accents.length];
+            const tags = [
+              ...new Set(group.posts.flatMap((post) => post.data.tags)),
+            ].slice(0, 3);
+            const visiblePosts = group.posts.slice(0, 4);
+            const createdAt = firstDateFor(group.posts);
+
+            return (
+              <article
+                class="series-row"
+                style={`--series-accent:${accent}`}
+              >
+                <header class="series-row-head">
+                  <div class="series-row-title">
+                    <p class="series-row-kicker">
+                      SERIES {String(index + 1).padStart(2, '0')} ·{' '}
+                      {group.posts.length} 篇
+                    </p>
+                    <h3>
+                      <a href={url(group.path)}>{group.name}</a>
+                    </h3>
+                  </div>
+
+                  <div class="series-row-meta">
+                    {createdAt && (
+                      <span class="series-row-date">
+                        创建于 {dateLabel(createdAt)}
+                      </span>
+                    )}
+                    {tags.length > 0 && (
+                      <div class="series-row-tags">
+                        {tags.map((tag) => <span>{tag}</span>)}
+                      </div>
+                    )}
+                  </div>
+                </header>
+
+                <p class="series-row-desc">
+                  {blurbFor(group.name, group.posts.length)}
+                </p>
+
+                <div
+                  class:list={[
+                    'series-article-table',
+                    `series-article-table--${visiblePosts.length}`,
+                  ]}
+                >
+                  {visiblePosts.map((post, postIndex) => {
+                    const image = coverFor(post);
+
+                    return (
+                      <a
+                        class="series-article-cell"
+                        href={url(contentPath(post))}
+                      >
+                        <span class="series-article-cover">
+                          <img
+                            src={url(
+                              image.src ??
+                                post.data.cover ??
+                                cfg.post.default.cover[0],
+                            )}
+                            srcset={image.srcset}
+                            sizes="(max-width: 640px) 112px, (max-width: 900px) 45vw, 250px"
+                            alt=""
+                            loading={
+                              index === 0 && postIndex === 0 ? 'eager' : 'lazy'
+                            }
+                            fetchpriority={
+                              index === 0 && postIndex === 0 ? 'high' : 'auto'
+                            }
+                            decoding="async"
+                          />
+                          {postIndex === 0 && (
+                            <span class="series-article-latest">最新</span>
+                          )}
+                        </span>
+                        <span class="series-article-copy">
+                          <span class="series-article-date">
+                            {dateLabel(post.data.date)}
+                          </span>
+                          <strong>{post.data.title}</strong>
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+
+                <footer class="series-row-foot">
+                  <span>
+                    共 {group.posts.length} 篇 · {readMinutes(group.posts)} 分钟
+                  </span>
+                  <a class="series-more" href={url(group.path)}>
+                    查看更多
+                    <Icon name="lucide:arrow-right" aria-hidden="true" />
+                  </a>
+                </footer>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="series-empty">
+          还没有建立系列。给文章加上 <code>series</code> 字段后，这里会自动出现。
+        </p>
+      )}
+    </section>
+  )}
+</main>
+
+<style>
+  .layout--series {
+    display: block;
+    padding-top: clamp(18px, 3vw, 34px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+
+  .series-page {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+  }
+
+  .series-page--index,
+  .series-page--detail {
+    animation: series-rise 0.55s ease both;
+  }
+
+  .series-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(24px, 5vw, 56px);
+    padding: 4px 0 clamp(20px, 3vw, 30px);
+    border-bottom: 1px solid var(--efu-card-border);
+  }
+
+  .series-intro-copy {
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+  }
+
+  .series-eyebrow,
+  .series-section-eyebrow,
+  .series-timeline-eyebrow,
+  .series-detail-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.17em;
+  }
+
+  .series-live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    background: var(--efu-main);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--efu-main) 14%, transparent);
+  }
+
+  .series-intro h1 {
+    margin: 14px 0 0;
+    color: var(--efu-fontcolor);
+    font-size: clamp(1.85rem, 3.8vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+
+  .series-intro h1 span {
+    color: var(--efu-main);
+  }
+
+  .series-lede {
+    max-width: 640px;
+    margin: 12px 0 0;
+    color: var(--efu-secondtext);
+    font-size: clamp(0.88rem, 1.3vw, 0.98rem);
+    line-height: 1.75;
+  }
+
+  .series-stats {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    gap: 18px 30px;
+    padding-bottom: 4px;
+  }
+
+  .series-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .series-stat strong {
+    color: var(--efu-main);
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .series-stat span {
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .series-section-head,
+  .series-timeline-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin: clamp(34px, 5vw, 54px) 0 16px;
+  }
+
+  .series-section-head h2,
+  .series-timeline-head h2 {
+    margin: 6px 0 0;
+    color: var(--efu-fontcolor);
+    font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+    letter-spacing: -0.03em;
+  }
+
+  .series-section-head > span,
+  .series-timeline-head > span {
+    color: var(--efu-secondtext);
+    font-size: 11px;
+  }
+
+  .series-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  .series-row {
+    position: relative;
+    padding: 18px;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(
+        circle at 0% 0%,
+        color-mix(in srgb, var(--series-accent) 7%, transparent),
+        transparent 34%
+      ),
+      var(--efu-card-bg);
+    border: 1px solid
+      color-mix(in srgb, var(--series-accent) 16%, var(--efu-card-border));
+    border-radius: 22px;
+    box-shadow: 0 8px 28px
+      color-mix(in srgb, var(--series-accent) 5%, transparent);
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .series-row:hover {
+    border-color: color-mix(in srgb, var(--series-accent) 32%, var(--efu-card-border));
+    box-shadow: 0 14px 36px
+      color-mix(in srgb, var(--series-accent) 10%, transparent);
+  }
+
+  .series-row-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px 24px;
+  }
+
+  .series-row-title {
+    min-width: 0;
+  }
+
+  .series-row-kicker {
+    margin: 0;
+    color: var(--series-accent);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
+
+  .series-row-title h3 {
+    margin: 8px 0 0;
+    color: var(--efu-fontcolor);
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  .series-row-title h3 a:hover {
+    color: var(--series-accent);
+  }
+
+  .series-row-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--efu-secondtext);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-row-date::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    flex: 0 0 auto;
+    background: var(--series-accent);
+    border-radius: 50%;
+    opacity: 0.65;
+  }
+
+  .series-row-desc {
+    display: -webkit-box;
+    max-width: 860px;
+    margin: 10px 0 0;
+    overflow: hidden;
+    color: var(--efu-secondtext);
+    font-size: 12px;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .series-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 12px;
+    max-width: 520px;
+    padding-top: 2px;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+  }
+
+  .series-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .series-row-tags span {
+    padding: 2px 7px;
+    color: var(--efu-secondtext);
+    background: color-mix(in srgb, var(--efu-secondbg) 70%, transparent);
+    border: 1px solid var(--efu-card-border);
+    border-radius: 6px;
+    font-size: 9px;
+  }
+
+  .series-article-table {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 16px;
+    border-top: 1px solid
+      color-mix(in srgb, var(--series-accent) 12%, var(--efu-card-border));
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--series-accent) 12%, var(--efu-card-border));
+  }
+
+  .series-article-table--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .series-article-table--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .series-article-table--1 {
+    grid-template-columns: 1fr;
+  }
+
+  .series-article-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 12px;
+    border-right: 1px solid
+      color-mix(in srgb, var(--series-accent) 10%, var(--efu-card-border));
+    transition: background-color 0.2s ease;
+  }
+
+  .series-article-cell:last-child {
+    border-right: 0;
+  }
+
+  .series-article-cell:hover {
+    background: color-mix(in srgb, var(--series-accent) 5%, transparent);
+  }
+
+  .series-article-cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-height: 165px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--efu-secondbg);
+    border-radius: 10px;
+  }
+
+  .series-article-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+
+  .series-article-cell:hover .series-article-cover img {
+    transform: scale(1.04);
+  }
+
+  .series-article-latest {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    z-index: 1;
+    padding: 2px 6px;
+    color: #fff;
+    background: rgb(10 12 16 / 42%);
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 999px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(8px);
+  }
+
+  .series-article-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .series-article-date {
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-article-copy strong {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--efu-fontcolor);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .series-article-cell:hover strong {
+    color: var(--series-accent);
+  }
+
+  .series-article-table--1 .series-article-cell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+
+  .series-article-table--1 .series-article-cover {
+    max-height: none;
+  }
+
+  .series-row-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px dashed
+      color-mix(in srgb, var(--series-accent) 14%, transparent);
+  }
+
+  .series-row-foot > span {
+    color: var(--efu-secondtext);
+    font-size: 10px;
+  }
+
+  .series-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 31px;
+    padding: 0 12px;
+    color: var(--series-accent);
+    background: color-mix(in srgb, var(--series-accent) 8%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--series-accent) 18%, transparent);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .series-more:hover {
+    color: #fff;
+    background: var(--series-accent);
+    border-color: var(--series-accent);
+  }
+
+  .series-entry-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .series-entry-tags span {
+    padding: 3px 7px;
+    color: var(--efu-secondtext);
+    background: color-mix(in srgb, var(--efu-secondbg) 70%, transparent);
+    border: 1px solid var(--efu-card-border);
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .series-empty {
+    margin: 0;
+    padding: 34px 24px;
+    color: var(--efu-secondtext);
+    text-align: center;
+    background: var(--efu-card-bg);
+    border: 1px dashed var(--efu-card-border);
+    border-radius: 18px;
+  }
+
+  .series-empty code {
+    padding: 2px 5px;
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 8%, transparent);
+    border-radius: 4px;
+  }
+
+  .series-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .series-back:hover {
+    color: var(--series-accent);
+  }
+
+  .series-detail-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(390px, 48vw, 520px);
+    padding: clamp(28px, 5vw, 58px);
+    overflow: hidden;
+    isolation: isolate;
+    background: #11151d;
+    border-radius: 30px;
+    box-shadow: 0 28px 76px
+      color-mix(in srgb, var(--series-accent) 16%, transparent);
+  }
+
+  .series-detail-cover {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.04);
+  }
+
+  .series-detail-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(8 11 16 / 92%) 0%, rgb(8 11 16 / 52%) 58%, rgb(8 11 16 / 26%) 100%),
+      linear-gradient(0deg, rgb(8 11 16 / 86%) 0%, transparent 62%),
+      radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--series-accent) 26%, transparent), transparent 46%);
+  }
+
+  .series-detail-content {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+  }
+
+  .series-detail-eyebrow {
+    color: rgb(255 255 255 / 58%);
+  }
+
+  .series-detail-content h1 {
+    margin: 16px 0 0;
+    color: #fff;
+    font-size: clamp(2.6rem, 7vw, 5.4rem);
+    font-weight: 800;
+    letter-spacing: -0.07em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .series-detail-lede {
+    max-width: 620px;
+    margin: 18px 0 0;
+    color: rgb(255 255 255 / 76%);
+    font-size: clamp(0.9rem, 1.5vw, 1rem);
+    line-height: 1.8;
+  }
+
+  .series-detail-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .series-detail-stats span {
+    padding: 7px 10px;
+    color: rgb(255 255 255 / 70%);
+    background: rgb(255 255 255 / 8%);
+    border: 1px solid rgb(255 255 255 / 13%);
+    border-radius: 999px;
+    font-size: 10px;
+    backdrop-filter: blur(10px);
+  }
+
+  .series-detail-stats strong {
+    color: #fff;
+    font-size: 1.05em;
+  }
+
+  .series-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .series-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .series-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .series-btn--primary {
+    color: #fff;
+    background: var(--series-accent);
+    border: 1px solid color-mix(in srgb, var(--series-accent) 70%, #fff);
+  }
+
+  .series-btn--primary:hover {
+    background: color-mix(in srgb, var(--series-accent) 84%, #000);
+  }
+
+  .series-btn--ghost {
+    color: #fff;
+    background: rgb(255 255 255 / 7%);
+    border: 1px solid rgb(255 255 255 / 22%);
+    backdrop-filter: blur(10px);
+  }
+
+  .series-btn--ghost:hover {
+    background: rgb(255 255 255 / 13%);
+    border-color: rgb(255 255 255 / 36%);
+  }
+
+  .series-timeline {
+    margin-top: clamp(34px, 5vw, 54px);
+  }
+
+  .series-timeline-list {
+    position: relative;
+    display: grid;
+    gap: 14px;
+  }
+
+  .series-timeline-list::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    bottom: 18px;
+    left: 22px;
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--series-accent) 8%, transparent),
+      color-mix(in srgb, var(--series-accent) 48%, transparent) 18%,
+      color-mix(in srgb, var(--series-accent) 28%, transparent) 82%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .series-entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 158px minmax(0, 1fr) 36px;
+    gap: 18px;
+    align-items: center;
+    padding: 16px 16px 16px 64px;
+    background: var(--efu-card-bg);
+    border: 1px solid var(--efu-card-border);
+    border-radius: 18px;
+    box-shadow: 0 7px 20px rgb(0 0 0 / 3%);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .series-entry:hover {
+    border-color: color-mix(in srgb, var(--series-accent) 34%, var(--efu-card-border));
+    box-shadow: 0 14px 34px
+      color-mix(in srgb, var(--series-accent) 9%, transparent);
+    transform: translateX(3px);
+  }
+
+  .series-entry.is-latest {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--series-accent) 5%, transparent),
+        transparent 46%
+      ),
+      var(--efu-card-bg);
+    border-color: color-mix(in srgb, var(--series-accent) 24%, var(--efu-card-border));
+  }
+
+  .series-entry-marker {
+    position: absolute;
+    top: 22px;
+    left: 10px;
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    color: var(--series-accent);
+    background: var(--efu-card-bg);
+    border: 1px solid
+      color-mix(in srgb, var(--series-accent) 36%, transparent);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px var(--efu-card-bg),
+      0 0 0 5px color-mix(in srgb, var(--series-accent) 14%, transparent);
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  .series-entry-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--efu-secondbg);
+  }
+
+  .series-entry-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+  }
+
+  .series-entry:hover .series-entry-cover img {
+    transform: scale(1.05);
+  }
+
+  .series-entry-body {
+    min-width: 0;
+  }
+
+  .series-entry-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    color: var(--efu-secondtext);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-entry-latest {
+    padding: 2px 7px;
+    color: var(--series-accent);
+    background: color-mix(in srgb, var(--series-accent) 8%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--series-accent) 13%, transparent);
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .series-entry-body h3 {
+    margin: 7px 0 0;
+    color: var(--efu-fontcolor);
+    font-size: clamp(1.05rem, 2vw, 1.22rem);
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  .series-entry-body h3 a:hover {
+    color: var(--series-accent);
+  }
+
+  .series-entry-body > p {
+    display: -webkit-box;
+    margin: 6px 0 0;
+    overflow: hidden;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .series-entry-arrow {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--efu-secondtext);
+    background: color-mix(in srgb, var(--efu-secondbg) 66%, transparent);
+    border: 1px solid var(--efu-card-border);
+    border-radius: 50%;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .series-entry:hover .series-entry-arrow {
+    color: #fff;
+    background: var(--series-accent);
+    border-color: var(--series-accent);
+    transform: translateX(2px);
+  }
+
+  .series-detail-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--efu-card-border);
+    color: var(--efu-secondtext);
+    font-size: 10px;
+  }
+
+  .series-detail-foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--series-accent);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .series-detail-foot a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @keyframes series-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .series-intro {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .series-stats {
+      gap: 16px 26px;
+    }
+
+    .series-row-head {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .series-row-meta {
+      justify-content: flex-start;
+      max-width: none;
+      padding-top: 0;
+    }
+
+    .series-article-table {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .series-article-table--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .series-article-table--2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .series-article-table--1 {
+      grid-template-columns: 1fr;
+    }
+
+    .series-article-table:not(.series-article-table--3)
+      .series-article-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .series-entry {
+      grid-template-columns: 130px minmax(0, 1fr) 34px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .layout--series {
+      padding-top: 12px;
+    }
+
+    .series-page {
+      width: calc(100% - 32px);
+    }
+
+    .series-intro {
+      padding-bottom: 20px;
+    }
+
+    .series-intro h1 {
+      font-size: clamp(1.7rem, 7vw, 2.3rem);
+    }
+
+    .series-stats {
+      gap: 14px 22px;
+    }
+
+    .series-row {
+      padding: 14px;
+      border-radius: 18px;
+    }
+
+    .series-row-head {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .series-row-title h3 {
+      font-size: 1.3rem;
+    }
+
+    .series-row-desc {
+      margin-top: 8px;
+    }
+
+    .series-detail-hero {
+      min-height: 440px;
+      padding: 24px 20px;
+      border-radius: 22px;
+    }
+
+    .series-detail-content h1 {
+      font-size: clamp(2.15rem, 11vw, 3.35rem);
+    }
+
+    .series-detail-stats span {
+      padding: 6px 9px;
+    }
+
+    .series-timeline-list {
+      gap: 12px;
+      padding-left: 0;
+    }
+
+    .series-timeline-list::before {
+      display: none;
+    }
+
+    .series-entry {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .series-entry-marker {
+      display: none;
+    }
+
+    .series-entry:hover {
+      transform: none;
+    }
+
+    .series-entry-cover {
+      aspect-ratio: 16 / 8.5;
+    }
+
+    .series-entry-arrow {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      color: #fff;
+      background: rgb(10 12 16 / 38%);
+      border-color: rgb(255 255 255 / 24%);
+      backdrop-filter: blur(8px);
+    }
+
+    .series-entry-body {
+      padding-right: 0;
+    }
+
+    .series-entry-body h3 {
+      padding-right: 36px;
+    }
+
+    .series-detail-foot {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .series-article-table,
+    .series-article-table--3,
+    .series-article-table--2,
+    .series-article-table--1 {
+      grid-template-columns: 1fr;
+    }
+
+    .series-article-cell,
+    .series-article-table--1 .series-article-cell {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-right: 0;
+      border-bottom: 1px solid
+        color-mix(in srgb, var(--series-accent) 10%, var(--efu-card-border));
+    }
+
+    .series-article-cell:last-child {
+      border-bottom: 0;
+    }
+
+    .series-article-cover,
+    .series-article-table--1 .series-article-cover {
+      max-height: none;
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .series-stats {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .series-row-foot {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .series-more {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .series-page--index,
+    .series-page--detail,
+    .series-row,
+    .series-article-cover img,
+    .series-article-cell,
+    .series-entry,
+    .series-entry-cover img,
+    .series-btn,
+    .series-entry-arrow {
+      animation: none;
+      transition: none;
+    }
+
+    .series-btn:hover,
+    .series-entry:hover {
+      transform: none;
+    }
+  }
+</style>
