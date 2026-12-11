@@ -1,0 +1,2499 @@
+---
+import Icon from '@/components/Icon.astro';
+import lucideData from '@iconify-json/lucide/icons.json';
+
+const lucide = lucideData as {
+  icons: Record<string, { body?: string }>;
+};
+const weatherIconAliases = {
+  sun: 'sun',
+  moon: 'moon',
+  partly: 'cloud-sun',
+  'partly-night': 'cloud-moon',
+  cloud: 'cloud',
+  fog: 'cloud-fog',
+  drizzle: 'cloud-drizzle',
+  rain: 'cloud-rain',
+  snow: 'cloud-snow',
+  storm: 'cloud-lightning',
+  drop: 'droplet',
+  shirt: 'shirt',
+  walk: 'footprints',
+  run: 'dumbbell',
+  sunscreen: 'sun-medium',
+} as const;
+const weatherIcons = Object.entries(weatherIconAliases).map(
+  ([alias, source]) => ({
+    alias,
+    body: lucide.icons[source]?.body ?? '',
+  }),
+);
+---
+
+<section
+  class="weather-page"
+  data-weather-page
+  data-weather="clear"
+  data-daylight="day"
+  aria-labelledby="weather-title"
+>
+  <svg class="weather-icon-sprite" aria-hidden="true">
+    {weatherIcons.map((icon) => (
+      <symbol
+        id={`weather-icon-${icon.alias}`}
+        viewBox="0 0 24 24"
+        set:html={icon.body}
+      ></symbol>
+    ))}
+  </svg>
+
+  <div class="weather-bg" aria-hidden="true">
+    <span class="weather-orb weather-orb--one"></span>
+    <span class="weather-orb weather-orb--two"></span>
+  </div>
+
+  <div class="weather-shell">
+    <header class="weather-head">
+      <div class="weather-title-wrap">
+        <p class="weather-eyebrow">WEATHER · LIVE</p>
+        <h1 id="weather-title">天气</h1>
+        <p class="weather-sub">
+          选择城市，查看实时天气、逐小时变化与未来预报，支持地级市与区县检索。
+        </p>
+      </div>
+
+      <form class="weather-search" data-weather-search role="search">
+        <Icon name="lucide:search" aria-hidden="true" />
+        <input
+          type="search"
+          data-city-input
+          placeholder="搜索城市或区县，例如 北京、郑州、金水区"
+          aria-label="搜索城市"
+          autocomplete="off"
+        />
+        <button type="submit">查询</button>
+        <div class="weather-results" data-city-results hidden></div>
+      </form>
+    </header>
+
+    <div class="weather-cityline">
+      <div class="weather-city">
+        <span class="weather-pin">
+          <Icon name="lucide:map-pin" aria-hidden="true" />
+        </span>
+        <strong data-city-name>北京</strong>
+        <span data-city-meta>北京市</span>
+      </div>
+
+      <div class="weather-hot" data-hot-cities>
+        <button type="button" data-hot-city="北京">北京</button>
+        <button type="button" data-hot-city="上海">上海</button>
+        <button type="button" data-hot-city="广州">广州</button>
+        <button type="button" data-hot-city="深圳">深圳</button>
+        <button type="button" data-hot-city="成都">成都</button>
+      </div>
+
+      <p class="weather-updated" data-updated>正在获取天气...</p>
+    </div>
+
+    <div class="weather-loading" data-weather-loading aria-live="polite">
+      <span class="weather-spinner" aria-hidden="true"></span>
+      <span>正在读取天气...</span>
+    </div>
+
+    <div class="weather-error" data-weather-error hidden>
+      <strong>天气数据读取失败</strong>
+      <p data-weather-error-text>请检查网络后重试。</p>
+      <button type="button" data-weather-retry>重新获取</button>
+    </div>
+
+    <div class="weather-content" data-weather-content hidden>
+      <section class="weather-now">
+        <div class="weather-now-top">
+          <div class="weather-now-main">
+            <span class="weather-now-icon" data-now-icon aria-hidden="true"></span>
+            <div>
+              <span class="weather-now-badge">实况</span>
+              <p class="weather-now-temp">
+                <span data-now-temp>--</span><sup>C</sup>
+              </p>
+              <p class="weather-now-desc" data-now-desc>正在获取</p>
+              <p class="weather-now-feels" data-now-feels>体感 --</p>
+            </div>
+          </div>
+
+          <div class="weather-highlow">
+            <span>最高 <strong data-high>--</strong></span>
+            <span>最低 <strong data-low>--</strong></span>
+          </div>
+        </div>
+
+        <div class="weather-now-meta">
+          <span>
+            <Icon name="lucide:sunrise" aria-hidden="true" />
+            日出 <strong data-sunrise>--:--</strong>
+          </span>
+          <span>
+            <Icon name="lucide:sunset" aria-hidden="true" />
+            日落 <strong data-sunset>--:--</strong>
+          </span>
+          <span>
+            <Icon name="lucide:wind" aria-hidden="true" />
+            <span data-wind>--</span>
+          </span>
+          <span>
+            <Icon name="lucide:droplets" aria-hidden="true" />
+            <span data-humidity>--</span>
+          </span>
+        </div>
+
+        <div class="weather-alert" data-weather-tip>正在生成小提醒...</div>
+      </section>
+
+      <section class="weather-details" aria-label="天气详情">
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:thermometer" aria-hidden="true" />
+          </span>
+          <span>体感温度</span>
+          <strong data-detail-feels>--</strong>
+          <small>Apparent</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:droplets" aria-hidden="true" />
+          </span>
+          <span>湿度</span>
+          <strong data-detail-humidity>--</strong>
+          <small>Relative humidity</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:cloud-rain" aria-hidden="true" />
+          </span>
+          <span>降水量</span>
+          <strong data-detail-precip>--</strong>
+          <small data-detail-precip-note>今日累计 --</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:gauge" aria-hidden="true" />
+          </span>
+          <span>气压</span>
+          <strong data-detail-pressure>--</strong>
+          <small>海平面气压</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:eye" aria-hidden="true" />
+          </span>
+          <span>能见度</span>
+          <strong data-detail-visibility>--</strong>
+          <small>水平能见度</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:wind" aria-hidden="true" />
+          </span>
+          <span>风向</span>
+          <strong data-detail-wind>--</strong>
+          <small data-detail-wind-note>--</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:sun" aria-hidden="true" />
+          </span>
+          <span>紫外线</span>
+          <strong data-detail-uv>--</strong>
+          <small data-detail-uv-note>今日最高 --</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:leaf" aria-hidden="true" />
+          </span>
+          <span>空气质量</span>
+          <strong data-detail-aqi>--</strong>
+          <small data-detail-aqi-note>--</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:sunrise" aria-hidden="true" />
+          </span>
+          <span>日出</span>
+          <strong data-detail-sunrise>--:--</strong>
+          <small>当地时间</small>
+        </article>
+        <article class="weather-detail">
+          <span class="weather-detail-icon">
+            <Icon name="lucide:sunset" aria-hidden="true" />
+          </span>
+          <span>日落</span>
+          <strong data-detail-sunset>--:--</strong>
+          <small>当地时间</small>
+        </article>
+      </section>
+
+      <section class="weather-hourly">
+        <header class="weather-section-head">
+          <div>
+            <p class="weather-kicker">HOURLY</p>
+            <h2>逐小时预报</h2>
+          </div>
+          <span class="weather-section-note">未来 24 小时</span>
+        </header>
+        <div class="weather-hourly-scroll" data-hourly></div>
+      </section>
+
+      <section class="weather-forecast">
+        <header class="weather-section-head">
+          <div>
+            <p class="weather-kicker">FORECAST</p>
+            <h2>天气预报</h2>
+          </div>
+          <div class="weather-tabs" role="tablist" aria-label="预报天数">
+            <button
+              type="button"
+              data-forecast-days="7"
+              class="is-active"
+              aria-selected="true">7 日</button
+            >
+            <button
+              type="button"
+              data-forecast-days="15"
+              aria-selected="false">15 日</button
+            >
+          </div>
+        </header>
+        <div class="weather-forecast-list" data-forecast></div>
+        <p class="weather-forecast-note">
+          Open-Meteo 目前最多提供 16 天预报，21 天 / 30 天预报暂不可用。
+        </p>
+      </section>
+
+      <section class="weather-life">
+        <header class="weather-section-head">
+          <div>
+            <p class="weather-kicker">DAILY LIFE</p>
+            <h2>生活建议</h2>
+          </div>
+        </header>
+        <div class="weather-life-grid" data-life></div>
+      </section>
+
+      <footer class="weather-source">
+        天气与空气质量数据：
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noreferrer">Open-Meteo</a
+        >
+        · 城市检索：本地行政区划数据
+        <a
+          href="https://github.com/xiangyuecn/AreaCity-JsSpider-StatsGov"
+          target="_blank"
+          rel="noreferrer">AreaCity</a
+        >
+        /
+        <a
+          href="https://github.com/88250/city-geo"
+          target="_blank"
+          rel="noreferrer">city-geo</a
+        >
+      </footer>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface City {
+    name: string;
+    latitude: number;
+    longitude: number;
+    admin1?: string;
+    admin2?: string;
+    country?: string;
+    timezone?: string;
+    level?: 'city' | 'district';
+    pinyin?: string;
+  }
+
+  interface LifeItem {
+    icon: string;
+    title: string;
+    text: string;
+  }
+
+  const STORAGE_KEY = 'weather-city-v3';
+  const LEGACY_STORAGE_KEYS = ['weather-city-v2', 'weather-city-v1'];
+  const DEFAULT_CITY: City = {
+    name: '北京',
+    latitude: 39.9042,
+    longitude: 116.4074,
+    admin1: '北京市',
+    country: '中国',
+    timezone: 'Asia/Shanghai',
+  };
+  const HOT_CITIES: City[] = [
+    DEFAULT_CITY,
+    {
+      name: '上海',
+      latitude: 31.2304,
+      longitude: 121.4737,
+      admin1: '上海市',
+      country: '中国',
+    },
+    {
+      name: '广州',
+      latitude: 23.1291,
+      longitude: 113.2644,
+      admin1: '广东省',
+      country: '中国',
+    },
+    {
+      name: '深圳',
+      latitude: 22.5431,
+      longitude: 114.0579,
+      admin1: '广东省',
+      country: '中国',
+    },
+    {
+      name: '成都',
+      latitude: 30.5728,
+      longitude: 104.0668,
+      admin1: '四川省',
+      country: '中国',
+    },
+  ];
+
+  const root = document.querySelector<HTMLElement>('[data-weather-page]');
+
+  if (root) {
+    const $ = <T extends Element>(selector: string) =>
+      root.querySelector<T>(selector);
+
+    const cityInput = $<HTMLInputElement>('[data-city-input]');
+    const cityResults = $<HTMLElement>('[data-city-results]');
+    const searchForm = $<HTMLFormElement>('[data-weather-search]');
+    const cityName = $<HTMLElement>('[data-city-name]');
+    const cityMeta = $<HTMLElement>('[data-city-meta]');
+    const updatedLabel = $<HTMLElement>('[data-updated]');
+    const loading = $<HTMLElement>('[data-weather-loading]');
+    const errorBox = $<HTMLElement>('[data-weather-error]');
+    const errorText = $<HTMLElement>('[data-weather-error-text]');
+    const content = $<HTMLElement>('[data-weather-content]');
+    const retryButton = $<HTMLButtonElement>('[data-weather-retry]');
+    const hourlyBox = $<HTMLElement>('[data-hourly]');
+    const forecastBox = $<HTMLElement>('[data-forecast]');
+    const lifeBox = $<HTMLElement>('[data-life]');
+    const forecastButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-forecast-days]'),
+    );
+
+    let currentCity: City = DEFAULT_CITY;
+    let weatherPayload: any = null;
+    let airPayload: any = null;
+    let forecastDays = 7;
+    let loadToken = 0;
+    let searchTimer: number | undefined;
+
+    const setInsight = (selector: string, value: string) => {
+      const node = root.querySelector<HTMLElement>(selector);
+      if (node) node.textContent = value;
+    };
+
+    const readCity = (): City => {
+      try {
+        LEGACY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<City>;
+          if (
+            typeof parsed.name === 'string' &&
+            typeof parsed.latitude === 'number' &&
+            typeof parsed.longitude === 'number'
+          ) {
+            return parsed as City;
+          }
+        }
+      } catch {
+        // localStorage may be unavailable in private mode.
+      }
+      return DEFAULT_CITY;
+    };
+
+    const saveCity = (city: City) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(city));
+      } catch {
+        // Ignore storage failures.
+      }
+    };
+
+    const paintCity = (city: City) => {
+      if (cityName) cityName.textContent = city.name;
+      if (cityMeta) {
+        cityMeta.textContent =
+          [city.admin1, city.admin2].filter(Boolean).join(' · ') || '当前城市';
+      }
+      if (cityInput) cityInput.value = city.name;
+      root
+        .querySelectorAll<HTMLButtonElement>('[data-hot-city]')
+        .forEach((button) => {
+          const active = button.dataset.hotCity === city.name;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+    };
+
+    const setError = (message: string) => {
+      if (loading) loading.hidden = true;
+      if (content) content.hidden = true;
+      if (errorBox) errorBox.hidden = false;
+      if (errorText) errorText.textContent = message;
+    };
+
+    const showContent = () => {
+      if (loading) loading.hidden = true;
+      if (errorBox) errorBox.hidden = true;
+      if (content) content.hidden = false;
+    };
+
+    const formatTemp = (value: unknown) => {
+      const number = Number(value);
+      return Number.isFinite(number) ? `${Math.round(number)}°` : '--';
+    };
+
+    const formatNumber = (value: unknown, unit: string, digits = 0) => {
+      const number = Number(value);
+      return Number.isFinite(number)
+        ? `${number.toFixed(digits)}${unit}`
+        : '--';
+    };
+
+    const formatTime = (value: unknown) => {
+      if (typeof value !== 'string') return '--:--';
+      return value.includes('T') ? value.slice(11, 16) : value;
+    };
+
+    const formatVisibility = (value: unknown) => {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return '--';
+      return number >= 1000
+        ? `${(number / 1000).toFixed(1)} km`
+        : `${Math.round(number)} m`;
+    };
+
+    const windDirection = (value: unknown) => {
+      const degrees = Number(value);
+      if (!Number.isFinite(degrees)) return '--';
+      const directions = [
+        '北风',
+        '东北风',
+        '东风',
+        '东南风',
+        '南风',
+        '西南风',
+        '西风',
+        '西北风',
+      ];
+      return directions[Math.round(degrees / 45) % 8];
+    };
+
+    const windLevel = (value: unknown) => {
+      const speed = Number(value);
+      if (!Number.isFinite(speed)) return '--';
+      const thresholds = [
+        1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118,
+      ];
+      let level = 0;
+      for (const threshold of thresholds) {
+        if (speed >= threshold) level += 1;
+      }
+      return `${level}级`;
+    };
+
+    const uvInfo = (value: unknown) => {
+      const uv = Number(value);
+      if (!Number.isFinite(uv)) return { text: '--', level: '暂无数据' };
+      if (uv < 3) return { text: String(Math.round(uv)), level: '低' };
+      if (uv < 6) return { text: String(Math.round(uv)), level: '中等' };
+      if (uv < 8) return { text: String(Math.round(uv)), level: '高' };
+      if (uv < 11) return { text: String(Math.round(uv)), level: '很高' };
+      return { text: String(Math.round(uv)), level: '极高' };
+    };
+
+    const aqiInfo = (value: unknown) => {
+      const aqi = Number(value);
+      if (!Number.isFinite(aqi)) {
+        return { text: '--', level: '暂无数据', tone: 'muted' };
+      }
+      if (aqi <= 50) return { text: String(Math.round(aqi)), level: '优', tone: 'good' };
+      if (aqi <= 100) return { text: String(Math.round(aqi)), level: '良', tone: 'ok' };
+      if (aqi <= 150) return { text: String(Math.round(aqi)), level: '轻度污染', tone: 'warn' };
+      if (aqi <= 200) return { text: String(Math.round(aqi)), level: '中度污染', tone: 'bad' };
+      if (aqi <= 300) return { text: String(Math.round(aqi)), level: '重度污染', tone: 'bad' };
+      return { text: String(Math.round(aqi)), level: '严重污染', tone: 'bad' };
+    };
+
+    const weatherInfo = (codeValue: unknown, isDay: boolean) => {
+      const code = Number(codeValue);
+      if (code === 0) {
+        return {
+          label: '晴',
+          theme: 'clear',
+          icon: isDay ? 'sun' : 'moon',
+        };
+      }
+      if (code === 1) {
+        return {
+          label: '大致晴朗',
+          theme: 'clear',
+          icon: isDay ? 'partly' : 'partly-night',
+        };
+      }
+      if (code === 2) {
+        return {
+          label: '多云',
+          theme: 'cloudy',
+          icon: isDay ? 'partly' : 'cloud',
+        };
+      }
+      if (code === 3) {
+        return { label: '阴', theme: 'cloudy', icon: 'cloud' };
+      }
+      if (code === 45 || code === 48) {
+        return { label: '雾', theme: 'fog', icon: 'fog' };
+      }
+      if ([51, 53, 55].includes(code)) {
+        return { label: '毛毛雨', theme: 'rain', icon: 'drizzle' };
+      }
+      if ([56, 57, 66, 67].includes(code)) {
+        return { label: '冻雨', theme: 'rain', icon: 'rain' };
+      }
+      if (code === 61) {
+        return { label: '小雨', theme: 'rain', icon: 'rain' };
+      }
+      if (code === 63) {
+        return { label: '中雨', theme: 'rain', icon: 'rain' };
+      }
+      if (code === 65) {
+        return { label: '大雨', theme: 'rain', icon: 'rain' };
+      }
+      if (code === 80) {
+        return { label: '阵雨', theme: 'rain', icon: 'drizzle' };
+      }
+      if (code === 81) {
+        return { label: '强阵雨', theme: 'rain', icon: 'rain' };
+      }
+      if (code === 82) {
+        return { label: '暴雨', theme: 'rain', icon: 'rain' };
+      }
+      if (code === 71) {
+        return { label: '小雪', theme: 'snow', icon: 'snow' };
+      }
+      if (code === 73) {
+        return { label: '中雪', theme: 'snow', icon: 'snow' };
+      }
+      if (code === 75) {
+        return { label: '大雪', theme: 'snow', icon: 'snow' };
+      }
+      if ([77, 85, 86].includes(code)) {
+        return { label: '阵雪', theme: 'snow', icon: 'snow' };
+      }
+      if ([95, 96, 99].includes(code)) {
+        return { label: '雷暴', theme: 'storm', icon: 'storm' };
+      }
+      return { label: '天气变化', theme: 'cloudy', icon: 'cloud' };
+    };
+
+    const setWeatherBackground = (code: unknown, isDay: boolean) => {
+      const info = weatherInfo(code, isDay);
+      root.dataset.weather = info.theme;
+      root.dataset.daylight = isDay ? 'day' : 'night';
+    };
+
+    const dateLabel = (date: string, index: number) => {
+      const parsed = new Date(`${date}T12:00:00`);
+      const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const short = `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+      if (index === 0) return { main: '今天', sub: short };
+      if (index === 1) return { main: '明天', sub: short };
+      return {
+        main: weekdays[parsed.getDay()] ?? short,
+        sub: short,
+      };
+    };
+
+    const createWeatherIcon = (name: string) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'weather-icon');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', `#weather-icon-${name}`);
+      svg.append(use);
+      return svg;
+    };
+
+    const createRainLabel = (value: unknown) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'weather-rain-label';
+      wrap.append(createWeatherIcon('drop'));
+      const text = document.createElement('span');
+      text.textContent = formatNumber(value, '%');
+      wrap.append(text);
+      return wrap;
+    };
+
+    const renderNow = () => {
+      const current = weatherPayload?.current ?? {};
+      const daily = weatherPayload?.daily ?? {};
+      const hourly = weatherPayload?.hourly ?? {};
+      const code = current.weather_code;
+      const isDay =
+        current.is_day === 1 ||
+        (current.is_day === undefined && new Date().getHours() >= 6 && new Date().getHours() < 18);
+
+      setWeatherBackground(code, Boolean(isDay));
+      const info = weatherInfo(code, Boolean(isDay));
+
+      const nowIcon = $<HTMLElement>('[data-now-icon]');
+      nowIcon?.replaceChildren(createWeatherIcon(info.icon));
+      setInsight('[data-now-temp]', formatTemp(current.temperature_2m));
+      setInsight('[data-now-desc]', info.label);
+      setInsight(
+        '[data-now-feels]',
+        `体感 ${formatTemp(current.apparent_temperature)}`,
+      );
+      setInsight('[data-high]', formatTemp(daily.temperature_2m_max?.[0]));
+      setInsight('[data-low]', formatTemp(daily.temperature_2m_min?.[0]));
+      setInsight('[data-sunrise]', formatTime(daily.sunrise?.[0]));
+      setInsight('[data-sunset]', formatTime(daily.sunset?.[0]));
+
+      const wind = `${windDirection(current.wind_direction_10m)} ${windLevel(
+        current.wind_speed_10m,
+      )}`;
+      setInsight('[data-wind]', wind);
+      setInsight(
+        '[data-humidity]',
+        `湿度 ${formatNumber(current.relative_humidity_2m, '%')}`,
+      );
+
+      if (updatedLabel) {
+        updatedLabel.textContent = `更新于 ${formatTime(
+          current.time,
+        )} · ${weatherPayload?.timezone ?? '当地时间'}`;
+      }
+
+      const index = findHourlyIndex(current.time);
+      const uv = hourly.uv_index?.[index] ?? daily.uv_index_max?.[0];
+      const aqi = airPayload?.current?.us_aqi;
+      const tips = buildTips(current, daily, uv, aqi);
+      setInsight('[data-weather-tip]', tips.join('；'));
+    };
+
+    const findHourlyIndex = (time: unknown) => {
+      const hourlyTimes: string[] = weatherPayload?.hourly?.time ?? [];
+      if (typeof time !== 'string') return 0;
+      const index = hourlyTimes.findIndex((item) => item >= time);
+      return index >= 0 ? index : 0;
+    };
+
+    const renderDetails = () => {
+      const current = weatherPayload?.current ?? {};
+      const daily = weatherPayload?.daily ?? {};
+      const hourly = weatherPayload?.hourly ?? {};
+      const index = findHourlyIndex(current.time);
+      const uv = hourly.uv_index?.[index] ?? daily.uv_index_max?.[0];
+      const aqi = airPayload?.current?.us_aqi;
+      const pm25 = airPayload?.current?.pm2_5;
+      const air = aqiInfo(aqi);
+      const uvValue = uvInfo(uv);
+      const precipitation = Number(current.precipitation);
+      const todayPrecipitation = Number(daily.precipitation_sum?.[0]);
+      const pressure = Number(current.pressure_msl);
+      const visibility = hourly.visibility?.[index];
+      const wind = `${windDirection(current.wind_direction_10m)} ${windLevel(
+        current.wind_speed_10m,
+      )}`;
+
+      setInsight('[data-detail-feels]', formatTemp(current.apparent_temperature));
+      setInsight(
+        '[data-detail-humidity]',
+        formatNumber(current.relative_humidity_2m, '%'),
+      );
+      setInsight(
+        '[data-detail-precip]',
+        Number.isFinite(precipitation) ? `${precipitation.toFixed(1)} mm` : '--',
+      );
+      setInsight(
+        '[data-detail-precip-note]',
+        Number.isFinite(todayPrecipitation)
+          ? `今日累计 ${todayPrecipitation.toFixed(1)} mm`
+          : '今日累计 --',
+      );
+      setInsight(
+        '[data-detail-pressure]',
+        Number.isFinite(pressure) ? `${Math.round(pressure)} hPa` : '--',
+      );
+      setInsight('[data-detail-visibility]', formatVisibility(visibility));
+      setInsight('[data-detail-wind]', wind);
+      setInsight(
+        '[data-detail-wind-note]',
+        `${formatNumber(current.wind_speed_10m, ' km/h')} · 阵风 ${formatNumber(
+          current.wind_gusts_10m,
+          ' km/h',
+        )}`,
+      );
+      setInsight('[data-detail-uv]', `${uvValue.text} ${uvValue.level}`);
+      setInsight(
+        '[data-detail-uv-note]',
+        `今日最高 ${formatNumber(daily.uv_index_max?.[0], '', 0)}`,
+      );
+      setInsight('[data-detail-aqi]', `${air.text} ${air.level}`);
+      setInsight(
+        '[data-detail-aqi-note]',
+        Number.isFinite(Number(pm25))
+          ? `PM2.5 ${pm25} µg/m³`
+          : '空气质量数据',
+      );
+      setInsight('[data-detail-sunrise]', formatTime(daily.sunrise?.[0]));
+      setInsight('[data-detail-sunset]', formatTime(daily.sunset?.[0]));
+    };
+
+    const renderHourly = () => {
+      if (!hourlyBox) return;
+      hourlyBox.replaceChildren();
+      const hourly = weatherPayload?.hourly ?? {};
+      const current = weatherPayload?.current ?? {};
+      const times: string[] = hourly.time ?? [];
+      const start = Math.max(findHourlyIndex(current.time), 0);
+      const end = Math.min(start + 24, times.length);
+
+      if (end <= start) {
+        const empty = document.createElement('p');
+        empty.className = 'weather-empty';
+        empty.textContent = '暂无逐小时数据。';
+        hourlyBox.append(empty);
+        return;
+      }
+
+      for (let index = start; index < end; index += 1) {
+        const item = document.createElement('article');
+        item.className = 'weather-hourly-item';
+
+        const time = document.createElement('span');
+        time.className = 'weather-hourly-time';
+        time.textContent = index === start ? '现在' : times[index].slice(11, 16);
+
+        const icon = document.createElement('span');
+        icon.className = 'weather-hourly-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        const isDay = hourly.is_day?.[index] === 1;
+        icon.append(
+          createWeatherIcon(
+            weatherInfo(hourly.weather_code?.[index], isDay).icon,
+          ),
+        );
+
+        const temp = document.createElement('strong');
+        temp.className = 'weather-hourly-temp';
+        temp.textContent = formatTemp(hourly.temperature_2m?.[index]);
+
+        const rain = document.createElement('span');
+        rain.className = 'weather-hourly-rain';
+        rain.append(
+          createRainLabel(hourly.precipitation_probability?.[index]),
+        );
+
+        item.append(time, icon, temp, rain);
+        hourlyBox.append(item);
+      }
+    };
+
+    const renderForecast = () => {
+      if (!forecastBox) return;
+      forecastBox.replaceChildren();
+      const daily = weatherPayload?.daily ?? {};
+      const times: string[] = daily.time ?? [];
+      const end = Math.min(forecastDays, times.length);
+
+      if (!end) {
+        const empty = document.createElement('p');
+        empty.className = 'weather-empty';
+        empty.textContent = '暂无预报数据。';
+        forecastBox.append(empty);
+        return;
+      }
+
+      for (let index = 0; index < end; index += 1) {
+        const info = weatherInfo(daily.weather_code?.[index], true);
+        const label = dateLabel(times[index], index);
+        const row = document.createElement('article');
+        row.className = 'weather-forecast-row';
+
+        const date = document.createElement('div');
+        date.className = 'weather-forecast-date';
+        const main = document.createElement('strong');
+        main.textContent = label.main;
+        const sub = document.createElement('span');
+        sub.textContent = label.sub;
+        date.append(main, sub);
+
+        const condition = document.createElement('div');
+        condition.className = 'weather-forecast-condition';
+        const icon = document.createElement('span');
+        icon.className = 'weather-forecast-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.append(createWeatherIcon(info.icon));
+        const text = document.createElement('span');
+        text.textContent = info.label;
+        condition.append(icon, text);
+
+        const temperature = document.createElement('div');
+        temperature.className = 'weather-forecast-temp';
+        const high = document.createElement('strong');
+        high.textContent = formatTemp(daily.temperature_2m_max?.[index]);
+        const low = document.createElement('span');
+        low.textContent = formatTemp(daily.temperature_2m_min?.[index]);
+        temperature.append(high, low);
+
+        const rain = document.createElement('div');
+        rain.className = 'weather-forecast-rain';
+        rain.append(
+          createRainLabel(daily.precipitation_probability_max?.[index]),
+        );
+
+        const wind = document.createElement('div');
+        wind.className = 'weather-forecast-wind';
+        wind.textContent = `${windDirection(
+          daily.wind_direction_10m_dominant?.[index],
+        )} ${windLevel(daily.wind_speed_10m_max?.[index])}`;
+
+        row.append(date, condition, temperature, rain, wind);
+        forecastBox.append(row);
+      }
+    };
+
+    const buildTips = (
+      current: any,
+      daily: any,
+      uvValue: unknown,
+      aqiValue: unknown,
+    ) => {
+      const tips: string[] = [];
+      const tempMin = Number(daily.temperature_2m_min?.[0]);
+      const precipitation = Number(daily.precipitation_probability_max?.[0]);
+      const uv = Number(uvValue);
+      const aqi = Number(aqiValue);
+      const wind = Number(current.wind_speed_10m);
+
+      if (Number.isFinite(precipitation) && precipitation >= 50) {
+        tips.push('今天有降水，出门记得带伞');
+      }
+      if (Number.isFinite(tempMin) && tempMin <= 5) {
+        tips.push('早晚偏冷，注意添衣');
+      }
+      if (Number.isFinite(uv) && uv >= 6) {
+        tips.push('紫外线较强，外出做好防晒');
+      }
+      if (Number.isFinite(aqi) && aqi > 100) {
+        tips.push('空气质量一般，敏感人群减少户外活动');
+      }
+      if (Number.isFinite(wind) && wind >= 30) {
+        tips.push('风力较大，注意高空坠物');
+      }
+      if (!tips.length) tips.push('天气平稳，适合安排日常出行');
+      return tips.slice(0, 2);
+    };
+
+    const renderLife = () => {
+      if (!lifeBox) return;
+      lifeBox.replaceChildren();
+      const current = weatherPayload?.current ?? {};
+      const daily = weatherPayload?.daily ?? {};
+      const hourly = weatherPayload?.hourly ?? {};
+      const index = findHourlyIndex(current.time);
+      const uv = Number(
+        hourly.uv_index?.[index] ?? daily.uv_index_max?.[0] ?? 0,
+      );
+      const aqi = Number(airPayload?.current?.us_aqi);
+      const apparent = Number(current.apparent_temperature);
+      const precipitation = Number(
+        daily.precipitation_probability_max?.[0] ?? 0,
+      );
+      const code = Number(current.weather_code);
+      const wind = Number(current.wind_speed_10m);
+
+      let clothing = '薄外套或长袖，按体感增减衣物';
+      if (Number.isFinite(apparent)) {
+        if (apparent <= 5) clothing = '羽绒服、厚外套，注意保暖';
+        else if (apparent <= 12) clothing = '毛衣、外套，早晚加衣';
+        else if (apparent <= 20) clothing = '薄外套、针织衫，舒适出行';
+        else if (apparent <= 28) clothing = '长袖或衬衫，注意通风';
+        else clothing = '短袖、轻薄衣物，注意补水';
+      }
+
+      const travel =
+        precipitation >= 50 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)
+          ? '有降水，出门带伞，路面注意防滑'
+          : '天气适合出行，留意实时变化';
+      const exercise =
+        [71, 73, 75, 77, 85, 86, 95, 96, 99].includes(code) ||
+        wind >= 30 ||
+        (Number.isFinite(aqi) && aqi > 150)
+          ? '建议室内活动，减少长时间户外运动'
+          : '适合散步或轻量户外运动';
+      const sunProtection =
+        uv >= 8
+          ? '紫外线很强，遮阳帽和防晒霜都要安排'
+          : uv >= 4
+            ? '紫外线中等，长时间户外注意防晒'
+            : '紫外线较弱，日常防晒即可';
+
+      const items: LifeItem[] = [
+        { icon: 'shirt', title: '穿衣', text: clothing },
+        { icon: 'walk', title: '出行', text: travel },
+        { icon: 'run', title: '运动', text: exercise },
+        { icon: 'sunscreen', title: '防晒', text: sunProtection },
+      ];
+
+      for (const item of items) {
+        const card = document.createElement('article');
+        card.className = 'weather-life-card';
+        const icon = document.createElement('span');
+        icon.className = 'weather-life-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.append(createWeatherIcon(item.icon));
+        const copy = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = item.title;
+        const text = document.createElement('p');
+        text.textContent = item.text;
+        copy.append(title, text);
+        card.append(icon, copy);
+        lifeBox.append(card);
+      }
+    };
+
+    const renderWeather = () => {
+      renderNow();
+      renderDetails();
+      renderHourly();
+      renderForecast();
+      renderLife();
+      showContent();
+    };
+
+    const loadWeather = async (city: City) => {
+      const token = ++loadToken;
+      currentCity = city;
+      paintCity(city);
+      saveCity(city);
+      if (loading) loading.hidden = false;
+      if (content) content.hidden = true;
+      if (errorBox) errorBox.hidden = true;
+
+      try {
+        const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
+        weatherUrl.searchParams.set('latitude', String(city.latitude));
+        weatherUrl.searchParams.set('longitude', String(city.longitude));
+        weatherUrl.searchParams.set('timezone', 'auto');
+        weatherUrl.searchParams.set('forecast_days', '16');
+        weatherUrl.searchParams.set('temperature_unit', 'celsius');
+        weatherUrl.searchParams.set('wind_speed_unit', 'kmh');
+        weatherUrl.searchParams.set('precipitation_unit', 'mm');
+        weatherUrl.searchParams.set(
+          'current',
+          [
+            'temperature_2m',
+            'relative_humidity_2m',
+            'apparent_temperature',
+            'is_day',
+            'precipitation',
+            'weather_code',
+            'cloud_cover',
+            'pressure_msl',
+            'surface_pressure',
+            'wind_speed_10m',
+            'wind_direction_10m',
+            'wind_gusts_10m',
+          ].join(','),
+        );
+        weatherUrl.searchParams.set(
+          'hourly',
+          [
+            'temperature_2m',
+            'relative_humidity_2m',
+            'apparent_temperature',
+            'precipitation_probability',
+            'precipitation',
+            'weather_code',
+            'wind_speed_10m',
+            'wind_direction_10m',
+            'uv_index',
+            'visibility',
+            'pressure_msl',
+            'cloud_cover',
+            'is_day',
+          ].join(','),
+        );
+        weatherUrl.searchParams.set(
+          'daily',
+          [
+            'weather_code',
+            'temperature_2m_max',
+            'temperature_2m_min',
+            'apparent_temperature_max',
+            'apparent_temperature_min',
+            'sunrise',
+            'sunset',
+            'uv_index_max',
+            'precipitation_sum',
+            'precipitation_probability_max',
+            'wind_speed_10m_max',
+            'wind_direction_10m_dominant',
+          ].join(','),
+        );
+
+        const airUrl = new URL(
+          'https://air-quality-api.open-meteo.com/v1/air-quality',
+        );
+        airUrl.searchParams.set('latitude', String(city.latitude));
+        airUrl.searchParams.set('longitude', String(city.longitude));
+        airUrl.searchParams.set('timezone', 'auto');
+        airUrl.searchParams.set(
+          'current',
+          'us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide',
+        );
+
+        const airPromise = fetch(airUrl.toString())
+          .then((response) => (response.ok ? response.json() : null))
+          .catch(() => null);
+
+        const weatherResponse = await fetch(weatherUrl.toString());
+        if (!weatherResponse.ok) {
+          throw new Error(`天气服务返回 ${weatherResponse.status}`);
+        }
+        const weather = await weatherResponse.json();
+        const air = await airPromise;
+        if (token !== loadToken) return;
+
+        weatherPayload = weather;
+        airPayload = air;
+        renderWeather();
+      } catch (error) {
+        if (token !== loadToken) return;
+        setError(
+          error instanceof Error
+            ? error.message
+            : '天气数据读取失败，请稍后再试。',
+        );
+      }
+    };
+
+    type RawPlace = [
+      string,
+      string,
+      string,
+      number,
+      number,
+      number,
+      string,
+    ];
+
+    const PLACE_DATA_URL = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}data/china-weather-places.json`;
+    const normalizePlaceName = (value: string) =>
+      value.replace(/(特别行政区|自治区|自治州|地区|盟|市辖区|市|县|区|旗)$/u, '');
+
+    let places: City[] = [];
+    let placesPromise: Promise<City[]> | null = null;
+
+    const loadPlaces = () => {
+      if (places.length) return Promise.resolve(places);
+      if (!placesPromise) {
+        placesPromise = fetch(PLACE_DATA_URL)
+          .then((response) => {
+            if (!response.ok) throw new Error('城市数据读取失败');
+            return response.json() as Promise<RawPlace[]>;
+          })
+          .then((rows) =>
+            rows.map(
+              ([name, admin1, admin2, latitude, longitude, level, pinyin]) => ({
+                name,
+                admin1,
+                admin2,
+                latitude,
+                longitude,
+                country: '中国',
+                level: level === 0 ? ('city' as const) : ('district' as const),
+                pinyin,
+              }),
+            ),
+          )
+          .then((items) => {
+            places = items;
+            return items;
+          })
+          .catch((error) => {
+            placesPromise = null;
+            throw error;
+          });
+      }
+      return placesPromise;
+    };
+
+    const searchPlaces = async (query: string): Promise<City[]> => {
+      const items = await loadPlaces();
+      const keyword = query.trim().toLowerCase().replace(/\s+/g, '');
+      if (!keyword) return [];
+      const keywordKey = normalizePlaceName(keyword) || keyword;
+      const developmentZonePattern =
+        /(经济技术开发区|高新技术产业开发区|高新技术开发区|经济开发区|产业开发区|航空港经济综合实验区|实验区|示范区|工业园|产业园|度假区|管理区|保税区)/;
+
+      const scored = items
+        .map((city) => {
+          const name = city.name.toLowerCase();
+          const nameKey = normalizePlaceName(name) || name;
+          const admin1 = (city.admin1 ?? '').toLowerCase();
+          const admin1Key = normalizePlaceName(admin1) || admin1;
+          const admin2 = (city.admin2 ?? '').toLowerCase();
+          const admin2Key = normalizePlaceName(admin2) || admin2;
+          const pinyin = (city.pinyin ?? '').toLowerCase();
+          let score = -1;
+
+          if (name === keyword) score = 0;
+          else if (nameKey === keywordKey) score = 1;
+          else if (name.startsWith(keyword)) score = 2;
+          else if (nameKey.startsWith(keywordKey)) score = 3;
+          else if (name.includes(keyword)) score = 4;
+          else if (admin2 && (admin2 === keyword || admin2Key === keywordKey))
+            score = 5;
+          else if (admin2 && admin2.includes(keyword)) score = 6;
+          else if (admin1 === keyword || admin1Key === keywordKey) score = 5.5;
+          else if (pinyin && pinyin === keyword) score = 6.5;
+          else if (admin1.includes(keyword)) score = 7;
+          else if (pinyin && pinyin.startsWith(keyword)) score = 7.5;
+          else if (admin2 && admin2Key.includes(keywordKey)) score = 8;
+          else if (pinyin && pinyin.includes(keyword)) score = 8.5;
+
+          if (score < 0) return null;
+          if (city.level === 'city') score -= 0.5;
+          if (developmentZonePattern.test(city.name)) score += 3;
+          return { city, score };
+        })
+        .filter((item): item is { city: City; score: number } => Boolean(item))
+        .sort((a, b) => a.score - b.score);
+
+      return scored.slice(0, 12).map((item) => item.city);
+    };
+
+    const placeTag = (city: City) => {
+      if (city.level === 'city') {
+        if (['北京市', '天津市', '上海市', '重庆市'].includes(city.admin1 ?? '')) {
+          return '直辖市';
+        }
+        if (['香港特别行政区', '澳门特别行政区'].includes(city.admin1 ?? '')) {
+          return '特别行政区';
+        }
+        if (city.admin1 === '台湾省') return '县市';
+        if (city.name.endsWith('地区')) return '地区';
+        if (city.name.endsWith('盟')) return '盟';
+        if (city.name.endsWith('自治州')) return '自治州';
+        return '地级市';
+      }
+      if (city.name.endsWith('市')) return '县级市';
+      if (city.name.endsWith('县')) return '县';
+      if (city.name.endsWith('旗')) return '旗';
+      return '区县';
+    };
+
+    const hideResults = () => {
+      if (cityResults) cityResults.hidden = true;
+    };
+
+    const showResults = (
+      cities: City[],
+      emptyMessage = '没有找到这个城市或区县，换个关键词试试。',
+    ) => {
+      if (!cityResults) return;
+      cityResults.replaceChildren();
+      if (!cities.length) {
+        const empty = document.createElement('p');
+        empty.className = 'weather-result-empty';
+        empty.textContent = emptyMessage;
+        cityResults.append(empty);
+        cityResults.hidden = false;
+        return;
+      }
+
+      for (const city of cities) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'weather-result';
+        const head = document.createElement('span');
+        head.className = 'weather-result-head';
+        const name = document.createElement('strong');
+        name.textContent = city.name;
+        const tag = document.createElement('small');
+        tag.className = 'weather-result-tag';
+        tag.textContent = placeTag(city);
+        head.append(name, tag);
+        const meta = document.createElement('span');
+        meta.className = 'weather-result-meta';
+        meta.textContent =
+          [city.admin1, city.admin2].filter(Boolean).join(' · ') || '查看天气';
+        button.append(head, meta);
+        button.addEventListener('click', () => {
+          hideResults();
+          loadWeather(city);
+        });
+        cityResults.append(button);
+      }
+      cityResults.hidden = false;
+    };
+
+    const selectCity = (city: City) => {
+      hideResults();
+      loadWeather(city);
+    };
+
+    cityInput?.addEventListener('focus', () => {
+      cityInput.select();
+      void loadPlaces().catch(() => {});
+    });
+
+    cityInput?.addEventListener('input', () => {
+      const query = cityInput.value.trim();
+      window.clearTimeout(searchTimer);
+      if (!query) {
+        hideResults();
+        return;
+      }
+      searchTimer = window.setTimeout(async () => {
+        try {
+          showResults(await searchPlaces(query));
+        } catch {
+          showResults([], '城市数据加载失败，请刷新页面后重试。');
+        }
+      }, 120);
+    });
+
+    searchForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const query = cityInput?.value.trim();
+      if (!query) return;
+      try {
+        const cities = await searchPlaces(query);
+        if (cities[0]) selectCity(cities[0]);
+        else showResults([]);
+      } catch {
+        showResults([], '城市数据加载失败，请刷新页面后重试。');
+      }
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-hot-city]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const city = HOT_CITIES.find((item) => item.name === button.dataset.hotCity);
+        if (city) selectCity(city);
+      });
+    });
+
+    forecastButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        forecastDays = Number(button.dataset.forecastDays) || 7;
+        forecastButtons.forEach((item) => {
+          const active = item === button;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-selected', String(active));
+        });
+        if (weatherPayload) renderForecast();
+      });
+    });
+
+    retryButton?.addEventListener('click', () => {
+      loadWeather(currentCity);
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.weather-search')) hideResults();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') hideResults();
+    });
+
+    currentCity = readCity();
+    paintCity(currentCity);
+    root.dataset.daylight =
+      new Date().getHours() >= 6 && new Date().getHours() < 18
+        ? 'day'
+        : 'night';
+    loadWeather(currentCity);
+    window.setTimeout(() => {
+      void loadPlaces().catch(() => {});
+    }, 900);
+  }
+</script>
+
+<style is:global>
+  .weather-page {
+    --weather-a: #1d4f88;
+    --weather-b: #5aa9d6;
+    --weather-accent: #ffd166;
+    --weather-ink: #f7fbff;
+    position: relative;
+    width: 100%;
+    min-height: calc(100vh - 250px);
+    padding: clamp(24px, 4vw, 56px) 24px;
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--weather-ink);
+    background: linear-gradient(150deg, var(--weather-a), var(--weather-b));
+    transition: background 0.55s ease;
+  }
+
+  .weather-icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .weather-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .weather-page[data-weather='clear'][data-daylight='day'] {
+    --weather-a: #19528d;
+    --weather-b: #64b8e8;
+    --weather-accent: #ffd166;
+  }
+
+  .weather-page[data-weather='clear'][data-daylight='night'] {
+    --weather-a: #070d24;
+    --weather-b: #1e3260;
+    --weather-accent: #cdd7ff;
+  }
+
+  .weather-page[data-weather='cloudy'][data-daylight='day'] {
+    --weather-a: #3d5369;
+    --weather-b: #92aabd;
+    --weather-accent: #e2e8f0;
+  }
+
+  .weather-page[data-weather='cloudy'][data-daylight='night'] {
+    --weather-a: #101827;
+    --weather-b: #35445a;
+    --weather-accent: #cbd5e1;
+  }
+
+  .weather-page[data-weather='fog'] {
+    --weather-a: #485563;
+    --weather-b: #9aa7b4;
+    --weather-accent: #e5e7eb;
+  }
+
+  .weather-page[data-weather='rain'] {
+    --weather-a: #0c2c43;
+    --weather-b: #39738f;
+    --weather-accent: #7dd3fc;
+  }
+
+  .weather-page[data-weather='snow'] {
+    --weather-a: #34536e;
+    --weather-b: #9cc9e5;
+    --weather-accent: #e0f2fe;
+  }
+
+  .weather-page[data-weather='storm'] {
+    --weather-a: #1c1038;
+    --weather-b: #4c2a78;
+    --weather-accent: #d8b4fe;
+  }
+
+  .weather-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(
+        circle at 12% 8%,
+        color-mix(in srgb, #fff 22%, transparent),
+        transparent 34%
+      ),
+      radial-gradient(
+        circle at 88% 18%,
+        color-mix(in srgb, var(--weather-accent) 18%, transparent),
+        transparent 28%
+      );
+    pointer-events: none;
+  }
+
+  .weather-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .weather-orb {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    filter: blur(10px);
+    opacity: 0.6;
+  }
+
+  .weather-orb--one {
+    top: -16%;
+    right: -8%;
+    width: min(55vw, 620px);
+    height: min(55vw, 620px);
+    background: color-mix(in srgb, var(--weather-accent) 18%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 18%, transparent);
+    box-shadow:
+      0 0 0 46px color-mix(in srgb, #fff 4%, transparent),
+      0 0 0 110px color-mix(in srgb, #fff 3%, transparent);
+  }
+
+  .weather-orb--two {
+    bottom: -26%;
+    left: -12%;
+    width: min(48vw, 520px);
+    height: min(48vw, 520px);
+    background: color-mix(in srgb, #fff 10%, transparent);
+    filter: blur(70px);
+  }
+
+  .weather-shell {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 1080px);
+    margin: 0 auto;
+    padding: clamp(22px, 3.4vw, 38px);
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, #071321 42%, transparent),
+      color-mix(in srgb, #071321 20%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, #fff 17%, transparent);
+    border-radius: clamp(22px, 2.8vw, 32px);
+    box-shadow:
+      0 34px 100px rgb(0 0 0 / 24%),
+      inset 0 1px 0 rgb(255 255 255 / 20%);
+    backdrop-filter: blur(28px) saturate(1.15);
+  }
+
+  .weather-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .weather-title-wrap {
+    min-width: 0;
+  }
+
+  .weather-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 9px;
+    color: color-mix(in srgb, var(--weather-ink) 60%, transparent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
+
+  .weather-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--weather-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--weather-accent) 14%, transparent);
+  }
+
+  .weather-title-wrap h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.65rem, 3vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .weather-sub {
+    max-width: 520px;
+    margin: 8px 0 0;
+    color: color-mix(in srgb, var(--weather-ink) 66%, transparent);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .weather-search {
+    position: relative;
+    display: flex;
+    flex: 0 1 390px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 6px 0 14px;
+    background: color-mix(in srgb, #fff 14%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 22%, transparent);
+    border-radius: 999px;
+    backdrop-filter: blur(16px);
+  }
+
+  .weather-search > svg {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: color-mix(in srgb, var(--weather-ink) 62%, transparent);
+  }
+
+  .weather-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .weather-search input::placeholder {
+    color: color-mix(in srgb, var(--weather-ink) 46%, transparent);
+  }
+
+  .weather-search > button {
+    flex: 0 0 auto;
+    height: 32px;
+    padding: 0 13px;
+    color: #092033;
+    background: var(--weather-accent);
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .weather-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    z-index: 20;
+    max-height: 320px;
+    padding: 6px;
+    overflow: auto;
+    background: #0b1b2b;
+    border: 1px solid color-mix(in srgb, #fff 16%, transparent);
+    border-radius: 16px;
+    box-shadow: 0 18px 46px rgb(0 0 0 / 28%);
+  }
+
+  .weather-result {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 11px;
+    color: #f8fbff;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .weather-result:hover {
+    background: color-mix(in srgb, #fff 10%, transparent);
+  }
+
+  .weather-result strong {
+    font-size: 12px;
+  }
+
+  .weather-result-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .weather-result-tag {
+    flex: none;
+    padding: 2px 6px;
+    color: color-mix(in srgb, #9ecbff 88%, #fff);
+    background: color-mix(in srgb, #4f8dff 16%, transparent);
+    border: 1px solid color-mix(in srgb, #4f8dff 24%, transparent);
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .weather-result-meta {
+    color: #93a6b8;
+    font-size: 10px;
+  }
+
+  .weather-result-empty {
+    margin: 0;
+    padding: 12px;
+    color: #93a6b8;
+    font-size: 11px;
+  }
+
+  .weather-cityline {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid color-mix(in srgb, #fff 14%, transparent);
+  }
+
+  .weather-city {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .weather-pin {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: var(--weather-accent);
+    background: color-mix(in srgb, #fff 10%, transparent);
+    border-radius: 8px;
+  }
+
+  .weather-pin svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .weather-city strong {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .weather-city > span:last-child {
+    color: color-mix(in srgb, var(--weather-ink) 54%, transparent);
+    font-size: 10px;
+  }
+
+  .weather-hot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .weather-hot button {
+    padding: 4px 8px;
+    color: color-mix(in srgb, var(--weather-ink) 74%, transparent);
+    background: color-mix(in srgb, #fff 8%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .weather-hot button:hover {
+    color: #fff;
+    border-color: color-mix(in srgb, var(--weather-accent) 50%, transparent);
+  }
+
+  .weather-hot button.is-active {
+    color: #092033;
+    background: var(--weather-accent);
+    border-color: transparent;
+    font-weight: 700;
+  }
+
+  .weather-updated {
+    margin: 0 0 0 auto;
+    color: color-mix(in srgb, var(--weather-ink) 54%, transparent);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .weather-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 260px;
+    color: color-mix(in srgb, var(--weather-ink) 66%, transparent);
+    font-size: 12px;
+  }
+
+  .weather-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid color-mix(in srgb, #fff 24%, transparent);
+    border-top-color: var(--weather-accent);
+    border-radius: 50%;
+    animation: weather-spin 0.8s linear infinite;
+  }
+
+  .weather-error {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    min-height: 260px;
+    text-align: center;
+  }
+
+  .weather-error strong {
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .weather-error p {
+    max-width: 420px;
+    margin: 0;
+    color: color-mix(in srgb, var(--weather-ink) 60%, transparent);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .weather-error button {
+    margin-top: 6px;
+    padding: 7px 14px;
+    color: #092033;
+    background: var(--weather-accent);
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .weather-content {
+    padding-top: 18px;
+  }
+
+  .weather-now {
+    position: relative;
+    padding: 24px;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, #fff 15%, transparent),
+      color-mix(in srgb, #fff 6%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, #fff 19%, transparent);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 14%),
+      0 18px 50px rgb(0 0 0 / 8%);
+  }
+
+  .weather-now::after {
+    content: '';
+    position: absolute;
+    top: -90px;
+    right: -50px;
+    width: 220px;
+    height: 220px;
+    border: 1px solid color-mix(in srgb, var(--weather-accent) 20%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 34px color-mix(in srgb, var(--weather-accent) 5%, transparent);
+    pointer-events: none;
+  }
+
+  .weather-now-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .weather-now-main {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .weather-now-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 82px;
+    height: 82px;
+    color: var(--weather-accent);
+    background:
+      radial-gradient(
+        circle at 35% 30%,
+        color-mix(in srgb, #fff 26%, transparent),
+        transparent 56%
+      ),
+      color-mix(in srgb, var(--weather-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 20%, transparent);
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 22%),
+      0 14px 32px color-mix(in srgb, #000 18%, transparent);
+  }
+
+  .weather-now-icon .weather-icon {
+    width: 50px;
+    height: 50px;
+    filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--weather-accent) 30%, transparent));
+  }
+
+  .weather-now-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    color: var(--weather-accent);
+    background: color-mix(in srgb, var(--weather-accent) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--weather-accent) 20%, transparent);
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .weather-now-temp {
+    margin: 2px 0 0;
+    color: #fff;
+    font-size: clamp(3.4rem, 7vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-now-temp sup {
+    margin-left: 3px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    vertical-align: super;
+  }
+
+  .weather-now-desc {
+    margin: 4px 0 0;
+    color: color-mix(in srgb, var(--weather-ink) 80%, transparent);
+    font-size: 14px;
+  }
+
+  .weather-now-feels {
+    margin: 3px 0 0;
+    color: color-mix(in srgb, var(--weather-ink) 58%, transparent);
+    font-size: 11px;
+  }
+
+  .weather-highlow {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .weather-highlow span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 6px 9px;
+    color: color-mix(in srgb, var(--weather-ink) 58%, transparent);
+    background: color-mix(in srgb, #fff 8%, transparent);
+    border-radius: 9px;
+    font-size: 10px;
+  }
+
+  .weather-highlow strong {
+    color: #fff;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-now-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 16px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, #fff 12%, transparent);
+    color: color-mix(in srgb, var(--weather-ink) 62%, transparent);
+    font-size: 10px;
+  }
+
+  .weather-now-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .weather-now-meta svg {
+    width: 13px;
+    height: 13px;
+    color: var(--weather-accent);
+  }
+
+  .weather-now-meta strong {
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-alert {
+    margin-top: 14px;
+    padding: 10px 12px;
+    color: #fff7df;
+    background: color-mix(in srgb, var(--weather-accent) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--weather-accent) 22%, transparent);
+    border-radius: 11px;
+    font-size: 10px;
+    line-height: 1.55;
+  }
+
+  .weather-details {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .weather-detail {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 40px 12px 13px;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #fff 10%, transparent),
+      color-mix(in srgb, #fff 5%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+    border-radius: 14px;
+    transition:
+      transform 0.22s ease,
+      border-color 0.22s ease,
+      background 0.22s ease;
+  }
+
+  .weather-detail:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #fff 13%, transparent),
+      color-mix(in srgb, #fff 7%, transparent)
+    );
+    border-color: color-mix(in srgb, var(--weather-accent) 28%, transparent);
+  }
+
+  .weather-detail-icon {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+    display: grid;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    color: color-mix(in srgb, var(--weather-accent) 86%, #fff);
+    background: color-mix(in srgb, var(--weather-accent) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--weather-accent) 12%, transparent);
+    border-radius: 8px;
+  }
+
+  .weather-detail-icon svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .weather-detail > span:not(.weather-detail-icon) {
+    color: color-mix(in srgb, var(--weather-ink) 52%, transparent);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+
+  .weather-detail strong {
+    overflow: hidden;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-detail small {
+    overflow: hidden;
+    color: color-mix(in srgb, var(--weather-ink) 42%, transparent);
+    font-size: 8px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .weather-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 28px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid color-mix(in srgb, #fff 12%, transparent);
+  }
+
+  .weather-kicker {
+    margin: 0 0 4px;
+    color: color-mix(in srgb, var(--weather-accent) 76%, var(--weather-ink));
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .weather-section-head h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .weather-section-note {
+    color: color-mix(in srgb, var(--weather-ink) 48%, transparent);
+    font-size: 10px;
+  }
+
+  .weather-hourly-scroll {
+    display: flex;
+    gap: 7px;
+    padding: 12px 0 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #fff 24%, transparent) transparent;
+  }
+
+  .weather-hourly-item {
+    display: flex;
+    flex: 0 0 74px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 6px;
+    background: color-mix(in srgb, #fff 7%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 11%, transparent);
+    border-radius: 14px;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .weather-hourly-item:first-child {
+    background: color-mix(in srgb, var(--weather-accent) 10%, transparent);
+    border-color: color-mix(in srgb, var(--weather-accent) 24%, transparent);
+  }
+
+  .weather-hourly-item:hover {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, #fff 10%, transparent);
+    border-color: color-mix(in srgb, #fff 18%, transparent);
+  }
+
+  .weather-hourly-time {
+    color: color-mix(in srgb, var(--weather-ink) 55%, transparent);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-hourly-icon {
+    width: 25px;
+    height: 25px;
+    color: color-mix(in srgb, var(--weather-accent) 92%, #fff);
+  }
+
+  .weather-hourly-temp {
+    color: #fff;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-hourly-rain {
+    color: color-mix(in srgb, var(--weather-accent) 80%, var(--weather-ink));
+    font-size: 8px;
+  }
+
+  .weather-rain-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-rain-label .weather-icon {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 auto;
+  }
+
+  .weather-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    background: color-mix(in srgb, #fff 7%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 11%, transparent);
+    border-radius: 999px;
+  }
+
+  .weather-tabs button {
+    padding: 5px 11px;
+    color: color-mix(in srgb, var(--weather-ink) 54%, transparent);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .weather-tabs button.is-active {
+    color: #092033;
+    background: var(--weather-accent);
+    font-weight: 700;
+  }
+
+  .weather-forecast-list {
+    padding-top: 4px;
+  }
+
+  .weather-forecast-row {
+    display: grid;
+    grid-template-columns: 1.05fr 1.35fr 1fr 0.8fr 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 8px;
+    border-bottom: 1px solid color-mix(in srgb, #fff 8%, transparent);
+    border-radius: 10px;
+    transition: background 0.2s ease;
+  }
+
+  .weather-forecast-row:hover {
+    background: color-mix(in srgb, #fff 5%, transparent);
+  }
+
+  .weather-forecast-row:last-child {
+    border-bottom: 0;
+  }
+
+  .weather-forecast-date,
+  .weather-forecast-condition,
+  .weather-forecast-temp,
+  .weather-forecast-rain,
+  .weather-forecast-wind {
+    min-width: 0;
+  }
+
+  .weather-forecast-date {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .weather-forecast-date strong {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .weather-forecast-date span {
+    color: color-mix(in srgb, var(--weather-ink) 42%, transparent);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-forecast-condition {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: color-mix(in srgb, var(--weather-ink) 76%, transparent);
+    font-size: 10px;
+  }
+
+  .weather-forecast-icon {
+    width: 19px;
+    height: 19px;
+    color: color-mix(in srgb, var(--weather-accent) 92%, #fff);
+  }
+
+  .weather-forecast-temp {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-forecast-temp strong {
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .weather-forecast-temp span {
+    color: color-mix(in srgb, var(--weather-ink) 48%, transparent);
+    font-size: 10px;
+  }
+
+  .weather-forecast-rain {
+    display: flex;
+    align-items: center;
+    color: color-mix(in srgb, var(--weather-accent) 78%, var(--weather-ink));
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-forecast-wind {
+    overflow: hidden;
+    color: color-mix(in srgb, var(--weather-ink) 54%, transparent);
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .weather-forecast-note {
+    margin: 10px 0 0;
+    color: color-mix(in srgb, var(--weather-ink) 38%, transparent);
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .weather-life-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .weather-life-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #fff 9%, transparent),
+      color-mix(in srgb, #fff 5%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, #fff 11%, transparent);
+    border-radius: 14px;
+    transition:
+      transform 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .weather-life-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--weather-accent) 24%, transparent);
+  }
+
+  .weather-life-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: color-mix(in srgb, var(--weather-accent) 90%, #fff);
+    background: color-mix(in srgb, var(--weather-accent) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--weather-accent) 12%, transparent);
+    border-radius: 10px;
+  }
+
+  .weather-life-icon .weather-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .weather-life-card strong {
+    display: block;
+    margin-top: 1px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .weather-life-card p {
+    margin: 3px 0 0;
+    color: color-mix(in srgb, var(--weather-ink) 58%, transparent);
+    font-size: 9px;
+    line-height: 1.55;
+  }
+
+  .weather-source {
+    margin-top: 26px;
+    padding-top: 13px;
+    border-top: 1px solid color-mix(in srgb, #fff 10%, transparent);
+    color: color-mix(in srgb, var(--weather-ink) 38%, transparent);
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .weather-source a {
+    color: color-mix(in srgb, var(--weather-accent) 82%, #fff);
+    text-decoration: none;
+  }
+
+  .weather-source a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .weather-empty {
+    margin: 0;
+    padding: 18px 0;
+    color: color-mix(in srgb, var(--weather-ink) 48%, transparent);
+    font-size: 11px;
+  }
+
+  .weather-loading[hidden],
+  .weather-error[hidden],
+  .weather-content[hidden],
+  .weather-results[hidden] {
+    display: none;
+  }
+
+  @keyframes weather-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 980px) {
+    .weather-head {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .weather-search {
+      width: 100%;
+      flex-basis: auto;
+    }
+
+    .weather-details {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .weather-life-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .weather-updated {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .weather-page {
+      padding: 18px 10px;
+    }
+
+    .weather-shell {
+      padding: 20px 15px;
+      border-radius: 22px;
+    }
+
+    .weather-now {
+      padding: 18px;
+    }
+
+    .weather-now-top {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .weather-now-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+    }
+
+    .weather-now-icon .weather-icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    .weather-now-temp {
+      font-size: 3.2rem;
+    }
+
+    .weather-highlow {
+      flex-wrap: wrap;
+    }
+
+    .weather-details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .weather-section-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .weather-forecast-row {
+      grid-template-columns: 0.9fr 1.3fr 0.9fr;
+    }
+
+    .weather-forecast-rain,
+    .weather-forecast-wind {
+      display: none;
+    }
+
+    .weather-life-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .weather-cityline {
+      gap: 8px;
+    }
+
+    .weather-hot {
+      order: 3;
+      width: 100%;
+    }
+
+    .weather-updated {
+      order: 4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .weather-spinner {
+      animation: none;
+    }
+
+    .weather-page,
+    .weather-tabs button {
+      transition: none;
+    }
+  }
+</style>

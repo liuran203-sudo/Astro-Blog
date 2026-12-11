@@ -379,7 +379,11 @@ export default defineSolitudeConfig({
       },
       group: {
         服务: [{ name: '51la统计', url: 'https://v6.51.la/' }],
-        工具: [{ name: '时间', url: '/time/' }],
+        工具: [
+          { name: '天气', url: '/weather/' },
+          { name: '日历', url: '/calendar/' },
+          { name: '时间', url: '/time/' },
+        ],
         站点: [{ name: '更新日志', url: '/update/' }],
         导航: [
           { name: '即刻短文', url: '/brevity/' },
