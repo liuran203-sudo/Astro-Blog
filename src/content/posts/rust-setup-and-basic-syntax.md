@@ -1,6 +1,6 @@
 ---
 title: "Rust 的环境配置与基础语法"
-date: 2026-12-12T10:00:00+08:00
+date: 2026-12-12T00:00:00+08:00
 description: "从安装 rustup、跑通第一个 cargo 项目，到变量、数据类型、运算符、字符串、类型转换和整数溢出，把 Rust 的基础语法串一遍。"
 cover: "https://img.liuranblog.top/file/post_07.png"
 categories: ["技术"]
