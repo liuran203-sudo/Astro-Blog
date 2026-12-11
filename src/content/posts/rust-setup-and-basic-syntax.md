@@ -6,7 +6,7 @@ cover: "https://img.liuranblog.top/file/post_07.png"
 categories: ["技术"]
 tags: ["Rust", "编程语言", "环境配置", "基础语法"]
 series: ["Rust语言初步"]
-slug: "rust-huan-jing-pei-zhi-yu-ji-chu-yu-fa"
+aliases: ["/p/rust-huan-jing-pei-zhi-yu-ji-chu-yu-fa/"]
 reprint: false
 ---
 

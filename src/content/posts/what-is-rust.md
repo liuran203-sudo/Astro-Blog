@@ -6,7 +6,7 @@ cover: "https://img.liuranblog.top/file/post_5.png"
 categories: ["技术"]
 tags: ["Rust", "编程语言", "系统编程"]
 series: ["Rust语言初步"]
-slug: "rust-shi-shen-me"
+aliases: ["/p/rust-shi-shen-me/"]
 ---
 
 这段时间翻了一些 Rust 的文档，也看了几篇面向不同语言开发者的对比文章。看完之后有个很直接的感受：Rust 被讨论得很多，但真正解释清楚它“是什么”的内容并不多。有人把它当成 C++ 的替代品，有人把它当成写命令行工具的新玩具，还有人觉得它只是又一个“语法很严”的语言。

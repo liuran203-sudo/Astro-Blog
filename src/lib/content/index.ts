@@ -2,6 +2,16 @@ import type { Post, Page } from '@/types/content';
 export type { Post, Page } from '@/types/content';
 import { config, t, termPath } from '@/lib/site';
 import { marked } from 'marked';
+
+// Stable, random-looking numeric URLs for posts without an explicit slug.
+function autoPostSlug(id: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return String(((hash >>> 0) % 90000000) + 10000000);
+}
 export function contentPath(entry: {
   id: string;
   collection: string;
@@ -10,7 +20,7 @@ export function contentPath(entry: {
   const path =
     entry.data.url ??
     (entry.collection === 'posts'
-      ? `/p/${entry.data.slug ?? entry.id}/`
+      ? `/p/${entry.data.slug ?? autoPostSlug(entry.id)}/`
       : `/${entry.data.slug ?? entry.id}/`);
   if (
     !path.startsWith('/') ||
