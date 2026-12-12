@@ -569,7 +569,11 @@ export default defineSolitudeConfig({
       page: '/recentcomments/',
     },
 
-    verify_site: [],
+    // 在 Google Search Console / Bing Webmaster Tools 拿到验证标签后粘到这里。
+    verify_site: [
+      // '<meta name="google-site-verification" content="..." />',
+      // '<meta name="msvalidate.01" content="..." />',
+    ],
 
     extends: {
       head: [
