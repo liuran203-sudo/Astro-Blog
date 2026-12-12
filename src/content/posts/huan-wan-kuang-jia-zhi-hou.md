@@ -6,7 +6,7 @@ cover: "https://img.liuranblog.top/file/zatan_01.png"
 categories: ["杂谈"]
 tags: ["杂谈", "博客"]
 series: ["杂谈"]
-slug: "huan-wan-kuang-jia-zhi-hou"
+aliases: ["/p/huan-wan-kuang-jia-zhi-hou/"]
 ---
 
 这个网站最开始的时候，用的是 Hexo + Anzhiyu。

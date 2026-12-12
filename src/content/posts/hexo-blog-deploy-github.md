@@ -6,8 +6,7 @@ cover: "https://img.liuranblog.top/file/post_1.png"
 categories: ["Hexo"]
 tags: ["Hexo","博客"]
 series: ["Hexo 建站笔记"]
-slug: "hexo-blog-deploy-github"
-aliases: ["/posts/6b218ca2/"]
+aliases: ["/posts/6b218ca2/", "/p/hexo-blog-deploy-github/"]
 comment: false
 ---
 你是否曾有过这样的想法 —— 想拥有一个属于自己的技术博客，却苦于没有服务器、不会维护数据库？如果你有 WordPress 博客的搭建经验，可能会被服务器费用、域名备案、安全维护等问题困扰。今天我要介绍的方法，可以让你零成本拥有一个完全属于你的个人博客，而且只需要几分钟就能上线。

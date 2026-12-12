@@ -6,8 +6,7 @@ cover: "https://img.liuranblog.top/file/post_4.png"
 categories: ["Minecraft MOD 开发"]
 tags: ["Minecraft","1.21.1","NeoForge","MOD开发"]
 series: ["Minecraft Mod 开发"]
-slug: "minecraft-colored-armor-hud"
-aliases: ["/posts/318fee4b/"]
+aliases: ["/posts/318fee4b/", "/p/minecraft-colored-armor-hud/"]
 comment: false
 ---
 > 本文基于一份纯客户端 Minecraft（1.21.1，NeoForge 写法）模组源码，逐文件拆解「彩色盔甲状态栏 HUD」的完整实现。

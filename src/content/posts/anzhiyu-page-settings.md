@@ -6,8 +6,7 @@ cover: "https://img.liuranblog.top/file/post_3.png"
 categories: ["Hexo"]
 tags: ["Hexo","安知鱼主题","博客"]
 series: ["Hexo 建站笔记"]
-slug: "anzhiyu-page-settings"
-aliases: ["/posts/75815004/"]
+aliases: ["/posts/75815004/", "/p/anzhiyu-page-settings/"]
 comment: false
 ---
 ## 1.前言

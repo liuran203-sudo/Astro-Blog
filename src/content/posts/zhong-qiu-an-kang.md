@@ -5,8 +5,7 @@ description: "中秋快乐，愿人长久，千里共婵娟。"
 cover: "https://img.liuranblog.top/file/sp_post_1.png"
 categories: ["闲聊"]
 tags: ["闲聊"]
-slug: "zhong-qiu-an-kang"
-aliases: ["/posts/af7cc1/"]
+aliases: ["/posts/af7cc1/", "/p/zhong-qiu-an-kang/"]
 comment: false
 ---
 ## 中秋特辑｜月下闲谈

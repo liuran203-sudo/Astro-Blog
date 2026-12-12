@@ -6,8 +6,7 @@ cover: "https://img.liuranblog.top/file/post_0.png"
 categories: ["闲聊"]
 tags: ["闲聊"]
 series: ["Hexo 建站笔记"]
-slug: "di-7-ci-da-jian-bo-ke"
-aliases: ["/posts/20dcad40/"]
+aliases: ["/posts/20dcad40/", "/p/di-7-ci-da-jian-bo-ke/"]
 comment: false
 ---
 从2023年第一次接触星尘云的虚拟主机，我兴致勃勃地用Typecho框架搭建了人生中第一个真正属于自己的博客。那时什么都不懂，每一步都像在探路——装环境、改主题、写第一篇日志，连页面加载慢一点都觉得是仪式感的一部分。可惜好景不长，一次数据迁移操作失误，整站内容瞬间蒸发，连后悔的机会都没给我留下。

@@ -60,7 +60,7 @@ tags: [Life]
 Start your story here.
 ```
 
-The default URL is `/p/hello-world/`. Use `slug`, `url`, and `aliases` to customize addresses. Set `draft: true` for drafts, or `home: false` to hide a post from homepage areas while keeping it in archives, search, RSS, and direct links.
+The default post URL is an 8-digit numeric path such as `/p/83625147/`. Use `slug`, `url`, and `aliases` to customize it. Set `draft: true` for drafts, or `home: false` to hide a post from homepage areas while keeping it in archives, search, RSS, and direct links.
 
 ### 4. Build and deploy
 
