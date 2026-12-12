@@ -36,6 +36,7 @@ const recent = (home ? homePosts(posts) : posts)
 const tags = taxonomy(posts, 'tags');
 const updated = new Date();
 const toc: Heading[] = [];
+const h2Count = headings.filter((heading) => heading.depth === 2).length;
 const ancestors: Heading[] = [];
 for (const heading of headings) {
   const item: Heading = { ...heading, children: [] };
@@ -60,6 +61,15 @@ for (const heading of headings) {
               <div class="item-headline tw:[#aside-content_.card-widget_&]:flex tw:[#aside-content_.card-widget_&]:items-center">
                 <Icon name="lucide:menu" class="solitude" />
                 <span id="toc-title">{t('toc')}</span>
+                {h2Count > 0 && (
+                  <span
+                    class="toc-count"
+                    aria-label={`${t('toc')}: ${h2Count}`}
+                    title={`${h2Count} 个二级标题`}
+                  >
+                    {h2Count}
+                  </span>
+                )}
                 <button class="toc-close" type="button" aria-label={t('close')}>
                   <Icon name="lucide:x" aria-hidden="true" />
                 </button>

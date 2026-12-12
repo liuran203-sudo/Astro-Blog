@@ -2,7 +2,7 @@
 title: "Rust 的函数与控制流"
 date: 2026-12-15T10:00:00+08:00
 description: "从 fn、参数和返回值，到 if、match、循环和闭包，把 Rust 里组织程序逻辑的几种方式串起来。"
-cover: "https://img.liuranblog.top/file/post_5.png"
+cover: "https://img.liuranblog.top/file/post_9.png"
 categories: ["技术"]
 tags: ["Rust", "编程语言", "函数", "控制流", "模式匹配"]
 series: ["Rust语言初步"]
@@ -93,6 +93,10 @@ fn main() {
 ```
 
 花括号里是一个代码块。代码块本身也是表达式，最后一行 `doubled + 1` 没有分号，所以整个代码块的值是 `11`，这个值被赋给 `y`。`doubled` 只在代码块里有效，出了右花括号就消失了。
+
+![Rust 代码块作用域：内层代码块可以访问 x 和 y，离开内层后 y 失效](https://rusttutorial.org/zh-cn/diagrams/scope-nesting.svg)
+
+*图：`y` 只活在内层代码块里，右花括号之后再用它会编译报错。*
 
 这条规则在函数里同样成立。函数体可以看成一个代码块，最后一行表达式的值就是返回值。写 Rust 时经常会用到这种“小块计算”的写法，把临时变量关在代码块里，只把结果留下来。
 
@@ -552,6 +556,10 @@ println!("{doubled:?}");
 
 需要把闭包交给别的线程，或者从函数里返回闭包时，通常要加 `move`，让闭包拿走它用到的值的所有权。
 
+![Rust 闭包的三种捕获方式：共享借用、可变借用和 move](https://rusttutorial.org/zh-cn/diagrams/closure-capture.svg)
+
+*图：只读时借用，修改时可变借用，`move` 闭包会把值搬进自己里面。*
+
 ### Fn、FnMut 和 FnOnce
 
 每个闭包都有自己独有的类型，编译器自动生成，写不出名字。函数想接收闭包时，用 trait 约束来描述“能怎么调用”：
@@ -654,4 +662,4 @@ fn main() {
 
 ***
 
-部分内容参考了 [Rust 教程](https://rusttutorial.org/zh-cn/rust-functions/) 的函数、if...else、match、模式匹配、if let、loop、while、for、break/continue、作用域、闭包和 Fn/FnMut/FnOnce 章节，以及 [Rust 官网](https://rust-lang.org/zh-CN/)。yyyz 的《rust 入坑小记-03-函数与控制流》也提供了函数、所有权、循环和模式匹配的整理思路：[链接](https://www.yyyzyyyz.cn/posts/c293936ac891/)。
+参考资料：[Rust 官方文档](https://rust-lang.org/zh-CN/learn/)

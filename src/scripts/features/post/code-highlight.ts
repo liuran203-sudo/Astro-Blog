@@ -1,5 +1,72 @@
 import { Solitude } from '@/scripts/core/api';
 
+const languageNames: Record<string, string> = {
+  plaintext: 'Text',
+  text: 'Text',
+  bash: 'Bash',
+  shell: 'Shell',
+  sh: 'Shell',
+  zsh: 'Zsh',
+  powershell: 'PowerShell',
+  ps1: 'PowerShell',
+  cmd: 'CMD',
+  bat: 'Batch',
+  batch: 'Batch',
+  rust: 'Rust',
+  rs: 'Rust',
+  javascript: 'JavaScript',
+  js: 'JavaScript',
+  typescript: 'TypeScript',
+  ts: 'TypeScript',
+  jsx: 'JSX',
+  tsx: 'TSX',
+  html: 'HTML',
+  xml: 'XML',
+  css: 'CSS',
+  scss: 'SCSS',
+  json: 'JSON',
+  jsonc: 'JSON',
+  yaml: 'YAML',
+  yml: 'YAML',
+  toml: 'TOML',
+  ini: 'INI',
+  java: 'Java',
+  kotlin: 'Kotlin',
+  csharp: 'C#',
+  cs: 'C#',
+  cpp: 'C++',
+  'c++': 'C++',
+  c: 'C',
+  go: 'Go',
+  python: 'Python',
+  py: 'Python',
+  ruby: 'Ruby',
+  php: 'PHP',
+  sql: 'SQL',
+  markdown: 'Markdown',
+  md: 'Markdown',
+  diff: 'Diff',
+  dockerfile: 'Dockerfile',
+  gradle: 'Gradle',
+  groovy: 'Groovy',
+  properties: 'Properties',
+  graphql: 'GraphQL',
+  vue: 'Vue',
+  svelte: 'Svelte',
+};
+
+function languageLabel(language: string) {
+  return languageNames[language.toLowerCase()] || language;
+}
+
+function copyIcon(state: 'copy' | 'success' | 'error') {
+  if (state === 'success')
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.2 4.2L19 6.5" /></svg>';
+  if (state === 'error')
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5" /><path d="M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>';
+}
+
 export async function initializeCodeBlocks(signal: AbortSignal) {
   const config = Solitude.config.highlight;
   if (!config?.enable) return;
@@ -33,16 +100,30 @@ export async function initializeCodeBlocks(signal: AbortSignal) {
       }
       const toolbar = document.createElement('figcaption');
       toolbar.className = 'code-block__toolbar';
+      const controls = document.createElement('span');
+      controls.className = 'code-block__controls';
+      controls.setAttribute('aria-hidden', 'true');
+      for (const control of ['close', 'minimize', 'zoom']) {
+        const dot = document.createElement('span');
+        dot.className = `code-block__dot code-block__dot--${control}`;
+        controls.append(dot);
+      }
       const label = document.createElement('span');
       label.className = 'code-block__language';
-      label.textContent = language;
-      toolbar.append(label);
+      label.textContent = languageLabel(language);
+      toolbar.append(controls, label);
       if (config.copy !== false) {
         const copy = document.createElement('button');
         copy.className = 'code-block__copy';
         copy.type = 'button';
         copy.dataset.codeCopy = '';
-        copy.textContent = labels.copy;
+        const renderCopy = (state: 'copy' | 'success' | 'error') => {
+          copy.innerHTML = copyIcon(state);
+          const text = document.createElement('span');
+          text.textContent = state === 'success' ? labels.copied : labels.copy;
+          copy.append(text);
+        };
+        renderCopy('copy');
         copy.setAttribute('aria-label', labels.copy);
         copy.setAttribute('aria-live', 'polite');
         let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -54,12 +135,12 @@ export async function initializeCodeBlocks(signal: AbortSignal) {
               await navigator.clipboard.writeText(source);
               if (signal.aborted) return;
               copy.dataset.copyState = 'success';
-              copy.textContent = labels.copied;
+              renderCopy('success');
               copy.setAttribute('aria-label', labels.copied);
             } catch {
               if (signal.aborted) return;
               copy.dataset.copyState = 'error';
-              copy.textContent = labels.copy;
+              renderCopy('error');
               copy.setAttribute('aria-label', labels.copy);
               Solitude.snackbarShow(
                 Solitude.config.lang.copy.error,
@@ -70,7 +151,7 @@ export async function initializeCodeBlocks(signal: AbortSignal) {
             clearTimeout(resetTimer);
             resetTimer = setTimeout(() => {
               delete copy.dataset.copyState;
-              copy.textContent = labels.copy;
+              renderCopy('copy');
               copy.setAttribute('aria-label', labels.copy);
             }, 2000);
           },
@@ -84,7 +165,14 @@ export async function initializeCodeBlocks(signal: AbortSignal) {
       expand.className = 'code-block__expand';
       expand.type = 'button';
       expand.dataset.codeExpand = '';
-      expand.textContent = labels.expand;
+      const expandLabel = document.createElement('span');
+      expandLabel.className = 'code-block__expand-label';
+      expandLabel.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>';
+      const expandText = document.createElement('span');
+      expandText.textContent = labels.expand;
+      expandLabel.append(expandText);
+      expand.append(expandLabel);
       expand.hidden = true;
       expand.setAttribute('aria-expanded', 'false');
       expand.addEventListener(

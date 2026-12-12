@@ -97,14 +97,24 @@ export function initToc() {
     if (active === current.link) return;
     active = current.link;
     panel
-      .querySelectorAll<HTMLElement>('.active')
-      .forEach((el) => el.classList.remove('active'));
+      .querySelectorAll<HTMLElement>('.active, .toc-parent-active')
+      .forEach((el) => {
+        el.classList.remove('active');
+        el.classList.remove('toc-parent-active');
+      });
     links.forEach((link) => link.removeAttribute('aria-current'));
     active.classList.add('active');
     active.setAttribute('aria-current', 'location');
     let ancestor = active.parentElement;
     while (ancestor && ancestor !== content) {
       ancestor.classList.add('active');
+      if (ancestor.matches('.toc-item')) {
+        const parentLink = ancestor.querySelector<HTMLAnchorElement>(
+          ':scope > .toc-link',
+        );
+        if (parentLink && parentLink !== active)
+          parentLink.classList.add('toc-parent-active');
+      }
       ancestor = ancestor.parentElement;
     }
     if (!compact.matches || opened) {

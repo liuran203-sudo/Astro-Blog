@@ -32,7 +32,7 @@ node --version
 ```
 ## 安装 Git
 Git 用于将博客代码推送到 GitHub。Windows 用户建议安装 [Git for Windows](https://git-scm.com/)，安装时选择 “Use Git from Git Bash only”
-```git
+```bash
 # 验证安装
 git --version
 # 输出类似: git version 2.x.x
@@ -72,7 +72,7 @@ ssh -T git@github.com  出现 “Are you sure……”，输入 yes 回车确认
 npm install -g hexo-cli
 ```
 Mac 用户需要管理员权限（sudo），运行这条命令
-```mac
+```bash
 sudo npm install -g hexo-cli
 ```
 安装时间有点久（真的很慢！），界面也没任何反应，耐心等待，如果失败可以使用科学上网工具

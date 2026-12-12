@@ -12,7 +12,7 @@ const { headings } = Astro.props;
 ---
 
 {headings.map((heading) => (
-  <li class={`toc-item toc-level-${heading.depth}`}>
+  <li class={`toc-item toc-level-${heading.depth}`} data-depth={heading.depth}>
     <a
       class="toc-link tw:[#card-toc_.toc-content_&]:flex tw:[#card-toc_.toc-content_&]:items-center"
       href={`#${heading.slug}`}

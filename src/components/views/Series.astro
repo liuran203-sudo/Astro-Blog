@@ -22,7 +22,11 @@ const accents = ['#f08a5d', '#5b8def', '#42b883', '#a06cd5', '#d98e32'];
 
 const seriesNotes: Record<string, string> = {
   'Rust语言初步':
-    '从 Rust 是什么开始，经过环境配置与基础语法，再到函数、控制流和闭包，按顺序把入门这条路走一遍。',
+    '覆盖 Rust 是什么、环境配置与基础语法、函数与控制流、常用类型与集合、特征与泛型、内存与包管理，以及文件处理、实用程序和编译错误。',
+  'Rust语言进阶':
+    '在入门语法之后，继续处理智能指针、标准库、异步与测试、链表与 Cargo、并发与 Tokio、类型系统与 turbofish、宏与元编程和底层边界。后段进入 GAT/HRTB、Stream 背压、Serde 数据边界、内存序与 Rayon、性能与可观测性、Axum/SQLx、Miri/fuzz 与供应链、const 泛型。',
+  'Rust相关补充':
+    '把前面系列没有展开的细节单独收在一起：程序结构、注释、rustdoc、格式化输出、构建配置、变量与基础类型、字符串与切片、类型转换、函数作用域、闭包、控制流与模式匹配、集合选择。',
 };
 
 const groups = taxonomy(posts, 'series');

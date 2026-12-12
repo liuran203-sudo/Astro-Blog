@@ -22,7 +22,7 @@ macOS 和 Linux 可以直接在终端里执行：
 
 
 
-```
+```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
@@ -32,7 +32,7 @@ macOS 先运行 `xcode-select --install` 安装命令行工具，Linux 上则需
 
 
 
-```
+```bash
 rustc --version
 cargo --version
 ```
@@ -45,7 +45,7 @@ cargo --version
 
 
 
-```
+```bash
 cargo new hello_rust
 cd hello_rust
 ```
@@ -54,7 +54,7 @@ cd hello_rust
 
 
 
-```
+```text
 hello_rust/
 ├── Cargo.toml
 └── src/
@@ -65,7 +65,7 @@ hello_rust/
 
 
 
-```
+```rust
 fn main() {
     println!("Hello, world!");
 }
@@ -75,7 +75,7 @@ fn main() {
 
 
 
-```
+```bash
 cargo run
 ```
 
@@ -85,7 +85,7 @@ cargo 会先编译，再执行，终端里会打印 `Hello, world!`。如果只�
 
 
 
-```
+```bash
 cargo check    # 只检查错误，不生成可执行文件，速度比 build 快
 cargo fmt      # 按官方风格格式化代码
 cargo clippy   # 代码检查，指出可疑写法和更简单的替代方案
@@ -101,7 +101,7 @@ cargo clippy   # 代码检查，指出可疑写法和更简单的替代方案
 
 
 
-```
+```rust
 fn main() {
     let x = 5;
     let y = 10;
@@ -118,7 +118,7 @@ Rust 里语句和表达式的区别比较重要。语句执行一个操作，表
 
 
 
-```
+```rust
 fn main() {
     let x = 5;
 
@@ -139,7 +139,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     print!("你好，");
     print!("Rust");
@@ -153,7 +153,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let name = "Ferris";
     let age = 10;
@@ -167,7 +167,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let point = (3, 7);
     println!("{:?}", point);
@@ -181,7 +181,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let name = "Ferris";
     let message = format!("你好，{name}！");
@@ -197,7 +197,7 @@ Rust 用 `let` 创建变量：
 
 
 
-```
+```rust
 fn main() {
     let age = 30;
     println!("我今年 {age} 岁");
@@ -208,7 +208,7 @@ fn main() {
 
 
 
-```
+```rust
 let score: i32 = 95;
 ```
 
@@ -216,7 +216,7 @@ Rust 的变量默认不可变。下面这段代码编译不过：
 
 
 
-```
+```rust
 fn main() {
     let count = 1;
     count = 2;
@@ -228,7 +228,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let mut count = 1;
     count = 2;
@@ -242,7 +242,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let spaces = "   ";
     let spaces = spaces.len();
@@ -257,7 +257,7 @@ fn main() {
 
 
 
-```
+```rust
 const MAX_SCORE: u32 = 100;
 
 fn main() {
@@ -275,7 +275,7 @@ Rust 的每个值都有类型。常见的基础类型不多，先把最常用的
 
 
 
-```
+```rust
 fn main() {
     let temperature = -5;      // 默认 i32
     let count: u32 = 100;
@@ -291,7 +291,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let pi = 3.14159;       // f64
     let price: f32 = 9.99;
@@ -303,7 +303,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let age = 20;
     let can_vote = age >= 18;
@@ -315,7 +315,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let letter = 'R';
     let crab = '🦀';
@@ -329,7 +329,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let literal = "hello";                 // &str
     let mut owned = String::from("hello"); // String
@@ -345,7 +345,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let point: (i32, i32) = (3, 7);
     let (x, y) = point;
@@ -358,7 +358,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let numbers = [1, 2, 3, 4, 5];
     println!("第一个数：{}", numbers[0]);
@@ -373,7 +373,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let a = 10;
     let b = 3;
@@ -392,7 +392,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let a = 5;
     let b = 8;
@@ -409,7 +409,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let count = 0;
     let total = 50;
@@ -431,7 +431,7 @@ Rust 不会在数字类型之间自动转换。`i32` 和 `f64` 放在同一个�
 
 
 
-```
+```rust
 fn main() {
     let a = 10;
     let b = 3;
@@ -445,7 +445,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let big: i32 = 300;
     let small = big as u8;
@@ -458,7 +458,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     println!("{}", 3.99_f64 as i32);        // 3
     println!("{}", 3.99_f64.round() as i32); // 4
@@ -471,7 +471,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let text = "42";
     let number: i32 = text.parse().expect("不是有效的数字");
@@ -486,7 +486,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let number = 42;
     let text = number.to_string();
@@ -505,7 +505,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let level: u8 = 255 + 1;
     println!("{level}");
@@ -518,7 +518,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let score: u8 = 250;
 
@@ -535,7 +535,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let big: i32 = 300;
 
@@ -548,11 +548,13 @@ fn main() {
 
 ## 字符串的常用操作
 
-`String` 可以增长，常用 `push_str` 追加一段文本，`push` 追加一个字符：
+`String` 可以增长，常用 `push_str` 追加一段文本，`push` 追加一个字符。它在栈上保存指针、长度和容量，真正的字符数据放在堆上：
 
+![Rust String 在栈和堆上的结构，切片借用其中一段字节](https://rusttutorial.org/zh-cn/diagrams/string-stack-heap.svg)
 
+*图：`String` 在栈上保存指针、长度、容量，堆上保存 UTF-8 字节；切片只借用其中一段。*
 
-```
+```rust
 fn main() {
     let mut greeting = String::from("Hello");
 
@@ -567,7 +569,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let first = String::from("Hello, ");
     let second = String::from("Rust!");
@@ -581,7 +583,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let text = " Hello, Rust! ";
 
@@ -596,7 +598,7 @@ Rust 的字符串是 UTF-8 编码，不能直接用 `text[0]` 取字符，因为
 
 
 
-```
+```rust
 fn main() {
     for c in "Rust🦀".chars() {
         println!("{c}");
@@ -612,7 +614,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let is_raining = true;
 
@@ -632,7 +634,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let name = "Ferris";
     let price: f64 = 19.9;
@@ -652,7 +654,7 @@ fn main() {
 
 
 
-```
+```rust
 fn main() {
     let stock: u8 = 250;
     let incoming: u8 = 10;
@@ -694,4 +696,4 @@ Rust 的编译器报错信息通常很长，但结构很清楚。先看第一行
 
 ***
 
-部分内容参考了 [Rust 教程](https://rusttutorial.org/zh-cn/get-started/) 的快速上手、工具、语法、变量、数据类型、运算符、字符串、类型转换和整数溢出章节，以及 [Rust 官网](https://rust-lang.org/zh-CN/)。yyyz 的《rust 入坑小记》也提供了安装流程和基础语法的整理思路：[安装与环境](https://www.yyyzyyyz.cn/posts/ae0d17899974/)、[基础语法](https://www.yyyzyyyz.cn/posts/0a7c6be2d9f7/)。
+参考资料：[Rust 官方文档](https://rust-lang.org/zh-CN/learn/)
