@@ -1,0 +1,26 @@
+{
+  "name": "twikoo-cloudflare",
+  "version": "1.6.41",
+  "description": "A simple, safe, free comment system.",
+  "author": "Tao Xin <tao@vanjs.org> (https://github.com/Tao-VanJS), Mingy <master@mingy.org> (https://github.com/wuzhengmao)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy --config wrangler.toml --minify",
+    "dev": "wrangler dev --config wrangler.toml",
+    "start": "wrangler dev --config wrangler.toml"
+  },
+  "homepage": "https://twikoo.js.org",
+  "devDependencies": {
+    "wrangler": "^4.68.0"
+  },
+  "dependencies": {
+    "twikoo-func": "1.6.44",
+    "url": "^0.11.3",
+    "uuid": "^9.0.1",
+    "xss": "^1.0.15"
+  },
+  "overrides": {
+    "axios": "git+https://github.com/wuzhengmao/axios-cf-worker.git#v0.x-cf"
+  }
+}

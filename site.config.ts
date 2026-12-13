@@ -501,7 +501,7 @@ export default defineSolitudeConfig({
     },
 
     comment: {
-      use: '',
+      use: 'twikoo',
       commentBarrage: false,
       lazyload: false,
       count: false,
@@ -517,6 +517,14 @@ export default defineSolitudeConfig({
         storage: 0.5,
         limit: 5,
       },
+    },
+
+    twikoo: {
+      envId: 'https://twikoo.liuranblog.top',
+      region: '',
+      style: true,
+      accessToken: '',
+      option: {},
     },
 
     search: {

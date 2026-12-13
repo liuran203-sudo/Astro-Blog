@@ -8,6 +8,19 @@ export interface LogEntry {
 
 const logs: LogEntry[] = [
   {
+    date: '2026-12-13',
+    title: '评论系统上线',
+    tag: '功能',
+    summary:
+      '文章页接入 Twikoo 评论，后端跑在 Cloudflare Workers + D1，并接上 Sticker-Heo 表情包。',
+    items: [
+      '文章页底部新增评论区，支持昵称、邮箱、网址、评论预览和发送。',
+      '评论区接入 Sticker-Heo 表情包，可直接插入 Heo 表情。',
+      '评论数据存入 Cloudflare D1，管理面板可登录管理评论。',
+      '评论接口绑定 twikoo.liuranblog.top，并限制为博客域名跨域访问。',
+    ],
+  },
+  {
     date: '2026-12-12',
     title: '工具页与阅读体验升级',
     tag: '功能',

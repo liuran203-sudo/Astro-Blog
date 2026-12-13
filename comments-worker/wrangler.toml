@@ -1,0 +1,17 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "liuranblog-twikoo"
+main = "src/index.js"
+compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2024-09-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "liuranblog-twikoo"
+database_id = "d57791c6-4aaf-40a1-9c06-f469fea1c149"
+
+[[routes]]
+pattern = "twikoo.liuranblog.top"
+custom_domain = true
+
+[dev]
+port = 5000
