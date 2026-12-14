@@ -1,0 +1,2175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f7f4ec" />
+    <title>书房 | 流然博客</title>
+    <style is:global>
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        --ui-font:
+          'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+        --read-font:
+          'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+        --read-size: 19px;
+        font-family: var(--ui-font);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body[data-theme='paper'] {
+        --bg: #f7f4ec;
+        --panel: #efeade;
+        --side: #fbf8f1;
+        --text: #2c2923;
+        --muted: #8a8375;
+        --line: #ded6c6;
+        --accent: #9a6b3f;
+        --accent-soft: rgb(154 107 63 / 12%);
+        --shadow: 0 22px 56px rgb(60 46 26 / 16%);
+      }
+
+      body[data-theme='sepia'] {
+        --bg: #efe3cc;
+        --panel: #e5d7bb;
+        --side: #f4ead6;
+        --text: #3a3125;
+        --muted: #8b7a5f;
+        --line: #d8c8ab;
+        --accent: #8a5a2b;
+        --accent-soft: rgb(138 90 43 / 12%);
+        --shadow: 0 22px 56px rgb(74 52 24 / 18%);
+      }
+
+      body[data-theme='night'] {
+        --bg: #14161a;
+        --panel: #1a1d23;
+        --side: #171a1f;
+        --text: #c9c6bd;
+        --muted: #7d7f85;
+        --line: #2b2f37;
+        --accent: #c8a06a;
+        --accent-soft: rgb(200 160 106 / 13%);
+        --shadow: 0 22px 56px rgb(0 0 0 / 42%);
+      }
+
+      body {
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      /* ---------- 密钥门 ---------- */
+
+      .gate {
+        position: fixed;
+        z-index: 60;
+        display: grid;
+        padding: 24px;
+        overflow: auto;
+        background:
+          radial-gradient(120% 90% at 20% 0%, var(--accent-soft), transparent 60%),
+          radial-gradient(90% 80% at 90% 100%, var(--accent-soft), transparent 55%),
+          var(--bg);
+        inset: 0;
+        place-items: center;
+        transition:
+          opacity 0.35s ease,
+          visibility 0.35s ease;
+      }
+
+      .gate.is-hidden {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .gate-card {
+        display: flex;
+        width: min(360px, 100%);
+        flex-direction: column;
+        align-items: center;
+        padding: 34px 28px 26px;
+        text-align: center;
+        background: var(--side);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .gate-card.shake {
+        animation: gate-shake 0.32s ease;
+      }
+
+      @keyframes gate-shake {
+        20% { transform: translateX(-6px); }
+        45% { transform: translateX(5px); }
+        70% { transform: translateX(-3px); }
+        100% { transform: translateX(0); }
+      }
+
+      .gate-lock {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        margin-bottom: 18px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 16px;
+        place-items: center;
+      }
+
+      .gate-lock svg {
+        width: 25px;
+        height: 25px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+      }
+
+      .gate-card h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .gate-card > p {
+        margin: 9px 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.7;
+      }
+
+      .gate-field {
+        width: 100%;
+        margin-top: 20px;
+      }
+
+      .gate-field input {
+        width: 100%;
+        padding: 11px 14px;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.9rem;
+        text-align: center;
+        letter-spacing: 0.16em;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: none;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .gate-field input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .gate-error {
+        min-height: 18px;
+        margin: 8px 0 0;
+        color: #b4533f;
+        font-size: 0.75rem;
+      }
+
+      .gate-submit {
+        width: 100%;
+        margin-top: 4px;
+        padding: 11px 16px;
+        color: #fff;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        cursor: pointer;
+        background: var(--accent);
+        border: 0;
+        border-radius: 10px;
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .gate-submit:hover {
+        opacity: 0.9;
+      }
+
+      .gate-back {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.75rem;
+        text-decoration: none;
+      }
+
+      .gate-back:hover {
+        color: var(--accent);
+      }
+
+      /* ---------- 书架 ---------- */
+
+      .app {
+        min-height: 100vh;
+      }
+
+      .view {
+        min-height: 100vh;
+      }
+
+      .shelf-view {
+        display: flex;
+        flex-direction: column;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 30px clamp(18px, 4vw, 40px) 40px;
+      }
+
+      .shelf-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .shelf-head h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+      }
+
+      .shelf-head p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .shelf-actions {
+        display: flex;
+        flex: none;
+        gap: 8px;
+      }
+
+      .primary,
+      .ghost {
+        padding: 9px 16px;
+        font: inherit;
+        font-size: 0.8rem;
+        cursor: pointer;
+        border-radius: 10px;
+        transition:
+          opacity 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease;
+      }
+
+      .primary {
+        color: #fff;
+        font-weight: 700;
+        background: var(--accent);
+        border: 1px solid var(--accent);
+      }
+
+      .primary:hover {
+        opacity: 0.88;
+      }
+
+      .ghost {
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+      }
+
+      .ghost:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .danger:hover {
+        color: #b4533f;
+        border-color: #b4533f;
+      }
+
+      .shelf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 34px 26px;
+        margin-top: 32px;
+      }
+
+      .book-card {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+      }
+
+      .cover {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 4px 9px 9px 4px;
+        box-shadow: 0 12px 26px rgb(0 0 0 / 14%);
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+
+      .cover::before {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 9px;
+        content: '';
+        background: linear-gradient(90deg, rgb(0 0 0 / 26%), rgb(0 0 0 / 8%) 55%, transparent);
+        pointer-events: none;
+      }
+
+      .cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .cover-fallback {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        color: #fdf8ee;
+        font-family: var(--read-font);
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        background:
+          radial-gradient(120% 80% at 20% 10%, rgb(255 255 255 / 12%), transparent 60%),
+          linear-gradient(150deg, #8a6a45, #4b3927);
+        place-items: center;
+      }
+
+      .book-card:hover .cover {
+        box-shadow: 0 20px 38px rgb(0 0 0 / 22%);
+        transform: translateY(-5px);
+      }
+
+      .book-meta {
+        margin-top: 12px;
+      }
+
+      .book-meta strong {
+        display: block;
+        overflow: hidden;
+        font-size: 0.88rem;
+        font-weight: 700;
+        line-height: 1.45;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .book-meta span {
+        display: block;
+        margin-top: 3px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.7rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-progress {
+        height: 3px;
+        margin-top: 9px;
+        overflow: hidden;
+        background: var(--panel);
+        border-radius: 99px;
+      }
+
+      .card-progress i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+
+      .shelf-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        margin-top: 32px;
+        padding: 78px 24px;
+        color: var(--muted);
+        text-align: center;
+        background: var(--side);
+        border: 1px dashed var(--line);
+        border-radius: 18px;
+      }
+
+      .empty-glyph {
+        display: grid;
+        width: 70px;
+        height: 70px;
+        margin-bottom: 10px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 18px;
+        place-items: center;
+      }
+
+      .empty-glyph svg {
+        width: 32px;
+        height: 32px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.6;
+      }
+
+      .shelf-empty h2 {
+        margin: 0;
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .shelf-empty p {
+        margin: 0;
+        font-size: 0.78rem;
+        line-height: 1.7;
+      }
+
+      .shelf-empty .primary {
+        margin-top: 12px;
+      }
+
+      .shelf-foot {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 40px;
+        color: var(--muted);
+        font-size: 0.7rem;
+      }
+
+      .shelf-foot a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .shelf-foot a:hover {
+        color: var(--accent);
+      }
+
+      /* ---------- 详情 ---------- */
+
+      .detail-view {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 26px clamp(18px, 4vw, 40px) 50px;
+      }
+
+      .back {
+        padding: 6px 10px;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.76rem;
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+      }
+
+      .back:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .detail-body {
+        display: flex;
+        gap: clamp(26px, 5vw, 56px);
+        align-items: flex-start;
+        margin-top: 34px;
+      }
+
+      .detail-cover {
+        position: relative;
+        flex: 0 0 238px;
+        overflow: hidden;
+        aspect-ratio: 2 / 3;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 5px 12px 12px 5px;
+        box-shadow: var(--shadow);
+      }
+
+      .detail-cover::before {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 12px;
+        content: '';
+        background: linear-gradient(90deg, rgb(0 0 0 / 24%), rgb(0 0 0 / 7%) 55%, transparent);
+      }
+
+      .detail-cover img,
+      .detail-cover .cover-fallback {
+        width: 100%;
+        height: 100%;
+      }
+
+      .detail-info {
+        min-width: 0;
+        flex: 1;
+        padding-top: 6px;
+      }
+
+      .detail-info h2 {
+        margin: 0;
+        font-family: var(--read-font);
+        font-size: clamp(1.4rem, 3vw, 1.9rem);
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .detail-author {
+        margin: 9px 0 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .detail-meta {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.72rem;
+      }
+
+      .detail-progress {
+        height: 4px;
+        max-width: 340px;
+        margin-top: 22px;
+        overflow: hidden;
+        background: var(--panel);
+        border-radius: 99px;
+      }
+
+      .detail-progress i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+
+      .detail-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 26px;
+      }
+
+      /* ---------- 阅读 ---------- */
+
+      .read-view {
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .read-bar {
+        position: relative;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        background: color-mix(in srgb, var(--bg) 86%, transparent);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+      }
+
+      .read-bar .icon,
+      .tool {
+        flex: none;
+        padding: 6px 9px;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.74rem;
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .read-bar .icon {
+        width: 32px;
+        padding: 0;
+        height: 30px;
+        font-size: 1rem;
+      }
+
+      .read-bar .icon:hover,
+      .tool:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .read-title {
+        min-width: 0;
+        flex: 1;
+        line-height: 1.35;
+      }
+
+      .read-title strong {
+        display: block;
+        overflow: hidden;
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .read-title span {
+        display: block;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.68rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .read-tools {
+        display: flex;
+        flex: none;
+        gap: 6px;
+      }
+
+      .read-progress {
+        position: relative;
+        z-index: 5;
+        height: 2px;
+        background: var(--line);
+      }
+
+      .read-progress i {
+        display: block;
+        width: 0;
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.12s linear;
+      }
+
+      .read-main {
+        min-height: 0;
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 42px 34px 24px;
+      }
+
+      .prose {
+        color: var(--text);
+        font-family: var(--read-font);
+        font-size: var(--read-size);
+        line-height: 2;
+        overflow-wrap: break-word;
+        text-align: justify;
+        text-justify: inter-ideograph;
+      }
+
+      .prose :where(p) {
+        margin: 0 0 0.9em;
+        text-indent: 2em;
+      }
+
+      .prose :where(h1, h2, h3, h4) {
+        margin: 1.5em 0 0.7em;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.03em;
+        text-align: left;
+        text-indent: 0;
+      }
+
+      .prose :where(h2) {
+        margin-top: 1.2em;
+      }
+
+      .prose :where(blockquote) {
+        margin: 1.2em 0;
+        padding: 2px 0 2px 16px;
+        color: var(--muted);
+        border-left: 2px solid var(--line);
+      }
+
+      .prose :where(blockquote p) {
+        text-indent: 0;
+      }
+
+      .prose :where(ul, ol) {
+        margin: 1em 0;
+        padding-left: 1.6em;
+      }
+
+      .prose :where(li) {
+        margin: 0.35em 0;
+        text-indent: 0;
+      }
+
+      .prose :where(img) {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.3em auto;
+        border-radius: 4px;
+      }
+
+      .prose :where(figure) {
+        margin: 1.3em 0;
+      }
+
+      .prose :where(figcaption) {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.78em;
+        text-align: center;
+        text-indent: 0;
+      }
+
+      .prose :where(table) {
+        width: 100%;
+        margin: 1.2em 0;
+        font-size: 0.86em;
+        border-collapse: collapse;
+      }
+
+      .prose :where(td, th) {
+        padding: 6px 9px;
+        text-indent: 0;
+        border: 1px solid var(--line);
+      }
+
+      .prose :where(a) {
+        color: var(--accent);
+      }
+
+      .prose :where(hr) {
+        width: 46px;
+        margin: 2em auto;
+        border: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .prose :where(code) {
+        padding: 1px 5px;
+        font-size: 0.86em;
+        background: var(--panel);
+        border-radius: 4px;
+      }
+
+      .pager {
+        display: flex;
+        max-width: 780px;
+        align-items: center;
+        gap: 12px;
+        margin: 0 auto;
+        padding: 8px 34px 52px;
+      }
+
+      .pager button {
+        padding: 8px 16px;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.76rem;
+        cursor: pointer;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .pager button:hover:not(:disabled) {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .pager button:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+
+      .pager span {
+        flex: 1;
+        color: var(--muted);
+        font-size: 0.72rem;
+        text-align: center;
+      }
+
+      /* ---------- 目录 ---------- */
+
+      .toc-mask {
+        position: fixed;
+        z-index: 12;
+        background: rgb(8 10 14 / 42%);
+        inset: 0;
+        backdrop-filter: blur(2px);
+      }
+
+      .toc {
+        position: fixed;
+        z-index: 13;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        width: min(320px, 86vw);
+        flex-direction: column;
+        background: var(--side);
+        border-right: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        animation: toc-in 0.24s ease;
+      }
+
+      @keyframes toc-in {
+        from {
+          opacity: 0;
+          transform: translateX(-16px);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .toc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 18px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toc-head strong {
+        font-size: 0.95rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .toc-head button {
+        width: 28px;
+        height: 28px;
+        color: var(--muted);
+        font-size: 1rem;
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+      }
+
+      .toc-head button:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .toc-list {
+        min-height: 0;
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+      }
+
+      .toc-list button {
+        display: block;
+        width: 100%;
+        padding: 8px 10px;
+        overflow: hidden;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.78rem;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+      }
+
+      .toc-list button:hover {
+        color: var(--text);
+        background: var(--accent-soft);
+      }
+
+      .toc-list button.is-active {
+        color: var(--accent);
+        font-weight: 700;
+        background: var(--accent-soft);
+      }
+
+      /* ---------- 浮层 ---------- */
+
+      .loading {
+        position: fixed;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: var(--text);
+        background: rgb(10 12 16 / 38%);
+        inset: 0;
+        backdrop-filter: blur(4px);
+      }
+
+      .loading p {
+        margin: 0;
+        padding: 12px 18px;
+        font-size: 0.82rem;
+        background: var(--side);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .spinner {
+        width: 22px;
+        height: 22px;
+        border: 2px solid var(--line);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .toast {
+        position: fixed;
+        z-index: 70;
+        bottom: 26px;
+        left: 50%;
+        max-width: min(86vw, 520px);
+        padding: 10px 18px;
+        color: var(--text);
+        font-size: 0.8rem;
+        text-align: center;
+        background: var(--side);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        transform: translateX(-50%);
+        animation: toast-in 0.24s ease;
+      }
+
+      @keyframes toast-in {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 8px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+
+      @media (max-width: 720px) {
+        .shelf-view {
+          padding-top: 22px;
+        }
+
+        .shelf-head {
+          gap: 12px;
+        }
+
+        .shelf-head h1 {
+          font-size: 1.25rem;
+        }
+
+        .shelf-grid {
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+          gap: 26px 16px;
+        }
+
+        .detail-body {
+          flex-direction: column;
+          align-items: center;
+          gap: 22px;
+          margin-top: 22px;
+          text-align: center;
+        }
+
+        .detail-cover {
+          flex-basis: auto;
+          width: min(210px, 62vw);
+        }
+
+        .detail-progress {
+          margin-right: auto;
+          margin-left: auto;
+        }
+
+        .detail-btns {
+          justify-content: center;
+        }
+
+        .read-tools {
+          gap: 4px;
+        }
+
+        .tool {
+          padding: 6px 7px;
+        }
+
+        .page {
+          padding: 28px 20px 16px;
+        }
+
+        .pager {
+          padding: 8px 20px 44px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="paper">
+    <div class="gate" id="gate">
+      <form class="gate-card" id="gateForm" autocomplete="off">
+        <span class="gate-lock" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect>
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
+            <path d="M12 14.5v2.5"></path>
+          </svg>
+        </span>
+        <h1>书 房</h1>
+        <p>这里不对外公开。<br />输入密钥后进入本机 EPUB 阅读器。</p>
+        <label class="gate-field">
+          <input
+            id="gateInput"
+            type="password"
+            placeholder="输入密钥"
+            autocomplete="current-password"
+            spellcheck="false"
+          />
+        </label>
+        <p class="gate-error" id="gateError" role="alert"></p>
+        <button class="gate-submit" id="gateSubmit" type="submit">进 入</button>
+        <a class="gate-back" href="/zbook/">返回书单</a>
+      </form>
+    </div>
+
+    <div class="app" id="app" hidden>
+      <section class="view shelf-view" id="shelfView">
+        <header class="shelf-head">
+          <div>
+            <h1>书 房</h1>
+            <p id="shelfCount">本机 EPUB 阅读器</p>
+          </div>
+          <div class="shelf-actions">
+            <button class="primary" id="importBtn" type="button">导入 EPUB</button>
+            <button class="ghost" id="lockBtn" type="button">锁定</button>
+          </div>
+        </header>
+
+        <div class="shelf-grid" id="shelfGrid"></div>
+
+        <div class="shelf-empty" id="shelfEmpty">
+          <span class="empty-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
+              <path d="M4 5.5v16"></path>
+              <path d="M12 7v7M8.5 10.5h7"></path>
+            </svg>
+          </span>
+          <h2>还没有书</h2>
+          <p>导入的 EPUB 只保存在这台设备的浏览器里，不会上传到服务器。<br />拖进窗口也可以直接导入。</p>
+          <button class="primary" id="emptyImport" type="button">选择 EPUB 文件</button>
+        </div>
+
+        <p class="shelf-foot">
+          <a href="/zbook/">返回书单</a>
+          <span>·</span>
+          <span>EPUB 仅存本机</span>
+        </p>
+      </section>
+
+      <section class="view detail-view" id="detailView" hidden>
+        <button class="back" id="detailBack" type="button">← 书架</button>
+        <div class="detail-body">
+          <div class="detail-cover" id="detailCover"></div>
+          <div class="detail-info">
+            <h2 id="detailTitle"></h2>
+            <p class="detail-author" id="detailAuthor"></p>
+            <p class="detail-meta" id="detailMeta"></p>
+            <div class="detail-progress" aria-hidden="true"><i id="detailProgress"></i></div>
+            <div class="detail-btns">
+              <button class="primary" id="detailRead" type="button">开始阅读</button>
+              <button class="ghost" id="detailRestart" type="button">从头读</button>
+              <button class="ghost danger" id="detailRemove" type="button">移除</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view read-view" id="readView" hidden>
+        <header class="read-bar">
+          <button class="icon" id="readBack" type="button" aria-label="返回">←</button>
+          <div class="read-title">
+            <strong id="readBookTitle"></strong>
+            <span id="readChapterTitle"></span>
+          </div>
+          <div class="read-tools">
+            <button class="tool" id="tocBtn" type="button">目录</button>
+            <button class="tool" id="fontMinus" type="button" aria-label="减小字号">A−</button>
+            <button class="tool" id="fontPlus" type="button" aria-label="增大字号">A+</button>
+            <button class="tool" id="themeBtn" type="button" aria-label="切换背景">纸</button>
+          </div>
+        </header>
+        <div class="read-progress" aria-hidden="true"><i id="readProgress"></i></div>
+        <main class="read-main" id="readMain">
+          <article class="page"><div class="prose" id="readContent"></div></article>
+          <footer class="pager">
+            <button id="prevChapter" type="button">上一章</button>
+            <span id="pagerText"></span>
+            <button id="nextChapter" type="button">下一章</button>
+          </footer>
+        </main>
+      </section>
+    </div>
+
+    <div class="toc-mask" id="tocMask" hidden></div>
+    <aside class="toc" id="toc" hidden>
+      <header class="toc-head">
+        <strong>目录</strong>
+        <button id="tocClose" type="button" aria-label="关闭目录">×</button>
+      </header>
+      <nav class="toc-list" id="tocList"></nav>
+    </aside>
+
+    <input type="file" id="fileInput" accept=".epub,application/epub+zip" hidden />
+    <div class="loading" id="loading" hidden><span class="spinner"></span><p id="loadingText">正在解析…</p></div>
+    <div class="toast" id="toast" hidden></div>
+
+    <script>
+      import { unzipSync } from 'fflate';
+      import { READER_KEY_HASH, READER_PASS_KEY } from '@/lib/reader-access';
+
+      interface BookMeta {
+        id: string;
+        title: string;
+        author: string;
+        chapterTitles: string[];
+        addedAt: number;
+        openedAt: number;
+        progress: { chapter: number; ratio: number };
+      }
+
+      interface BookContent {
+        id: string;
+        chapters: { title: string; html: string }[];
+      }
+
+      interface ParsedBook {
+        title: string;
+        author: string;
+        cover: string;
+        chapters: { title: string; html: string }[];
+      }
+
+      interface Prefs {
+        theme: 'paper' | 'sepia' | 'night';
+        size: number;
+      }
+
+      const themes = ['paper', 'sepia', 'night'] as const;
+      const themeLabels = { paper: '纸', sepia: '黄', night: '夜' };
+
+      const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
+        document.querySelector<T>(selector)!;
+
+      const gate = $('#gate');
+      const gateForm = $<HTMLFormElement>('#gateForm');
+      const gateInput = $<HTMLInputElement>('#gateInput');
+      const gateSubmit = $<HTMLButtonElement>('#gateSubmit');
+      const gateError = $('#gateError');
+      const app = $('#app');
+      const shelfView = $('#shelfView');
+      const detailView = $('#detailView');
+      const readView = $('#readView');
+      const shelfGrid = $('#shelfGrid');
+      const shelfEmpty = $('#shelfEmpty');
+      const shelfCount = $('#shelfCount');
+      const importBtn = $<HTMLButtonElement>('#importBtn');
+      const emptyImport = $<HTMLButtonElement>('#emptyImport');
+      const fileInput = $<HTMLInputElement>('#fileInput');
+      const loading = $('#loading');
+      const loadingText = $('#loadingText');
+      const toastEl = $('#toast');
+
+      const detailCover = $('#detailCover');
+      const detailTitle = $('#detailTitle');
+      const detailAuthor = $('#detailAuthor');
+      const detailMeta = $('#detailMeta');
+      const detailProgress = $<HTMLElement>('#detailProgress');
+      const detailRead = $<HTMLButtonElement>('#detailRead');
+      const detailRestart = $<HTMLButtonElement>('#detailRestart');
+      const detailRemove = $<HTMLButtonElement>('#detailRemove');
+      const detailBack = $<HTMLButtonElement>('#detailBack');
+
+      const readMain = $<HTMLElement>('#readMain');
+      const readContent = $<HTMLElement>('#readContent');
+      const readBookTitle = $('#readBookTitle');
+      const readChapterTitle = $('#readChapterTitle');
+      const readProgress = $<HTMLElement>('#readProgress');
+      const readBack = $<HTMLButtonElement>('#readBack');
+      const pagerText = $('#pagerText');
+      const prevChapter = $<HTMLButtonElement>('#prevChapter');
+      const nextChapter = $<HTMLButtonElement>('#nextChapter');
+      const themeBtn = $<HTMLButtonElement>('#themeBtn');
+      const tocBtn = $<HTMLButtonElement>('#tocBtn');
+      const toc = $('#toc');
+      const tocMask = $('#tocMask');
+      const tocList = $('#tocList');
+      const tocClose = $<HTMLButtonElement>('#tocClose');
+
+      const state = {
+        books: [] as BookMeta[],
+        covers: new Map<string, string>(),
+        currentId: '',
+        book: null as BookMeta | null,
+        content: null as BookContent | null,
+        chapterIndex: 0,
+        prefs: loadPrefs(),
+        removeArmed: false,
+      };
+
+      const contentCache = new Map<string, BookContent>();
+
+      /* ---------- 偏好 ---------- */
+
+      function safeGet(area: 'session' | 'local', key: string) {
+        try {
+          return (area === 'session' ? window.sessionStorage : window.localStorage).getItem(key);
+        } catch {
+          return null;
+        }
+      }
+
+      function safeSet(area: 'session' | 'local', key: string, value: string) {
+        try {
+          (area === 'session' ? window.sessionStorage : window.localStorage).setItem(key, value);
+        } catch {
+          /* 忽略 */
+        }
+      }
+
+      function safeRemove(area: 'session' | 'local', key: string) {
+        try {
+          (area === 'session' ? window.sessionStorage : window.localStorage).removeItem(key);
+        } catch {
+          /* 忽略 */
+        }
+      }
+
+      function loadPrefs(): Prefs {
+        const fallback: Prefs = { theme: 'paper', size: 19 };
+        try {
+          const raw = window.localStorage.getItem('lr-reader-prefs');
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw) as Partial<Prefs>;
+          return {
+            theme: themes.includes(parsed.theme as Prefs['theme'])
+              ? (parsed.theme as Prefs['theme'])
+              : fallback.theme,
+            size:
+              typeof parsed.size === 'number' && parsed.size >= 16 && parsed.size <= 26
+                ? parsed.size
+                : fallback.size,
+          };
+        } catch {
+          return fallback;
+        }
+      }
+
+      function savePrefs() {
+        safeSet('local', 'lr-reader-prefs', JSON.stringify(state.prefs));
+      }
+
+      function applyTheme(theme: Prefs['theme']) {
+        document.body.dataset.theme = theme;
+        themeBtn.textContent = themeLabels[theme];
+        const colors = { paper: '#f7f4ec', sepia: '#efe3cc', night: '#14161a' };
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors[theme]);
+      }
+
+      function applySize(size: number) {
+        document.body.style.setProperty('--read-size', `${size}px`);
+      }
+
+      /* ---------- 本地数据库 ---------- */
+
+      const DB_NAME = 'lr-reader';
+      const DB_VERSION = 1;
+      type StoreName = 'books' | 'covers' | 'chapters';
+
+      let dbPromise: Promise<IDBDatabase> | null = null;
+
+      function openDb() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
+          const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = () => {
+            const database = request.result;
+            for (const name of ['books', 'covers', 'chapters'] as StoreName[]) {
+              if (!database.objectStoreNames.contains(name)) {
+                database.createObjectStore(name, { keyPath: 'id' });
+              }
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error ?? new Error('IndexedDB 打开失败'));
+        });
+        return dbPromise;
+      }
+
+      async function dbAll<T>(store: StoreName): Promise<T[]> {
+        const database = await openDb();
+        return new Promise<T[]>((resolve, reject) => {
+          const request = database.transaction(store, 'readonly').objectStore(store).getAll();
+          request.onsuccess = () => resolve(request.result as T[]);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async function dbGet<T>(store: StoreName, key: string): Promise<T | undefined> {
+        const database = await openDb();
+        return new Promise<T | undefined>((resolve, reject) => {
+          const request = database.transaction(store, 'readonly').objectStore(store).get(key);
+          request.onsuccess = () => resolve(request.result as T | undefined);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async function dbPut(store: StoreName, value: unknown) {
+        const database = await openDb();
+        return new Promise<void>((resolve, reject) => {
+          const transaction = database.transaction(store, 'readwrite');
+          transaction.objectStore(store).put(value);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+        });
+      }
+
+      async function dbDelete(store: StoreName, key: string) {
+        const database = await openDb();
+        return new Promise<void>((resolve, reject) => {
+          const transaction = database.transaction(store, 'readwrite');
+          transaction.objectStore(store).delete(key);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+        });
+      }
+
+      /* ---------- EPUB 解析 ---------- */
+
+      const MIME_TYPES: Record<string, string> = {
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        png: 'image/png',
+        gif: 'image/gif',
+        webp: 'image/webp',
+        bmp: 'image/bmp',
+        svg: 'image/svg+xml',
+      };
+
+      function bytesToBase64(bytes: Uint8Array) {
+        let binary = '';
+        const chunk = 0x8000;
+        for (let index = 0; index < bytes.length; index += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+        }
+        return btoa(binary);
+      }
+
+      function fileEntry(files: Record<string, Uint8Array>, path: string) {
+        if (files[path]) return path;
+        const lower = path.toLowerCase();
+        for (const key of Object.keys(files)) {
+          if (key.toLowerCase() === lower) return key;
+        }
+        return '';
+      }
+
+      function resolvePath(baseFile: string, href: string) {
+        const clean = decodeURIComponent(href.split('#')[0].split('?')[0]);
+        if (/^[a-z][a-z0-9+.-]*:/i.test(clean)) return clean;
+        const baseDir = baseFile.includes('/') ? baseFile.slice(0, baseFile.lastIndexOf('/')) : '';
+        const source = clean.startsWith('/')
+          ? clean.slice(1)
+          : `${baseDir ? `${baseDir}/` : ''}${clean}`;
+        const parts: string[] = [];
+        for (const segment of source.split('/')) {
+          if (!segment || segment === '.') continue;
+          if (segment === '..') parts.pop();
+          else parts.push(segment);
+        }
+        return parts.join('/');
+      }
+
+      function parseXml(text: string) {
+        const doc = new DOMParser().parseFromString(text, 'application/xml');
+        const broken = Array.from(doc.getElementsByTagName('*')).some(
+          (element) => element.localName === 'parsererror',
+        );
+        if (broken) throw new Error('EPUB 里的 XML 无法解析');
+        return doc;
+      }
+
+      function byLocalName(doc: Document | Element, name: string) {
+        return Array.from(doc.getElementsByTagName('*')).filter(
+          (element) => element.localName === name,
+        );
+      }
+
+      function dataUrlFor(path: string, bytes: Uint8Array) {
+        const extension = path.split('.').pop()?.toLowerCase() ?? '';
+        const mime = MIME_TYPES[extension] ?? 'application/octet-stream';
+        return `data:${mime};base64,${bytesToBase64(bytes)}`;
+      }
+
+      function sanitize(doc: Document) {
+        doc
+          .querySelectorAll(
+            'script,style,link,iframe,object,embed,form,input,button,textarea,select,video,audio,source,canvas',
+          )
+          .forEach((element) => element.remove());
+        for (const element of Array.from(doc.querySelectorAll('*'))) {
+          for (const attribute of Array.from(element.attributes)) {
+            if (/^on/i.test(attribute.name)) element.removeAttribute(attribute.name);
+            if (attribute.name === 'style' || attribute.name === 'class') {
+              element.removeAttribute(attribute.name);
+            }
+            if (attribute.name === 'href' && /^javascript:/i.test(attribute.value)) {
+              element.removeAttribute(attribute.name);
+            }
+          }
+        }
+      }
+
+      function parseEpub(buffer: ArrayBuffer, fallbackTitle: string): ParsedBook {
+        const files = unzipSync(new Uint8Array(buffer));
+        const decoder = new TextDecoder('utf-8');
+        const readText = (path: string) => {
+          const entry = fileEntry(files, path);
+          return entry ? decoder.decode(files[entry]) : '';
+        };
+
+        const containerText = readText('META-INF/container.xml');
+        if (!containerText) throw new Error('不是有效的 EPUB 文件');
+
+        const container = parseXml(containerText);
+        const rootfile = byLocalName(container, 'rootfile')[0]?.getAttribute('full-path') ?? '';
+        const opfPath = rootfile || Object.keys(files).find((key) => key.toLowerCase().endsWith('.opf')) || '';
+        if (!opfPath) throw new Error('EPUB 缺少内容清单');
+
+        const opfText = readText(opfPath);
+        if (!opfText) throw new Error('EPUB 内容清单读取失败');
+        const opf = parseXml(opfText);
+
+        const title =
+          byLocalName(opf, 'title')[0]?.textContent?.trim() || fallbackTitle || '未命名';
+        const authors = byLocalName(opf, 'creator')
+          .map((element) => element.textContent?.trim() ?? '')
+          .filter(Boolean);
+        const author = authors.join(' / ') || '佚名';
+
+        const manifest = new Map<
+          string,
+          { path: string; mediaType: string; properties: string }
+        >();
+        for (const item of byLocalName(opf, 'item')) {
+          const id = item.getAttribute('id') ?? '';
+          const href = item.getAttribute('href') ?? '';
+          if (!id || !href) continue;
+          manifest.set(id, {
+            path: resolvePath(opfPath, href),
+            mediaType: (item.getAttribute('media-type') ?? '').toLowerCase(),
+            properties: item.getAttribute('properties') ?? '',
+          });
+        }
+
+        const spinePaths = byLocalName(opf, 'itemref')
+          .filter((item) => item.getAttribute('linear') !== 'no')
+          .map((item) => manifest.get(item.getAttribute('idref') ?? ''))
+          .filter(
+            (item): item is { path: string; mediaType: string; properties: string } =>
+              Boolean(
+                item &&
+                  item.path &&
+                  (item.mediaType.includes('html') || item.mediaType === ''),
+              ),
+          )
+          .map((item) => item.path);
+
+        if (!spinePaths.length) throw new Error('EPUB 没有可读章节');
+
+        let coverPath = '';
+        const coverItem = [...manifest.values()].find((item) =>
+          item.properties.split(/\s+/).includes('cover-image'),
+        );
+        if (coverItem) coverPath = coverItem.path;
+        if (!coverPath) {
+          const coverId = byLocalName(opf, 'meta')
+            .find((element) => element.getAttribute('name') === 'cover')
+            ?.getAttribute('content');
+          if (coverId) coverPath = manifest.get(coverId)?.path ?? '';
+        }
+        if (!coverPath) {
+          const guideHref = byLocalName(opf, 'reference')
+            .find((element) => (element.getAttribute('type') ?? '') === 'cover')
+            ?.getAttribute('href');
+          if (guideHref) {
+            const coverPage = resolvePath(opfPath, guideHref);
+            const coverDoc = new DOMParser().parseFromString(readText(coverPage), 'text/html');
+            const image = coverDoc.querySelector('img, image');
+            const src =
+              image?.getAttribute('src') ||
+              image?.getAttribute('href') ||
+              image?.getAttribute('xlink:href');
+            if (src) coverPath = resolvePath(coverPage, src);
+          }
+        }
+
+        const entry = coverPath ? fileEntry(files, coverPath) : '';
+        const cover = entry ? dataUrlFor(entry, files[entry]) : '';
+
+        const indexByPath = new Map(spinePaths.map((path, index) => [path, index]));
+
+        const chapters: { title: string; html: string }[] = [];
+
+        spinePaths.forEach((chapterPath, index) => {
+          const raw = readText(chapterPath);
+          if (!raw) return;
+          const doc = new DOMParser().parseFromString(raw, 'text/html');
+          const heading = doc.querySelector('h1, h2, h3');
+          let chapterTitle = doc.querySelector('title')?.textContent?.trim() ?? '';
+          chapterTitle = chapterTitle.split(/\s+[-–—|]\s+/)[0].trim();
+          if (!chapterTitle || chapterTitle === title) {
+            chapterTitle = heading?.textContent?.trim() || `第 ${index + 1} 节`;
+          }
+
+          sanitize(doc);
+
+          for (const image of Array.from(doc.querySelectorAll('img, image'))) {
+            const src =
+              image.getAttribute('src') ||
+              image.getAttribute('xlink:href') ||
+              image.getAttribute('href') ||
+              '';
+            if (!src) {
+              image.remove();
+              continue;
+            }
+            const imagePath = resolvePath(chapterPath, src);
+            const imageEntry = fileEntry(files, imagePath);
+            if (!imageEntry) {
+              image.remove();
+              continue;
+            }
+            const url = dataUrlFor(imageEntry, files[imageEntry]);
+            if (image.localName === 'image') {
+              image.setAttribute('href', url);
+              image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
+            } else {
+              image.setAttribute('src', url);
+            }
+            image.removeAttribute('srcset');
+          }
+
+          for (const anchor of Array.from(doc.querySelectorAll('a[href]'))) {
+            const href = anchor.getAttribute('href') ?? '';
+            if (href.startsWith('#')) continue;
+            const target = resolvePath(chapterPath, href);
+            const hash = href.includes('#') ? `#${href.split('#')[1]}` : '';
+            const targetIndex = indexByPath.get(target);
+            if (targetIndex !== undefined) {
+              anchor.setAttribute('href', '#');
+              anchor.setAttribute('data-chapter', String(targetIndex));
+              if (hash) anchor.setAttribute('data-hash', hash);
+            } else if (/^https?:/i.test(href)) {
+              anchor.setAttribute('target', '_blank');
+              anchor.setAttribute('rel', 'noopener noreferrer');
+            } else {
+              anchor.removeAttribute('href');
+            }
+          }
+
+          chapters.push({
+            title: chapterTitle.slice(0, 80),
+            html: doc.body?.innerHTML ?? '',
+          });
+        });
+
+        if (!chapters.length) throw new Error('EPUB 没有可读章节');
+
+        return {
+          title: title.slice(0, 120),
+          author: author.slice(0, 120),
+          cover,
+          chapters,
+        };
+      }
+
+      function loadImage(src: string) {
+        return new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error('封面读取失败'));
+          image.src = src;
+        });
+      }
+
+      async function shrinkCover(dataUrl: string) {
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) return dataUrl;
+        try {
+          const image = await loadImage(dataUrl);
+          if (!image.naturalWidth || image.naturalWidth <= 600) return dataUrl;
+          const canvas = document.createElement('canvas');
+          const scale = 600 / image.naturalWidth;
+          canvas.width = 600;
+          canvas.height = Math.round(image.naturalHeight * scale);
+          const context = canvas.getContext('2d');
+          if (!context) return dataUrl;
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL('image/jpeg', 0.84);
+        } catch {
+          return dataUrl;
+        }
+      }
+
+      /* ---------- 界面 ---------- */
+
+      function escapeHtml(text: string) {
+        const map: Record<string, string> = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        };
+        return text.replace(/[&<>"']/g, (char) => map[char] ?? char);
+      }
+
+      function formatDate(timestamp: number) {
+        const date = new Date(timestamp);
+        return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(
+          date.getDate(),
+        ).padStart(2, '0')}`;
+      }
+
+      function bookProgress(book: BookMeta) {
+        const total = book.chapterTitles.length || 1;
+        return Math.min(Math.max((book.progress.chapter + book.progress.ratio) / total, 0), 1);
+      }
+
+      function showView(view: 'shelf' | 'detail' | 'read') {
+        shelfView.hidden = view !== 'shelf';
+        detailView.hidden = view !== 'detail';
+        readView.hidden = view !== 'read';
+      }
+
+      function renderShelf() {
+        shelfGrid.innerHTML = '';
+        shelfCount.textContent = state.books.length
+          ? `${state.books.length} 本 EPUB · 仅存本机`
+          : '本机 EPUB 阅读器';
+        shelfEmpty.hidden = state.books.length > 0;
+        shelfGrid.hidden = state.books.length === 0;
+
+        for (const book of state.books) {
+          const cover = state.covers.get(book.id);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'book-card';
+          card.dataset.id = book.id;
+          card.innerHTML = `
+            <span class="cover">
+              ${cover ? `<img src="${cover}" alt="${escapeHtml(book.title)} 封面" loading="lazy" />` : `<span class="cover-fallback">${escapeHtml(book.title.slice(0, 2))}</span>`}
+            </span>
+            <span class="book-meta">
+              <strong>${escapeHtml(book.title)}</strong>
+              <span>${escapeHtml(book.author)}</span>
+            </span>
+            <span class="card-progress"><i style="width:${(bookProgress(book) * 100).toFixed(1)}%"></i></span>
+          `;
+          card.addEventListener('click', () => openDetail(book.id));
+          shelfGrid.append(card);
+        }
+      }
+
+      function openDetail(id: string) {
+        const book = state.books.find((item) => item.id === id);
+        if (!book) return;
+        state.currentId = id;
+        state.removeArmed = false;
+        detailRemove.textContent = '移除';
+        detailTitle.textContent = book.title;
+        detailAuthor.textContent = book.author;
+        detailMeta.textContent = `${book.chapterTitles.length} 章 · 导入于 ${formatDate(book.addedAt)}`;
+        const cover = state.covers.get(id);
+        detailCover.innerHTML = cover
+          ? `<img src="${cover}" alt="${escapeHtml(book.title)} 封面" />`
+          : `<span class="cover-fallback">${escapeHtml(book.title.slice(0, 2))}</span>`;
+        const ratio = bookProgress(book);
+        detailProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
+        detailRead.textContent =
+          ratio > 0 ? `继续阅读 · 第 ${Math.min(book.progress.chapter + 1, book.chapterTitles.length)} 章` : '开始阅读';
+        showView('detail');
+      }
+
+      function toast(message: string) {
+        toastEl.textContent = message;
+        toastEl.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.hidden = true;
+        }, 2400);
+      }
+
+      let toastTimer = 0;
+
+      function showLoading(message: string) {
+        loadingText.textContent = message;
+        loading.hidden = false;
+      }
+
+      function hideLoading() {
+        loading.hidden = true;
+      }
+
+      /* ---------- 导入 ---------- */
+
+      async function handleFileList(list: FileList | null) {
+        const file = list?.[0];
+        if (!file) return;
+        if (!/\.epub$/i.test(file.name)) {
+          toast('请选择 .epub 电子书文件');
+          return;
+        }
+        showLoading(`正在解析《${file.name.replace(/\.epub$/i, '')}》…`);
+        try {
+          const buffer = await file.arrayBuffer();
+          const parsed = parseEpub(buffer, file.name.replace(/\.epub$/i, ''));
+          parsed.cover = await shrinkCover(parsed.cover);
+          const id =
+            typeof crypto.randomUUID === 'function'
+              ? crypto.randomUUID()
+              : `book-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+          const meta: BookMeta = {
+            id,
+            title: parsed.title,
+            author: parsed.author,
+            chapterTitles: parsed.chapters.map((chapter) => chapter.title),
+            addedAt: Date.now(),
+            openedAt: Date.now(),
+            progress: { chapter: 0, ratio: 0 },
+          };
+          await Promise.all([
+            dbPut('books', meta),
+            dbPut('covers', { id, data: parsed.cover }),
+            dbPut('chapters', { id, chapters: parsed.chapters }),
+          ]);
+          contentCache.set(id, { id, chapters: parsed.chapters });
+          state.covers.set(id, parsed.cover);
+          state.books.unshift(meta);
+          renderShelf();
+          hideLoading();
+          toast(`已导入《${parsed.title}》`);
+          openDetail(id);
+        } catch (error) {
+          hideLoading();
+          console.error(error);
+          toast(error instanceof Error ? error.message : 'EPUB 解析失败');
+        }
+      }
+
+      /* ---------- 阅读 ---------- */
+
+      async function loadContent(id: string) {
+        const cached = contentCache.get(id);
+        if (cached) return cached;
+        const content = await dbGet<BookContent>('chapters', id);
+        if (!content) throw new Error('正文读取失败，请重新导入');
+        contentCache.set(id, content);
+        return content;
+      }
+
+      async function openReading(id: string, chapterIndex?: number) {
+        const book = state.books.find((item) => item.id === id);
+        if (!book) return;
+        state.currentId = id;
+        state.book = book;
+        state.content = await loadContent(id);
+        state.chapterIndex = Math.min(
+          Math.max(chapterIndex ?? book.progress.chapter, 0),
+          state.content.chapters.length - 1,
+        );
+        book.openedAt = Date.now();
+        void dbPut('books', book);
+        showView('read');
+        buildToc();
+        showChapter(state.chapterIndex, { save: false });
+      }
+
+      function buildToc() {
+        tocList.innerHTML = '';
+        if (!state.content) return;
+        state.content.chapters.forEach((chapter, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = chapter.title;
+          button.dataset.index = String(index);
+          button.addEventListener('click', () => {
+            showChapter(index);
+            closeToc();
+          });
+          tocList.append(button);
+        });
+      }
+
+      function markTocActive() {
+        tocList.querySelectorAll<HTMLElement>('button').forEach((button) => {
+          button.classList.toggle('is-active', Number(button.dataset.index) === state.chapterIndex);
+        });
+      }
+
+      function showChapter(index: number, options: { save?: boolean } = { save: true }) {
+        if (!state.book || !state.content) return;
+        const chapters = state.content.chapters;
+        const target = Math.min(Math.max(index, 0), chapters.length - 1);
+        state.chapterIndex = target;
+        readContent.innerHTML = chapters[target].html;
+        readBookTitle.textContent = state.book.title;
+        readChapterTitle.textContent = chapters[target].title;
+        readMain.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        readProgress.style.width = '0%';
+        pagerText.textContent = `第 ${target + 1} / ${chapters.length} 章`;
+        prevChapter.disabled = target === 0;
+        nextChapter.disabled = target === chapters.length - 1;
+        markTocActive();
+        if (options.save !== false) {
+          state.book.progress = { chapter: target, ratio: 0 };
+          void dbPut('books', state.book);
+        }
+      }
+
+      let progressTimer = 0;
+
+      function currentRatio() {
+        const max = readMain.scrollHeight - readMain.clientHeight;
+        return max > 0 ? Math.min(Math.max(readMain.scrollTop / max, 0), 1) : 0;
+      }
+
+      function persistProgress(ratio: number) {
+        if (!state.book) return;
+        state.book.progress = { chapter: state.chapterIndex, ratio };
+        void dbPut('books', state.book);
+      }
+
+      function scheduleProgress() {
+        const ratio = currentRatio();
+        readProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
+        window.clearTimeout(progressTimer);
+        progressTimer = window.setTimeout(() => persistProgress(ratio), 750);
+      }
+
+      function openToc() {
+        toc.hidden = false;
+        tocMask.hidden = false;
+      }
+
+      function closeToc() {
+        toc.hidden = true;
+        tocMask.hidden = true;
+      }
+
+      /* ---------- 解锁与启动 ---------- */
+
+      function isUnlocked() {
+        return safeGet('session', READER_PASS_KEY) === READER_KEY_HASH;
+      }
+
+      function showGate() {
+        app.hidden = true;
+        gate.hidden = false;
+        gate.classList.remove('is-hidden');
+        gateError.textContent = '';
+        gateInput.value = '';
+        window.setTimeout(() => gateInput.focus(), 60);
+      }
+
+      function showApp() {
+        gate.classList.add('is-hidden');
+        gate.hidden = true;
+        app.hidden = false;
+        void boot();
+      }
+
+      let booted = false;
+
+      async function boot() {
+        if (booted) return;
+        try {
+          const [books, covers] = await Promise.all([
+            dbAll<BookMeta>('books'),
+            dbAll<{ id: string; data: string }>('covers'),
+          ]);
+          state.books = books.sort((a, b) => b.openedAt - a.openedAt);
+          state.covers = new Map(covers.map((item) => [item.id, item.data]));
+          renderShelf();
+          booted = true;
+        } catch (error) {
+          console.error(error);
+          toast('本地存储不可用，无法保存 EPUB');
+        }
+      }
+
+      async function sha256(text: string) {
+        if (!window.crypto?.subtle) throw new Error('unsupported');
+        const digest = await window.crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(text),
+        );
+        return [...new Uint8Array(digest)]
+          .map((byte) => byte.toString(16).padStart(2, '0'))
+          .join('');
+      }
+
+      /* ---------- 事件 ---------- */
+
+      gateForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const value = gateInput.value.trim();
+        if (!value) {
+          gateInput.focus();
+          return;
+        }
+        gateSubmit.disabled = true;
+        try {
+          const hash = await sha256(value);
+          if (hash === READER_KEY_HASH) {
+            safeSet('session', READER_PASS_KEY, READER_KEY_HASH);
+            gateError.textContent = '';
+            showApp();
+            return;
+          }
+        } catch {
+          gateError.textContent = '当前环境无法校验密钥，请用 https 访问。';
+          return;
+        } finally {
+          gateSubmit.disabled = false;
+        }
+        gateError.textContent = '密钥不正确';
+        gateForm.classList.remove('shake');
+        void gateForm.offsetWidth;
+        gateForm.classList.add('shake');
+        gateInput.select();
+      });
+
+      $('#lockBtn').addEventListener('click', () => {
+        safeRemove('session', READER_PASS_KEY);
+        showGate();
+      });
+
+      importBtn.addEventListener('click', () => fileInput.click());
+      emptyImport.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        void handleFileList(fileInput.files);
+        fileInput.value = '';
+      });
+
+      shelfView.addEventListener('dragover', (event) => {
+        event.preventDefault();
+      });
+      shelfView.addEventListener('drop', (event) => {
+        event.preventDefault();
+        void handleFileList(event.dataTransfer?.files ?? null);
+      });
+
+      detailBack.addEventListener('click', () => {
+        renderShelf();
+        showView('shelf');
+      });
+
+      detailRead.addEventListener('click', () => {
+        const book = state.books.find((item) => item.id === state.currentId);
+        if (book) void openReading(book.id);
+      });
+
+      detailRestart.addEventListener('click', () => {
+        const book = state.books.find((item) => item.id === state.currentId);
+        if (book) void openReading(book.id, 0);
+      });
+
+      detailRemove.addEventListener('click', async () => {
+        const book = state.books.find((item) => item.id === state.currentId);
+        if (!book) return;
+        if (!state.removeArmed) {
+          state.removeArmed = true;
+          detailRemove.textContent = '确认移除？';
+          window.setTimeout(() => {
+            if (state.removeArmed) {
+              state.removeArmed = false;
+              detailRemove.textContent = '移除';
+            }
+          }, 3000);
+          return;
+        }
+        state.removeArmed = false;
+        try {
+          await Promise.all([
+            dbDelete('books', book.id),
+            dbDelete('covers', book.id),
+            dbDelete('chapters', book.id),
+          ]);
+          contentCache.delete(book.id);
+          state.books = state.books.filter((item) => item.id !== book.id);
+          state.covers.delete(book.id);
+          detailRemove.textContent = '移除';
+          renderShelf();
+          showView('shelf');
+          toast('已移除');
+        } catch {
+          toast('移除失败');
+        }
+      });
+
+      readBack.addEventListener('click', () => {
+        persistProgress(currentRatio());
+        if (state.book) openDetail(state.book.id);
+      });
+
+      prevChapter.addEventListener('click', () => showChapter(state.chapterIndex - 1));
+      nextChapter.addEventListener('click', () => showChapter(state.chapterIndex + 1));
+
+      readContent.addEventListener('click', (event) => {
+        const anchor = (event.target as Element).closest('a');
+        if (!anchor) return;
+        const index = anchor.getAttribute('data-chapter');
+        if (index) {
+          event.preventDefault();
+          showChapter(Number(index));
+        }
+      });
+
+      readMain.addEventListener('scroll', scheduleProgress, { passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') persistProgress(currentRatio());
+      });
+
+      tocBtn.addEventListener('click', openToc);
+      tocClose.addEventListener('click', closeToc);
+      tocMask.addEventListener('click', closeToc);
+
+      themeBtn.addEventListener('click', () => {
+        const next = themes[(themes.indexOf(state.prefs.theme) + 1) % themes.length];
+        state.prefs.theme = next;
+        applyTheme(next);
+        savePrefs();
+      });
+
+      $('#fontPlus').addEventListener('click', () => {
+        state.prefs.size = Math.min(state.prefs.size + 1, 26);
+        applySize(state.prefs.size);
+        savePrefs();
+      });
+
+      $('#fontMinus').addEventListener('click', () => {
+        state.prefs.size = Math.max(state.prefs.size - 1, 16);
+        applySize(state.prefs.size);
+        savePrefs();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (!readView.hidden) {
+          const target = event.target as HTMLElement | null;
+          if (target && /^(INPUT|TEXTAREA)$/.test(target.tagName)) return;
+          if (!toc.hidden) {
+            if (event.key === 'Escape') closeToc();
+            return;
+          }
+          if (event.key === 'ArrowLeft') showChapter(state.chapterIndex - 1);
+          if (event.key === 'ArrowRight') showChapter(state.chapterIndex + 1);
+          if (event.key === 'Escape' && !detailView.hidden) {
+            renderShelf();
+            showView('shelf');
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!readView.hidden) scheduleProgress();
+      });
+
+      applyTheme(state.prefs.theme);
+      applySize(state.prefs.size);
+
+      if (isUnlocked()) showApp();
+      else showGate();
+    </script>
+  </body>
+</html>

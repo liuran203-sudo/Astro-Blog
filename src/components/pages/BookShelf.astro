@@ -34,7 +34,7 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
         支持按分类、平台和状态筛选。
       </p>
     </div>
-    <div class="library-hero-mark" aria-hidden="true">
+    <div class="library-hero-mark" data-reader-secret aria-hidden="true">
       <svg viewBox="0 0 24 24">
         <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
         <path d="M4 5.5v16M8 7h8M8 11h6"></path>
@@ -184,9 +184,39 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     <span>换个关键词，或者重置筛选试试。</span>
     <button type="button" data-book-reset>清空筛选</button>
   </div>
+
+  <div class="reader-gate" data-reader-gate hidden>
+    <div class="reader-gate-mask" data-reader-cancel></div>
+    <form class="reader-gate-card" data-reader-form>
+      <span class="reader-gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect>
+          <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
+          <path d="M12 14.5v2.5"></path>
+        </svg>
+      </span>
+      <h3>书房密钥</h3>
+      <p>输入密钥后进入阅读界面。</p>
+      <input
+        class="reader-gate-input"
+        type="password"
+        data-reader-input
+        placeholder="输入密钥"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <p class="reader-gate-error" data-reader-error role="alert"></p>
+      <div class="reader-gate-actions">
+        <button class="reader-gate-cancel" type="button" data-reader-cancel>取消</button>
+        <button class="reader-gate-submit" type="submit" data-reader-submit>进入</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
+  import { READER_KEY_HASH, READER_PASS_KEY } from '@/lib/reader-access';
+
   type FilterKey = 'category' | 'platform' | 'status';
   const root = document.querySelector<HTMLElement>('[data-library]');
   if (root) {
@@ -272,6 +302,87 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     });
 
     apply();
+
+    /* 书脊图标连点 5 次，才弹出书房密钥入口 */
+    const secret = root.querySelector<HTMLElement>('[data-reader-secret]');
+    const gate = root.querySelector<HTMLElement>('[data-reader-gate]');
+    const gateForm = root.querySelector<HTMLFormElement>('[data-reader-form]');
+    const gateInput = root.querySelector<HTMLInputElement>('[data-reader-input]');
+    const gateError = root.querySelector<HTMLElement>('[data-reader-error]');
+    const gateSubmit = root.querySelector<HTMLButtonElement>('[data-reader-submit]');
+
+    if (secret && gate && gateForm && gateInput && gateError && gateSubmit) {
+      const REQUIRED_TAPS = 5;
+      const TAP_WINDOW = 1600;
+      let taps = 0;
+      let tapTimer = 0;
+
+      const openGate = () => {
+        gate.hidden = false;
+        gateInput.value = '';
+        gateError.textContent = '';
+        window.setTimeout(() => gateInput.focus(), 60);
+      };
+
+      const closeGate = () => {
+        gate.hidden = true;
+        taps = 0;
+      };
+
+      secret.addEventListener('click', () => {
+        taps += 1;
+        window.clearTimeout(tapTimer);
+        tapTimer = window.setTimeout(() => {
+          taps = 0;
+        }, TAP_WINDOW);
+        if (taps >= REQUIRED_TAPS) {
+          taps = 0;
+          window.clearTimeout(tapTimer);
+          openGate();
+        }
+      });
+
+      gate.querySelectorAll<HTMLElement>('[data-reader-cancel]').forEach((element) => {
+        element.addEventListener('click', closeGate);
+      });
+
+      gateForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const value = gateInput.value.trim();
+        if (!value) {
+          gateInput.focus();
+          return;
+        }
+        gateSubmit.disabled = true;
+        try {
+          const data = new TextEncoder().encode(value);
+          if (!window.crypto?.subtle) throw new Error('unsupported');
+          const digest = await window.crypto.subtle.digest('SHA-256', data);
+          const hash = [...new Uint8Array(digest)]
+            .map((byte) => byte.toString(16).padStart(2, '0'))
+            .join('');
+          if (hash === READER_KEY_HASH) {
+            try {
+              window.sessionStorage.setItem(READER_PASS_KEY, READER_KEY_HASH);
+            } catch {
+              /* 无法写入时，下一级页面会再要求输入一次 */
+            }
+            gateError.textContent = '';
+            window.location.assign('/reader/');
+            return;
+          }
+          gateError.textContent = '密钥不正确';
+        } catch {
+          gateError.textContent = '当前环境无法校验密钥，请用 https 访问。';
+        } finally {
+          gateSubmit.disabled = false;
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !gate.hidden) closeGate();
+      });
+    }
   }
 </script>
 
@@ -333,6 +444,9 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     color: var(--efu-main);
     background: color-mix(in srgb, var(--efu-main) 12%, transparent);
     border-radius: 18px;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
   }
 
   .library-hero-mark svg {
@@ -739,5 +853,164 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
       width: 80px;
       height: 112px;
     }
+  }
+
+  .reader-gate {
+    position: fixed;
+    z-index: 60;
+    display: grid;
+    padding: 20px;
+    inset: 0;
+    place-items: center;
+  }
+
+  .reader-gate[hidden] {
+    display: none;
+  }
+
+  .reader-gate-mask {
+    position: absolute;
+    background: rgb(10 12 16 / 45%);
+    backdrop-filter: blur(5px);
+    inset: 0;
+  }
+
+  .reader-gate-card {
+    position: relative;
+    z-index: 1;
+    width: min(340px, 100%);
+    padding: 26px 24px 22px;
+    text-align: center;
+    background: var(--efu-card-bg);
+    border: var(--style-border-always);
+    border-radius: 16px;
+    box-shadow: var(--efu-shadow-main);
+    animation: reader-gate-pop 0.24s ease;
+  }
+
+  @keyframes reader-gate-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .reader-gate-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    color: var(--efu-main);
+    background: color-mix(in srgb, var(--efu-main) 11%, transparent);
+    border-radius: 14px;
+    place-items: center;
+  }
+
+  .reader-gate-icon svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+
+  .reader-gate-card h3 {
+    margin: 0;
+    color: var(--efu-fontcolor);
+    font-size: 1.02rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+  }
+
+  .reader-gate-card > p {
+    margin: 7px 0 0;
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .reader-gate-input {
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px 14px;
+    color: var(--efu-fontcolor);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: center;
+    letter-spacing: 0.14em;
+    background: var(--efu-secondbg);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .reader-gate-input:focus {
+    border-color: var(--efu-main);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--efu-main) 10%, transparent);
+  }
+
+  .reader-gate-error {
+    min-height: 16px;
+    margin: 6px 0 0;
+  }
+
+  .reader-gate-card .reader-gate-error {
+    color: #d9534f;
+    font-size: 10px;
+  }
+
+  .reader-gate-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .reader-gate-actions button {
+    flex: 1;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border-radius: 10px;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .reader-gate-cancel {
+    color: var(--efu-secondtext);
+    background: var(--efu-secondbg);
+    border: 1px solid transparent;
+  }
+
+  .reader-gate-cancel:hover {
+    color: var(--efu-main);
+  }
+
+  .reader-gate-submit {
+    color: #fff;
+    font-weight: 700;
+    background: var(--efu-main);
+    border: 1px solid var(--efu-main);
+  }
+
+  .reader-gate-submit:hover {
+    opacity: 0.88;
+  }
+
+  .reader-gate-submit:disabled {
+    cursor: wait;
+    opacity: 0.6;
   }
 </style>
