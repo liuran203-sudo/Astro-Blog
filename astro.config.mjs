@@ -6,6 +6,17 @@ import icon from 'astro-icon';
 import { satteri } from '@astrojs/markdown-satteri';
 import outputLayout from './src/integrations/output-layout.ts';
 import { solitudeMarkdown, solitudeMath } from './src/integrations/markdown.ts';
+import { withDiagramFences } from './src/integrations/diagram-fences.ts';
+
+const markdownProcessor = statteriProcessor();
+function statteriProcessor() {
+  const base = satteri({
+    features: { math: site.theme.katex.enable, headingAttributes: true },
+    mdastPlugins: [solitudeMath(site)],
+    hastPlugins: [solitudeMarkdown(site)],
+  });
+  return withDiagramFences(base, site);
+}
 
 export default defineConfig({
   site: site.site,
@@ -15,11 +26,7 @@ export default defineConfig({
   integrations: [mdx(), icon(), outputLayout()],
   vite: { plugins: [tailwindcss()] },
   markdown: {
-    processor: satteri({
-      features: { math: site.theme.katex.enable, headingAttributes: true },
-      mdastPlugins: [solitudeMath(site)],
-      hastPlugins: [solitudeMarkdown(site)],
-    }),
+    processor: markdownProcessor,
     syntaxHighlight: site.theme.highlight.enable ? 'shiki' : false,
     shikiConfig: { themes: site.theme.highlight.themes, defaultColor: false },
   },

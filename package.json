@@ -10,9 +10,10 @@
   "packageManager": "pnpm@11.24.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/og-images.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "og": "node scripts/og-images.mjs",
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
@@ -39,3 +40,4 @@
     "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }
+

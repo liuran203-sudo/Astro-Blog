@@ -7,3 +7,6 @@ dist/
 !.env.example
 .DS_Store
 artifacts/
+public/og/
+
+.dev-*.log

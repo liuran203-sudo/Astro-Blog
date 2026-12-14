@@ -33,6 +33,7 @@ export default defineSolitudeConfig({
         { name: '作品', url: '/projects/', icon: 'lucide:boxes' },
         { name: '日志', url: '/update/', icon: 'lucide:notebook-pen' },
         { name: '相册集', url: '/album/', icon: 'lucide:images' },
+        { name: '音乐', url: '/music/', icon: 'lucide:music' },
       ],
     },
     {
@@ -316,8 +317,8 @@ export default defineSolitudeConfig({
       },
     },
 
-    mermaid: false,
-    chart: false,
+    mermaid: true,
+    chart: true,
     typeit: false,
 
     console: {
@@ -419,14 +420,17 @@ export default defineSolitudeConfig({
     },
 
     music: {
-      enable: false,
-      id: '',
+      enable: true,
+      id: '8152976493',
       server: 'netease',
       type: 'playlist',
       volume: 0.8,
       mutex: true,
       order: 'list',
     },
+
+    meting_api:
+      'https://api.qijieya.cn/meting/?server=:server&type=:type&id=:id',
 
     keyboard: {
       enable: true,

@@ -30,6 +30,10 @@ interface RepositoryData {
       window.Solitude?.config?.cdn?.abcjs ||
       owner?.dataset.abcjs ||
       'https://cdn.jsdelivr.net/npm/abcjs@6.6.4/dist/abcjs-basic-min.js',
+    mermaid:
+      window.Solitude?.config?.cdn?.mermaid ||
+      owner?.dataset.mermaid ||
+      'https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.min.js',
   };
   const existing = window[runtimeKey];
   if (existing) {
@@ -194,13 +198,47 @@ interface RepositoryData {
       console.error('[solitude-shortcodes] ABCJS render failed:', error);
     }
   };
+  // 把 ```mermaid / ```chart 代码块原地换成图表容器，.md 里也能直接用。
+  const promoteFences = () => {
+    document
+      .querySelectorAll<HTMLElement>(
+        'pre[data-language="mermaid"], pre[data-language="chart"], pre[data-language="chartjs"]',
+      )
+      .forEach((pre) => {
+        const language = pre.dataset.language;
+        const source = pre.textContent || '';
+        if (language === 'mermaid') {
+          const box = document.createElement('div');
+          box.className = 'solitude-tag tag-mermaid mermaid';
+          box.textContent = source;
+          pre.replaceWith(box);
+          return;
+        }
+        const box = document.createElement('div');
+        box.className = 'solitude-tag chartjs-container tag-chart';
+        const raw = document.createElement('pre');
+        raw.className = 'chartjs-src';
+        raw.hidden = true;
+        raw.textContent = source;
+        box.appendChild(raw);
+        pre.replaceWith(box);
+      });
+  };
   const renderMermaid = async (force = false) => {
     const diagrams = [
       ...document.querySelectorAll<HTMLElement>(
         force ? '.mermaid' : '.mermaid:not([data-processed="true"])',
       ),
     ];
-    if (!diagrams.length || !window.mermaid) return;
+    if (!diagrams.length) return;
+    if (!window.mermaid) {
+      try {
+        await loadScript(config.mermaid);
+      } catch (error) {
+        console.error('[solitude-shortcodes] Mermaid load failed:', error);
+      }
+    }
+    if (!window.mermaid) return;
     try {
       const dark = document.documentElement.dataset.theme === 'dark';
       diagrams.forEach((diagram) => {
@@ -422,6 +460,7 @@ interface RepositoryData {
   };
   const init = () => {
     if (initialization) return initialization;
+    promoteFences();
     const request = Promise.allSettled([
       renderCharts(),
       renderScores(),

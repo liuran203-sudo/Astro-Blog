@@ -546,12 +546,15 @@ body[data-type="music"] .page .layout#content-inner {
   }
 
   #Music-page .aplayer .aplayer-lrc .aplayer-lrc-contents {
-    width: calc(100% - 40px);
+    width: 100%;
     margin-left: 0;
+    padding: 200px 24px 600px;
+    box-sizing: border-box;
   }
 
   #Music-page .aplayer-info .aplayer-lrc p {
-    font-size: 32px;
+    max-width: 100%;
+    font-size: clamp(24px, 7.4vw, 32px);
   }
 
   #Music-page .aplayer-info .aplayer-controller {
