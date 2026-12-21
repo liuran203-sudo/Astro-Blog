@@ -43,12 +43,18 @@ const initializeComments = async () => {
         });
     }
   }
-  if (!enabled.includes('valine')) {
+  if (!enabled.includes('valine') && !enabled.includes('twikoo')) {
     const wall = document.querySelector<HTMLElement>('#message-barrage-status');
     if (wall) {
       wall.setAttribute('aria-busy', 'false');
       setStatus(wall, commentText('error', 'Unable to load comments'), 'error');
     }
+  }
+  if (enabled.includes('twikoo')) {
+    const { initializeTwikooExtras } = await import(
+      '@/scripts/features/comments/twikoo'
+    );
+    if (!signal.aborted) initializeTwikooExtras();
   }
   if (enabled.some((provider) => provider !== 'valine')) {
     const { initializeOtherProviders } = await import('@/scripts/features/comments/providers');

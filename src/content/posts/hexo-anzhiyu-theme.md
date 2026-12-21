@@ -7,7 +7,6 @@ categories: ["Hexo"]
 tags: ["Hexo","博客","安知鱼主题"]
 series: ["Hexo 建站笔记"]
 aliases: ["/posts/2414c1c1/", "/p/hexo-anzhiyu-theme/"]
-comment: false
 ---
 ## 1.前言
 在 Hexo、Hugo 等静态博客框架流行的今天，主题的选择成为了提升博客个性化和用户体验的重要因素。AnZhiYu（安知鱼）主题 以其清新简洁的 UI 设计、高度自定义能力以及良好的用户体验，受到了许多博主的青睐。AnZhiYu 主题 是一款基于 Hexo 的现代化博客主题，主打 极简设计 和 功能丰富，适用于技术博客、个人随笔等多种场景。其灵感来自 Butterfly 和 Volantis 主题，集成了多种实用功能，让用户能够更方便地搭建高质量博客。

@@ -6,7 +6,6 @@ cover: "https://img.liuranblog.top/file/sp_post_1.png"
 categories: ["闲聊"]
 tags: ["闲聊"]
 aliases: ["/posts/af7cc1/", "/p/zhong-qiu-an-kang/"]
-comment: false
 ---
 ## 中秋特辑｜月下闲谈
 又是一年中秋。日子一天天推着走，转眼又到月亮最圆的时候。

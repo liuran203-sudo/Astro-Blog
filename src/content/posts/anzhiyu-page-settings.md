@@ -7,7 +7,6 @@ categories: ["Hexo"]
 tags: ["Hexo","安知鱼主题","博客"]
 series: ["Hexo 建站笔记"]
 aliases: ["/posts/75815004/", "/p/anzhiyu-page-settings/"]
-comment: false
 ---
 ## 1.前言
 Anzhiyu 内置大量特色独立页面，不需要自己手写页面布局，只需要简单生成页面文件、配置数据源、开启导航菜单，就可以实现丰富的站点功能。

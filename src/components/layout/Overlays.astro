@@ -308,7 +308,7 @@ const contextItems: (readonly [string, IconName, string])[] = [
         </div>
       ))}
       {cfg.comment.sidebar &&
-        cfg.comment.use.toLowerCase().includes('valine') && (
+        /valine|twikoo/i.test(cfg.comment.use) && (
           <div class="data-item is-center tw:[.site-data_&]:flex tw:[.site-data_&]:justify-start">
             <div class="data-item-link">
               <a href={url(cfg.recent_comments.page)}>
