@@ -38,15 +38,16 @@ export const projects: Project[] = [
     link: 'https://www.ctnstudios.top/wiki/works/mods/stone-adventure/',
   },
   {
-    name: '自然之行',
-    en: 'Journey in Nature',
+    name: 'S-Music',
+    en: 'S-Music',
     description:
-      '以自然生态与山海经异兽为灵感的独立企划，尝试把地形生成、生态群系和叙事放进同一个世界。',
-    status: '企划中',
-    year: '2026 —',
-    tags: ['Worldgen', '山海经', 'Concept'],
-    icon: 'lucide:trees',
-    accent: '#2f8f6b',
+      '基于 Sonify 重构的个人 Android 音乐播放器，液态玻璃界面，支持多平台音源解析与跨平台自动匹配。',
+    status: '迭代中',
+    year: '2026 — 现在',
+    tags: ['Kotlin', 'Android', 'Compose'],
+    icon: 'lucide:music-4',
+    accent: '#7c5cff',
+    link: 'https://github.com/liuran203-sudo/S-Music',
   },
 ];
 
