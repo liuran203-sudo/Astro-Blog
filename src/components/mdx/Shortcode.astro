@@ -4,6 +4,7 @@ import { brandIcon, type IconName } from '@/lib/icons';
 import { randomUUID } from 'node:crypto';
 import { getPosts, contentPath } from '@/lib/content';
 import { cfg, t, url } from '@/lib/site';
+import { imageDimensions } from '@/lib/images';
 import type { ShortcodeProps } from '@/types/page';
 export interface Props extends ShortcodeProps {
   kind: string;
@@ -51,6 +52,18 @@ const seriesName =
 const seriesPosts = allSeriesPosts
   .filter((post) => post.data.series.includes(seriesName ?? ''))
   .sort((a, b) => +a.data.date - +b.data.date);
+const galleryColumns = Math.min(
+  4,
+  Math.max(1, Math.trunc(Number(p.columns)) || 3),
+);
+const galleryItemSize =
+  kind === 'galleryItem' ? await imageDimensions(p.src) : undefined;
+const galleryGroupSize =
+  kind === 'galleryGroup' ? await imageDimensions(p.img) : undefined;
+const galleryCaption = [p.title, p.alt, p.location, p.date]
+  .filter(Boolean)
+  .join(' · ');
+const fancyboxLightbox = cfg.lightbox === 'fancybox';
 ---
 
 {['note', 'subnote'].includes(kind) && (
@@ -113,22 +126,43 @@ const seriesPosts = allSeriesPosts
 {kind === 'gallery' && (
   <div
     class="solitude-tag tag-gallery gallery-container"
-    data-columns={p.columns}
+    data-columns={galleryColumns}
+    style={`--gallery-columns:${galleryColumns}`}
   >
     <slot />
   </div>
 )}
 {kind === 'galleryItem' && (
   <figure class="solitude-tag tag-gallery-item gallery-item">
-    <img
-      class="nolazyload"
-      src={url(p.src)}
-      alt={p.alt ?? ''}
-      loading="lazy"
-      decoding="async"
-      data-fancybox="gallery"
-      data-caption={[p.alt, p.location, p.date].filter(Boolean).join(' · ') || undefined}
-    />
+    {fancyboxLightbox ? (
+      <a
+        class="gallery-item-link"
+        href={url(p.src)}
+        data-fancybox="gallery"
+        data-caption={galleryCaption || undefined}
+        aria-label={p.alt || p.title || '查看大图'}
+      >
+        <img
+          class="nolazyload"
+          src={url(p.src)}
+          alt={p.alt ?? ''}
+          width={p.width ?? galleryItemSize?.width}
+          height={p.height ?? galleryItemSize?.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    ) : (
+      <img
+        class="nolazyload"
+        src={url(p.src)}
+        alt={p.alt ?? ''}
+        width={p.width ?? galleryItemSize?.width}
+        height={p.height ?? galleryItemSize?.height}
+        loading="lazy"
+        decoding="async"
+      />
+    )}
     {(p.location || p.date) && (
       <figcaption class="gallery-item-meta">
         {p.location && (
@@ -148,22 +182,36 @@ const seriesPosts = allSeriesPosts
   </figure>
 )}
 {kind === 'galleryGroup' && (
-  <figure class="solitude-tag tag-gallery-group gallery-group">
+  <figure
+    class:list={[
+      'solitude-tag',
+      'tag-gallery-group',
+      p.img ? 'has-cover' : 'no-cover',
+    ]}
+  >
     {p.img && (
       <img
         class="gallery-group-img no-lightbox"
         src={url(p.img)}
         alt={p.title ?? p.name ?? ''}
+        width={galleryGroupSize?.width}
+        height={galleryGroupSize?.height}
         loading="lazy"
         decoding="async"
       />
     )}
-    <figcaption>
+    <figcaption class="gallery-group-caption">
       <div class="gallery-group-name">{p.title ?? p.name}</div>
-      <div>
+      <div class="gallery-group-desc">
         <slot />
       </div>
-      {p.url && <a href={url(p.url)} aria-label={p.title ?? p.name} />}
+      {p.url && (
+        <a
+          class="gallery-group-link"
+          href={url(p.url)}
+          aria-label={`查看 ${p.title ?? p.name ?? '相册'}`}
+        />
+      )}
     </figcaption>
   </figure>
 )}

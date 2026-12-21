@@ -40,7 +40,15 @@ export const initPostCoverTilt = () => {
 };
 
 export const initGalleryMasonry = () => {
-  const galleries = [...document.querySelectorAll<HTMLElement>('.tag-gallery')];
+  const galleries = [
+    ...document.querySelectorAll<HTMLElement>('.tag-gallery'),
+  ].filter((gallery) =>
+    Array.from(gallery.children).some(
+      (item) =>
+        item instanceof HTMLElement &&
+        item.classList.contains('gallery-item'),
+    ),
+  );
   if (!galleries.length) return;
   const frames = new Set<number>();
   const observers: ResizeObserver[] = [];
@@ -49,18 +57,19 @@ export const initGalleryMasonry = () => {
       (item): item is HTMLElement =>
         item instanceof HTMLElement && item.classList.contains('gallery-item'),
     );
-    if (!items.length) return;
     const layout = () => {
-      if (!gallery.isConnected) return;
+      if (!gallery.isConnected || !gallery.clientWidth) return;
+      // Enable row-sized masonry first so the computed auto-row height is 1px.
+      gallery.classList.add('is-masonry-ready');
       const style = window.getComputedStyle(gallery);
       const rowHeight = Number.parseFloat(style.gridAutoRows) || 1;
       const rowGap = Number.parseFloat(style.rowGap) || 0;
       items.forEach((item) => {
         item.style.gridRowEnd = 'auto';
       });
-      gallery.classList.add('is-masonry-ready');
       items.forEach((item) => {
         const itemHeight = item.getBoundingClientRect().height;
+        if (!itemHeight) return;
         const span = Math.max(
           1,
           Math.ceil((itemHeight + rowGap) / (rowHeight + rowGap)),
@@ -79,11 +88,13 @@ export const initGalleryMasonry = () => {
     resizeObserver.observe(gallery);
     items.forEach((item) => resizeObserver.observe(item));
     observers.push(resizeObserver);
-    gallery.querySelectorAll('img').forEach((image: HTMLImageElement) => {
-      if (!image.complete) {
-        lifecycle.listen(image, 'load', scheduleLayout, { once: true });
-        lifecycle.listen(image, 'error', scheduleLayout, { once: true });
-      }
+    items.forEach((item) => {
+      item.querySelectorAll('img').forEach((image) => {
+        if (!image.complete) {
+          lifecycle.listen(image, 'load', scheduleLayout, { once: true });
+          lifecycle.listen(image, 'error', scheduleLayout, { once: true });
+        }
+      });
     });
     scheduleLayout();
   });

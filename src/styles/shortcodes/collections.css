@@ -612,7 +612,7 @@
 }
 
 .article-container .solitude-tag.tag-gallery {
-  --tag-gallery-rest-shadow: none;
+  --tag-gallery-rest-shadow: 0 2px 10px color-mix(in srgb, var(--efu-fontcolor) 8%, transparent);
   --tag-gallery-hover-shadow: var(--efu-shadow-border);
   --tag-gallery-hover-lift: -2px;
   display: grid;
@@ -626,27 +626,32 @@
   align-items: start;
 }
 
+.article-container .solitude-tag.tag-gallery[data-columns] {
+  grid-template-columns: repeat(var(--gallery-columns, 3), minmax(0, 1fr));
+}
+
 .article-container .solitude-tag.tag-gallery[data-columns='2'] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --gallery-columns: 2;
 }
 
 .article-container .solitude-tag.tag-gallery[data-columns='3'] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --gallery-columns: 3;
 }
 
 .article-container .solitude-tag.tag-gallery .tag-gallery-item,
 .article-container .solitude-tag.tag-gallery .gallery-item {
-  display: inline-block;
+  display: block;
   position: relative;
   z-index: 0;
   width: 100%;
+  min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: var(--efu-radius-lg);
+  background: color-mix(in srgb, var(--efu-fontcolor) 6%, var(--efu-card-bg));
   box-shadow: var(--tag-gallery-rest-shadow);
   transition:
     box-shadow var(--efu-motion-fast),
@@ -655,9 +660,31 @@
 
 .article-container .solitude-tag.tag-gallery .gallery-item > a {
   display: block;
-  border-radius: 0;
+  position: relative;
+  border-radius: inherit;
   outline: none;
   cursor: zoom-in;
+  line-height: 0;
+}
+
+.article-container .solitude-tag.tag-gallery .gallery-item > a::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 46%)
+    center / 16px 16px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5M11 8v6M8 11h6'/%3E%3C/svg%3E");
+  opacity: 0;
+  transform: scale(0.85);
+  backdrop-filter: blur(4px);
+  transition:
+    opacity var(--efu-motion-fast),
+    transform var(--efu-motion-fast);
+  pointer-events: none;
 }
 
 .article-container .solitude-tag.tag-gallery .gallery-item:hover,
@@ -665,6 +692,12 @@
   z-index: 1;
   box-shadow: var(--tag-gallery-hover-shadow);
   transform: translateY(var(--tag-gallery-hover-lift));
+}
+
+.article-container .solitude-tag.tag-gallery .gallery-item:hover > a::after,
+.article-container .solitude-tag.tag-gallery .gallery-item:focus-within > a::after {
+  opacity: 1;
+  transform: none;
 }
 
 .article-container .solitude-tag.tag-gallery .gallery-item:has(> a:focus-visible) {
@@ -675,16 +708,23 @@
 .article-container .solitude-tag.tag-gallery .gallery-item img {
   display: block;
   width: 100%;
+  height: auto;
   margin: 0;
   border-radius: 0;
+  background: transparent;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--efu-motion-fast);
 }
 
-.article-container .solitude-tag.tag-gallery .gallery-item {
-  border-radius: var(--efu-radius-lg);
+.article-container .solitude-tag.tag-gallery .gallery-item:hover img,
+.article-container .solitude-tag.tag-gallery .gallery-item:focus-within img {
+  transform: scale(1.035);
 }
 
 .article-container .solitude-tag.tag-gallery .gallery-item-meta {
   position: absolute;
+  z-index: 2;
   right: 0;
   bottom: 0;
   left: 0;
@@ -726,16 +766,165 @@
 }
 
 .article-container figure.solitude-tag.tag-gallery-group {
-  width: min(100%, 480px);
+  position: relative;
+  display: block;
+  width: 100%;
   height: 250px;
-  margin: var(--efu-space-4) 0;
+  margin: 0;
+  overflow: hidden;
   border-radius: var(--efu-radius-lg);
+  background: var(--efu-card-bg);
   box-shadow: var(--efu-shadow-border);
+  isolation: isolate;
+  transition:
+    box-shadow var(--efu-motion-fast),
+    transform var(--efu-motion-fast);
 }
 
+.article-container figure.solitude-tag.tag-gallery-group:hover,
 .article-container figure.solitude-tag.tag-gallery-group:focus-within {
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--efu-fontcolor) 16%, transparent);
+  transform: translateY(-2px);
+}
+
+.article-container figure.solitude-tag.tag-gallery-group.no-cover {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--efu-theme) 82%, #000) 0%,
+    color-mix(in srgb, var(--efu-theme) 40%, #000) 100%
+  );
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  object-fit: cover;
+  transform: scale(1.01);
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.4s ease;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group:hover .gallery-group-img,
+.article-container figure.solitude-tag.tag-gallery-group:focus-within .gallery-group-img {
+  transform: scale(1.06);
+  filter: brightness(0.82);
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-caption {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 22px 20px;
+  color: #fff;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 68%) 0%,
+    rgb(0 0 0 / 22%) 46%,
+    rgb(0 0 0 / 4%) 100%
+  );
+  text-transform: none;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group.no-cover .gallery-group-caption {
+  background: linear-gradient(to top, rgb(0 0 0 / 26%), transparent 70%);
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-name {
+  position: relative;
+  margin: 0;
+  padding: 0 0 8px;
+  color: #fff;
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 35%);
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-name::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 34px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: none;
+  transition: width 0.35s ease;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group:hover .gallery-group-name::after,
+.article-container figure.solitude-tag.tag-gallery-group:focus-within .gallery-group-name::after {
+  width: 72px;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-desc {
+  margin: 0;
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-desc:empty {
+  display: none;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-desc > :first-child {
+  margin-top: 0;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-desc > :last-child {
+  margin-bottom: 0;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group .gallery-group-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.article-container figure.solitude-tag.tag-gallery-group:has(.gallery-group-link:focus-visible) {
   outline: 2px solid var(--efu-theme);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-container .solitude-tag.tag-gallery .gallery-item,
+  .article-container .solitude-tag.tag-gallery .gallery-item img,
+  .article-container figure.solitude-tag.tag-gallery-group,
+  .article-container figure.solitude-tag.tag-gallery-group .gallery-group-img {
+    transition: none;
+  }
+
+  .article-container .solitude-tag.tag-gallery .gallery-item:hover,
+  .article-container .solitude-tag.tag-gallery .gallery-item:focus-within,
+  .article-container .solitude-tag.tag-gallery .gallery-item:hover img,
+  .article-container .solitude-tag.tag-gallery .gallery-item:focus-within img,
+  .article-container figure.solitude-tag.tag-gallery-group:hover,
+  .article-container figure.solitude-tag.tag-gallery-group:focus-within,
+  .article-container figure.solitude-tag.tag-gallery-group:hover .gallery-group-img,
+  .article-container figure.solitude-tag.tag-gallery-group:focus-within .gallery-group-img {
+    transform: none;
+  }
 }
 
 .article-container .solitude-tag.tag-tabs {

@@ -156,8 +156,11 @@
   }
 
   .article-container figure.solitude-tag.tag-gallery-group {
-    width: 100%;
     height: 220px;
+  }
+
+  .article-container figure.solitude-tag.tag-gallery-group .gallery-group-caption {
+    padding: 18px 16px;
   }
 
   .article-container a.solitude-tag.tag-link {
