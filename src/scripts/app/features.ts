@@ -46,5 +46,11 @@ export const loadFeatureModules = async () => {
         }),
       );
   }
+  if (features.ai)
+    requests.push(
+      import('@/scripts/features/ai/chat').then((module) => {
+        if (!signal.aborted) module.initializeAiChat();
+      }),
+    );
   await Promise.all(requests);
 };

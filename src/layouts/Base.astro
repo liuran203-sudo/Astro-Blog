@@ -16,10 +16,11 @@ import { runtimeConfig } from '@/lib/site/runtime-config';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import Search from '@/components/integrations/Search.astro';
+import AiChat from '@/components/integrations/AiChat.astro';
 import Overlays from '@/components/layout/Overlays.astro';
 import Capsule from '@/components/integrations/Capsule.astro';
 import RuntimeIcons from '@/components/integrations/RuntimeIcons.astro';
-import 'katex/dist/katex.min.css';
+import katexStyle from 'katex/dist/katex.min.css?url';
 import '@/styles/main.css';
 import layerOrder from '@/styles/layers.css?inline';
 import aboutStyle from '@/styles/pages/about.css?url';
@@ -32,6 +33,8 @@ interface Props {
   post?: Post;
   page?: import('@/types/page').PageMetadata;
   toc?: boolean;
+  math?: boolean;
+  feed?: string;
 }
 const {
   title = config.title,
@@ -40,6 +43,8 @@ const {
   post,
   page = {},
   toc = false,
+  math = false,
+  feed,
 } = Astro.props;
 const posts = await getPosts(),
   pages = await getPages();
@@ -197,6 +202,9 @@ const jsonLd = post
 <html lang={config.locale} data-theme="light" style={inlineVars}>
   <head>
     <style is:inline set:html={layerOrder}></style>
+    {cfg.katex.enable && math && (
+      <link rel="stylesheet" href={katexStyle} />
+    )}
     {type === 'about' && <link rel="stylesheet" href={aboutStyle} />}
     {type === 'brevity' && <link rel="stylesheet" href={brevityStyle} />}
     <meta charset="utf-8" />
@@ -211,8 +219,8 @@ const jsonLd = post
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={config.title}
-      href={url('/index.xml')}
+      title={feed ? `${title} | ${config.title}` : config.title}
+      href={feed ?? url('/index.xml')}
     />
     <link
       rel="icon"
@@ -431,6 +439,7 @@ const jsonLd = post
       {type !== '404' && <Footer />}
     </div>
     <Search />
+    <AiChat />
     <Capsule />
     <script>
       import '@/scripts/entry';

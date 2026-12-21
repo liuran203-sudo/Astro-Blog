@@ -1,0 +1,23 @@
+name = "liuranblog-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 部署后得到 https://liuranblog-ai.<子域>.workers.dev
+# 然后在博客 site.config.ts 的 ai 配置中：
+#   enable: true,
+#   endpoint: 'https://liuranblog-ai.<子域>.workers.dev'
+# 若绑定了自定义域（如 https://ai.liuranblog.top），换成对应域名即可。
+# Worker 会读取 https://astro.liuranblog.top/ai-index.json（构建产物，随文章更新）。
+
+[ai]
+binding = "AI"
+
+[vars]
+SITE_URL = "https://astro.liuranblog.top"
+ALLOWED_ORIGINS = "https://astro.liuranblog.top,https://liuranblog.top"
+MODEL = "@cf/meta/llama-3.1-8b-instruct"
+TOP_K = "4"
+MAX_TOKENS = "700"
+# 每个 IP 每分钟最多提问次数；设为 0 关闭内存限流
+RATE_LIMIT = "20"
+RATE_WINDOW_MS = "60000"

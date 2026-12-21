@@ -1,0 +1,124 @@
+---
+import Icon from '@/components/Icon.astro';
+import { cfg } from '@/lib/site';
+
+const ai = cfg.ai;
+const enabled =
+  ai.enable && /^https?:\/\//i.test(String(ai.endpoint ?? '').trim());
+const suggestions = Array.isArray(ai.suggestions) ? ai.suggestions : [];
+---
+
+{
+  enabled && (
+    <>
+      <button
+        type="button"
+        id="ai-chat-trigger"
+        class="ai-chat-trigger"
+        aria-haspopup="dialog"
+        aria-controls="ai-chat"
+        aria-label={ai.title}
+      >
+        <Icon name="lucide:sparkles" class="solitude" />
+        <span>{ai.title}</span>
+      </button>
+      <div id="ai-chat-root">
+        <div
+          class="ai-chat-dialog"
+          id="ai-chat"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ai-chat-title"
+          aria-describedby="ai-chat-welcome"
+        >
+          <nav class="ai-chat-head">
+            <div class="ai-chat-heading">
+              <span class="ai-chat-title" id="ai-chat-title">
+                <Icon name="lucide:sparkles" class="solitude" />
+                {ai.title}
+              </span>
+              <span class="ai-chat-subtitle" id="ai-chat-welcome">
+                {ai.welcome}
+              </span>
+            </div>
+            <div class="ai-chat-actions">
+              <button
+                type="button"
+                class="ai-chat-icon-button"
+                id="ai-chat-clear"
+                aria-label="清空对话"
+                title="清空对话"
+              >
+                <Icon name="lucide:eraser" class="solitude" />
+              </button>
+              <button
+                type="button"
+                class="ai-chat-icon-button"
+                id="ai-chat-close"
+                aria-label="关闭"
+                title="关闭"
+              >
+                <Icon name="lucide:x" class="solitude" />
+              </button>
+            </div>
+          </nav>
+          <div
+            class="ai-chat-body"
+            id="ai-chat-messages"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+          >
+            <div class="ai-chat-empty" id="ai-chat-empty">
+              <span class="ai-chat-empty-icon" aria-hidden="true">
+                <Icon name="lucide:message-square-text" class="solitude" />
+              </span>
+              <div class="ai-chat-empty-title">{ai.title}</div>
+              <p class="ai-chat-empty-desc">{ai.welcome}</p>
+              {suggestions.length > 0 && (
+                <div class="ai-chat-suggestions" id="ai-chat-suggestions">
+                  {suggestions.map((question) => (
+                    <button
+                      type="button"
+                      class="ai-chat-suggestion"
+                      data-question={question}
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <form class="ai-chat-form" id="ai-chat-form" autocomplete="off">
+            <div class="ai-chat-input-wrap">
+              <textarea
+                id="ai-chat-input"
+                class="ai-chat-input"
+                rows="1"
+                maxlength="500"
+                placeholder={ai.placeholder}
+                aria-label={ai.placeholder}
+                enterkeyhint="send"
+              />
+              <button
+                type="submit"
+                class="ai-chat-send"
+                id="ai-chat-send"
+                aria-label="发送"
+                title="发送"
+              >
+                <Icon name="lucide:send-horizontal" class="solitude" />
+              </button>
+            </div>
+            <div class="ai-chat-foot">
+              <span class="ai-chat-note">{ai.note}</span>
+              <span class="ai-chat-hint">Enter 发送 · Shift + Enter 换行</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div id="ai-chat-mask" class="ai-chat-mask" />
+    </>
+  )
+}

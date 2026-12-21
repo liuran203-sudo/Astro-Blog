@@ -11,4 +11,5 @@ export interface FeatureModules {
   right_menu: boolean;
   translate: boolean;
   covercolor: CoverColorProvider;
+  ai: boolean;
 }

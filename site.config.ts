@@ -123,15 +123,15 @@ export default defineSolitudeConfig({
       position: 1,
       home: {
         noSticky: 'about',
-        Sticky: 'allInfo',
+        Sticky: 'newest_comment,allInfo',
       },
       post: {
         noSticky: 'about',
-        Sticky: 'newestPost,allInfo',
+        Sticky: 'newest_comment,newestPost,allInfo',
       },
       page: {
         noSticky: 'about',
-        Sticky: 'newestPost,allInfo',
+        Sticky: 'newest_comment,newestPost,allInfo',
       },
       my_card: {
         cover: '/img/about/game.webp',
@@ -224,7 +224,7 @@ export default defineSolitudeConfig({
         wordcount: true,
         readtime: true,
         pv: false,
-        comment: false,
+        comment: true,
       },
       award: {
         enable: false,
@@ -288,10 +288,10 @@ export default defineSolitudeConfig({
     right_menu: {
       enable: true,
       exclude: ['music'],
-      commentBarrage: false,
+      commentBarrage: true,
       ctrlOriginalMenu: false,
       translate: true,
-      music: false,
+      music: true,
       limit: 50,
       author: '作者：',
       link: '链接：',
@@ -324,7 +324,7 @@ export default defineSolitudeConfig({
     console: {
       enable: true,
       recentComment: {
-        enable: false,
+        enable: true,
         storage: 0.2,
       },
       card: {
@@ -412,8 +412,8 @@ export default defineSolitudeConfig({
     },
 
     capsule: {
-      enable: false,
-      id: '',
+      enable: true,
+      id: '8152976493',
       server: 'netease',
       type: 'playlist',
       volume: 0.8,
@@ -429,6 +429,8 @@ export default defineSolitudeConfig({
       order: 'list',
     },
 
+    // 部署 meting-worker/ 后可换成自托管地址，避免公共接口失效：
+    // 'https://liuranblog-meting.<子域>.workers.dev/?server=:server&type=:type&id=:id'
     meting_api:
       'https://api.qijieya.cn/meting/?server=:server&type=:type&id=:id',
 
@@ -506,10 +508,10 @@ export default defineSolitudeConfig({
 
     comment: {
       use: 'twikoo',
-      commentBarrage: false,
-      lazyload: false,
-      count: false,
-      sidebar: false,
+      commentBarrage: true,
+      lazyload: true,
+      count: true,
+      sidebar: true,
       pv: false,
       avatar: 'https://weavatar.com',
       hot_tip: {
@@ -517,7 +519,7 @@ export default defineSolitudeConfig({
         count: 3,
       },
       newest_comment: {
-        enable: false,
+        enable: true,
         storage: 0.5,
         limit: 5,
       },
@@ -536,7 +538,7 @@ export default defineSolitudeConfig({
       type: 'local',
       tags: ['Hexo', 'Minecraft', 'Astro', '博客'],
       local: {
-        preload: true,
+        preload: false,
         CDN: '/search.xml',
       },
       algolia: {
@@ -557,7 +559,7 @@ export default defineSolitudeConfig({
     },
 
     envelope: {
-      enable: false,
+      enable: true,
       line: 10,
       speed: 20,
       hover: true,
@@ -575,16 +577,26 @@ export default defineSolitudeConfig({
     },
 
     recent_comments: {
-      enable: false,
+      enable: true,
       limit: 50,
       cache: 0.2,
       page: '/recentcomments/',
     },
 
-    // 在 Google Search Console / Bing Webmaster Tools 拿到验证标签后粘到这里。
+    // 站内 AI 问答：先按 ai-worker/README.md 部署 Worker，再把地址填到 endpoint 并将 enable 改为 true。
+    // 部署完成后 Worker 从 https://astro.liuranblog.top/ai-index.json 读取文章语料。
+    ai: {
+      enable: false,
+      endpoint: '', // 例如 'https://liuranblog-ai.<子域>.workers.dev'
+      maxHistory: 6,
+    },
+
+    // 在站长平台拿到验证标签后取消注释并填入验证码；Google 当前用 public/googlefcdae42165a97f2e.html 文件验证。
+    // Bing: https://www.bing.com/webmasters 百度: https://ziyuan.baidu.com/site/index
     verify_site: [
       // '<meta name="google-site-verification" content="..." />',
       // '<meta name="msvalidate.01" content="..." />',
+      // '<meta name="baidu-site-verification" content="codeva-..." />',
     ],
 
     extends: {

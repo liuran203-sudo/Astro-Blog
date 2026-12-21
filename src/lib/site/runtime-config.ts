@@ -27,6 +27,10 @@ export function runtimeConfig(
       preload: cfg.search.local.preload,
       path: url(cfg.search.local.CDN || '/search.xml'),
     },
+    ai: {
+      ...cfg.ai,
+      endpoint: cfg.ai.endpoint.trim().replace(/\/+$/, ''),
+    },
     algolia: cfg.search.algolia,
     random_posts: posts
       .filter((p) => p.data.random)
@@ -66,6 +70,9 @@ export function runtimeConfig(
       covercolor: (cfg.post.covercolor.enable
         ? cfg.post.covercolor.mode
         : false) as import('@/types/providers').CoverColorProvider,
+      ai: Boolean(
+        cfg.ai.enable && /^https?:\/\//i.test(cfg.ai.endpoint.trim()),
+      ),
     },
     lang: {
       ui: labels({
