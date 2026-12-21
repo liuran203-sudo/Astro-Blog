@@ -36,7 +36,9 @@ const hasFont = FONT_CANDIDATES.some((file) => {
 });
 
 if (!hasFont) {
-  console.log('[og] 未找到中文字体，跳过分享卡片生成');
+  console.warn(
+    '[og] 未找到中文字体，跳过分享卡片生成（CI 请安装 fonts-noto-cjk）',
+  );
   process.exit(0);
 }
 

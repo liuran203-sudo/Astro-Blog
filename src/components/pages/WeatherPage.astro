@@ -429,6 +429,42 @@ const weatherIcons = Object.entries(weatherIconAliases).map(
       }
     };
 
+    // 同一坐标的预报结果缓存 15 分钟；网络异常时最多回退到 24 小时内的旧数据。
+    const WEATHER_CACHE_TTL = 15 * 60 * 1000;
+    const WEATHER_STALE_TTL = 24 * 60 * 60 * 1000;
+    interface WeatherCacheEntry {
+      at: number;
+      weather: unknown;
+      air: unknown;
+    }
+    const weatherCacheKey = (city: City) =>
+      `weather:v1:${city.latitude.toFixed(2)},${city.longitude.toFixed(2)}`;
+    const readWeatherCache = (
+      city: City,
+      maxAge = WEATHER_CACHE_TTL,
+    ): WeatherCacheEntry | null => {
+      try {
+        const raw = localStorage.getItem(weatherCacheKey(city));
+        if (!raw) return null;
+        const entry = JSON.parse(raw) as Partial<WeatherCacheEntry>;
+        if (typeof entry?.at !== 'number' || !entry.weather) return null;
+        if (Date.now() - entry.at > maxAge) return null;
+        return entry as WeatherCacheEntry;
+      } catch {
+        return null;
+      }
+    };
+    const writeWeatherCache = (city: City, weather: unknown, air: unknown) => {
+      try {
+        localStorage.setItem(
+          weatherCacheKey(city),
+          JSON.stringify({ at: Date.now(), weather, air }),
+        );
+      } catch {
+        // Storage quota or private mode should not break the weather page.
+      }
+    };
+
     const paintCity = (city: City) => {
       if (cityName) cityName.textContent = city.name;
       if (cityMeta) {
@@ -990,9 +1026,18 @@ const weatherIcons = Object.entries(weatherIconAliases).map(
       currentCity = city;
       paintCity(city);
       saveCity(city);
+      if (errorBox) errorBox.hidden = true;
+
+      const cached = readWeatherCache(city);
+      if (cached) {
+        if (loading) loading.hidden = true;
+        weatherPayload = cached.weather;
+        airPayload = cached.air;
+        renderWeather();
+        return;
+      }
       if (loading) loading.hidden = false;
       if (content) content.hidden = true;
-      if (errorBox) errorBox.hidden = true;
 
       try {
         const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
@@ -1081,9 +1126,17 @@ const weatherIcons = Object.entries(weatherIconAliases).map(
 
         weatherPayload = weather;
         airPayload = air;
+        writeWeatherCache(city, weather, air);
         renderWeather();
       } catch (error) {
         if (token !== loadToken) return;
+        const stale = readWeatherCache(city, WEATHER_STALE_TTL);
+        if (stale) {
+          weatherPayload = stale.weather;
+          airPayload = stale.air;
+          renderWeather();
+          return;
+        }
         setError(
           error instanceof Error
             ? error.message

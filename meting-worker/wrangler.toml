@@ -1,0 +1,8 @@
+name = "liuranblog-meting"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 部署后得到 https://liuranblog-meting.<子域>.workers.dev
+# 然后在博客 site.config.ts 写入：
+# meting_api: 'https://liuranblog-meting.<子域>.workers.dev/?server=:server&type=:type&id=:id'
+# 若绑定了自定义域（如 https://meting.liuranblog.top），换成对应域名即可。

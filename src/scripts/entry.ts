@@ -62,3 +62,18 @@ document.addEventListener('astro:page-load', () => {
     console.error('Solitude initialization failed', error);
   });
 });
+
+// 仅生产构建注册 Service Worker，开发模式下不缓存资源。
+if (
+  import.meta.env.PROD &&
+  Solitude.config.pwa?.enable &&
+  'serviceWorker' in navigator
+) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`)
+      .catch((error) => {
+        console.warn('Service worker registration failed:', error);
+      });
+  });
+}

@@ -1,0 +1,27 @@
+# Cloudflare Workers 静态资源响应头（随 dist 一起发布，不会被公开访问）
+
+# 带内容哈希的构建产物：长期不可变缓存
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 构建期生成的封面缩略图与分享卡片
+/covers/*
+  Cache-Control: public, max-age=2592000
+
+/og/*
+  Cache-Control: public, max-age=604800
+
+# 站点图片与静态脚本
+/img/*
+  Cache-Control: public, max-age=604800
+
+/js/*
+  Cache-Control: public, max-age=604800
+
+# 其余资源（含 HTML）：短缓存并允许协商
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

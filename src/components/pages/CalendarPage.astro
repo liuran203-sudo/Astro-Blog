@@ -803,6 +803,35 @@ const monthLabel = new Intl.DateTimeFormat('zh-CN', {
     };
 
     const historyCache = new Map<string, HistoryItem[]>();
+    const HISTORY_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+    const HISTORY_CACHE_PREFIX = 'calendar-history:v1:';
+    const readHistoryCache = (monthDay: string) => {
+      try {
+        const key = `${HISTORY_CACHE_PREFIX}${monthDay}`;
+        const raw = localStorage.getItem(key);
+        if (!raw) return undefined;
+        const entry = JSON.parse(raw) as { at?: number; items?: HistoryItem[] };
+        if (!Array.isArray(entry?.items) || typeof entry.at !== 'number')
+          return undefined;
+        if (Date.now() - entry.at > HISTORY_CACHE_TTL) {
+          localStorage.removeItem(key);
+          return undefined;
+        }
+        return entry.items;
+      } catch {
+        return undefined;
+      }
+    };
+    const writeHistoryCache = (monthDay: string, items: HistoryItem[]) => {
+      try {
+        localStorage.setItem(
+          `${HISTORY_CACHE_PREFIX}${monthDay}`,
+          JSON.stringify({ at: Date.now(), items }),
+        );
+      } catch {
+        // Ignore storage failures; the in-memory cache still works.
+      }
+    };
     let historyController: AbortController | null = null;
     let historyKey = '';
     const SAFE_HISTORY =
@@ -852,6 +881,12 @@ const monthLabel = new Intl.DateTimeFormat('zh-CN', {
         renderHistory(cached);
         return;
       }
+      const persisted = readHistoryCache(monthDay);
+      if (persisted) {
+        historyCache.set(monthDay, persisted);
+        renderHistory(persisted);
+        return;
+      }
 
       if (!historyList) return;
       const loading = document.createElement('li');
@@ -898,6 +933,7 @@ const monthLabel = new Intl.DateTimeFormat('zh-CN', {
             }));
 
           historyCache.set(monthDay, items);
+          writeHistoryCache(monthDay, items);
           if (historyKey === monthDay) renderHistory(items);
         })
         .catch((error: unknown) => {

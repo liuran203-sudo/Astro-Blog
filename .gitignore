@@ -8,5 +8,6 @@ dist/
 .DS_Store
 artifacts/
 public/og/
+public/covers/
 
 .dev-*.log
