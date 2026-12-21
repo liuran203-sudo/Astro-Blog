@@ -32,7 +32,8 @@ const links: LinksData = {
         {
           name: '安知鱼',
           link: 'https://blog.anheyu.com/',
-          avatar: 'https://npm.elemecdn.com/anzhiyu-blog-static@1.0.4/img/avatar.jpg',
+          avatar:
+            'https://npm.elemecdn.com/anzhiyu-blog-static@1.0.4/img/avatar.jpg',
           topimg:
             'https://npm.elemecdn.com/anzhiyu-theme-static@1.1.6/img/blog.anheyu.com.jpg',
           descr: '生活明朗，万物可爱',
@@ -77,6 +78,15 @@ const links: LinksData = {
           descr: '苦力怕论坛',
           color: 'vip',
           tag: '论坛',
+        },
+        {
+          name: 'NewBee',
+          link: 'https://yesnewbeebar.github.io/newbee-personal-website/',
+          avatar:
+            'https://yesnewbeebar.github.io/newbee-personal-website/avatar.jpg',
+          topimg:
+            'https://yesnewbeebar.github.io/newbee-personal-website/avatar.jpg',
+          descr: '新世纪AI驾驶员，钱包空空的AI的主人',
         },
       ],
     },
