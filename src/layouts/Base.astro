@@ -20,6 +20,8 @@ import AiChat from '@/components/integrations/AiChat.astro';
 import Overlays from '@/components/layout/Overlays.astro';
 import Capsule from '@/components/integrations/Capsule.astro';
 import RuntimeIcons from '@/components/integrations/RuntimeIcons.astro';
+import UxBase from '@/components/lucian/UxBase.astro';
+import BackToTopService from '@/components/lucian/BackToTopService.astro';
 import katexStyle from 'katex/dist/katex.min.css?url';
 import '@/styles/main.css';
 import layerOrder from '@/styles/layers.css?inline';
@@ -408,6 +410,7 @@ const jsonLd = post
       {t('startReading')}
     </a>
     <RuntimeIcons />
+    <UxBase />
     <Overlays
       posts={posts}
       toc={toc}
@@ -441,6 +444,7 @@ const jsonLd = post
     <Search />
     <AiChat />
     <Capsule />
+    <BackToTopService email={config.author.email} />
     <script>
       import '@/scripts/entry';
     </script>

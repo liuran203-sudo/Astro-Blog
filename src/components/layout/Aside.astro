@@ -6,6 +6,7 @@ import TocItems, { type Heading } from '@/components/navigation/TocItems.astro';
 import AsideGroup from '@/components/layout/AsideGroup.astro';
 import ProfileCard from '@/components/layout/ProfileCard.astro';
 import SolarTermCard from '@/components/home/SolarTermCard.astro';
+import MusicPlayerCard from '@/components/lucian/MusicPlayerCard.astro';
 import {
   homePosts,
   contentPath,
@@ -180,6 +181,7 @@ for (const heading of headings) {
                 </div>
               </div>
               {home && <SolarTermCard variant="aside" />}
+              {cfg.capsule.enable && <MusicPlayerCard />}
             </>
           ) : name.trim() === 'newest_comment' &&
             cfg.comment.use &&

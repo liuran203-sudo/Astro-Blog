@@ -1,0 +1,56 @@
+---
+// Lucian UX/UI Prompt · shared base & tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+// Every --ux-* token is mapped onto the project's own --efu-* theme variables,
+// so both data-theme="light" and data-theme="dark" (and the user palette) apply.
+---
+<style is:global>
+.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
+.ux{
+  --ux-page:var(--efu-background);
+  --ux-surface:var(--efu-card-bg);
+  --ux-surface-2:var(--efu-secondbg);
+  --ux-surface-3:var(--efu-card-btn-bg);
+  --ux-ink:var(--efu-fontcolor);
+  --ux-ink-2:var(--efu-secondtext);
+  --ux-ink-3:color-mix(in srgb,var(--efu-fontcolor) 48%,transparent);
+  --ux-line:color-mix(in srgb,var(--efu-fontcolor) 9%,transparent);
+  --ux-line-2:color-mix(in srgb,var(--efu-fontcolor) 17%,transparent);
+  --ux-accent:var(--efu-main);
+  --ux-accent-2:var(--efu-blue);
+  --ux-accent-soft:var(--efu-theme-op);
+  --ux-accent-ink:var(--efu-nav-hover-text);
+  --ux-mint:var(--efu-green);
+  --ux-warn:var(--efu-orange);
+  --ux-danger:var(--efu-red);
+  --ux-glass:var(--efu-maskbg);
+  --ux-glass-line:color-mix(in srgb,var(--efu-white) 85%,transparent);
+  --ux-shadow:color-mix(in srgb,var(--efu-black) 14%,transparent);
+  --ux-shadow-strong:color-mix(in srgb,var(--efu-black) 30%,transparent);
+  --ux-grad:linear-gradient(120deg,var(--efu-main),var(--efu-blue) 55%,var(--efu-green));
+  --ux-ease:cubic-bezier(.2,.8,.2,1);
+  --ux-spring:cubic-bezier(.34,1.45,.64,1);
+  font-family:var(--efu-font-family,inherit);
+  color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  -webkit-tap-highlight-color:transparent;
+  word-break:keep-all;overflow-wrap:break-word;
+}
+[data-theme="dark"] .ux{
+  --ux-ink-3:color-mix(in srgb,var(--efu-fontcolor) 42%,transparent);
+  --ux-line:color-mix(in srgb,var(--efu-fontcolor) 8%,transparent);
+  --ux-line-2:color-mix(in srgb,var(--efu-fontcolor) 16%,transparent);
+  --ux-glass:color-mix(in srgb,var(--efu-white) 7%,transparent);
+  --ux-glass-line:color-mix(in srgb,var(--efu-white) 18%,transparent);
+  --ux-shadow:color-mix(in srgb,var(--efu-black) 45%,transparent);
+  --ux-shadow-strong:color-mix(in srgb,var(--efu-black) 72%,transparent);
+}
+:where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
+:where(.ux) button{cursor:pointer}
+.ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.ux [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .ux,.ux *,.ux *::before,.ux *::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+}
+</style>

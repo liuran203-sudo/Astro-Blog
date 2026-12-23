@@ -4,6 +4,7 @@ import Base from '@/layouts/Base.astro';
 import { cfg, t, url } from '@/lib/site';
 import { responsiveImage } from '@/lib/images';
 import { getPosts, contentPath } from '@/lib/content';
+import SearchButton from '@/components/lucian/SearchButton.astro';
 const posts = await getPosts();
 ---
 
@@ -25,6 +26,9 @@ const posts = await getPosts();
             404
           </h1>
           <div class="error_subtitle">{cfg.errorpage.text}</div>
+          <div class="tw:mt-5 tw:flex tw:justify-center">
+            <SearchButton />
+          </div>
           <a class="button--animated" href={url('/')}>
             <Icon name="lucide:house" class="solitude" />
             {t('backHome')}

@@ -1,0 +1,292 @@
+---
+// Lucian UX/UI Prompt #448 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#448
+// Options reflect the site's real language switch: Simplified / Traditional Chinese
+// (driven by the existing translate feature, #menu-translate).
+---
+<div class="ux u448" data-ux-language>
+  <div class="u448-w">
+    <button type="button" class="u448-b" aria-haspopup="listbox" aria-expanded="false">
+      <span class="u448-g" aria-hidden="true"><svg viewBox="0 0 22 22"><defs><clipPath class="cp"><circle cx="11" cy="11" r="8.6"/></clipPath></defs><circle cx="11" cy="11" r="8.6"/><g class="clip"><g class="mer"><path d="M-13 2.4c-4.2 2.6-4.2 14.6 0 17.2M-13 2.4c4.2 2.6 4.2 14.6 0 17.2M-5 2.4c-4.2 2.6-4.2 14.6 0 17.2M-5 2.4c4.2 2.6 4.2 14.6 0 17.2M3 2.4c-4.2 2.6-4.2 14.6 0 17.2M3 2.4c4.2 2.6 4.2 14.6 0 17.2M11 2.4c-4.2 2.6-4.2 14.6 0 17.2M11 2.4c4.2 2.6 4.2 14.6 0 17.2M19 2.4c-4.2 2.6-4.2 14.6 0 17.2M19 2.4c4.2 2.6 4.2 14.6 0 17.2M27 2.4c-4.2 2.6-4.2 14.6 0 17.2M27 2.4c4.2 2.6 4.2 14.6 0 17.2"/></g><path d="M2.6 8.2h16.8M2.6 13.8h16.8"/></g></svg></span>
+      <span class="u448-lb"><span lang="zh-Hans">简体中文</span></span>
+      <svg class="u448-cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6 6 7.6l3-3"/></svg>
+    </button>
+    <ul class="u448-p" role="listbox" aria-label="语言" tabindex="-1">
+      <li class="u448-o" role="option" lang="zh-Hans" data-code="ZH-CN" data-encoding="2" data-name="简体中文" style="--i:0"><span>简体中文</span><em>ZH-CN</em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg></li>
+      <li class="u448-o" role="option" lang="zh-Hant" data-code="ZH-TW" data-encoding="1" data-name="繁體中文" style="--i:1"><span>繁體中文</span><em>ZH-TW</em><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg></li>
+    </ul>
+  </div>
+  <p class="u448-live" role="status"></p>
+</div>
+
+<style is:global>
+.u448{position:relative;width:100%;height:auto;display:block;margin-top:8px}
+.u448-w{position:relative;width:212px;height:44px;margin:0 auto}
+.u448-b{position:absolute;left:50%;top:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 10px;border:0;border-radius:22px;background:var(--ux-surface);color:var(--ux-ink);font-size:14px;font-weight:600;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--ux-line-2),0 6px 16px -10px var(--ux-shadow-strong);transform:translateX(-50%);transition:box-shadow .2s,transform .4s var(--ux-spring)}
+.u448-b:hover{box-shadow:inset 0 0 0 1px var(--ux-ink-3),0 8px 18px -10px var(--ux-shadow-strong)}
+.u448-b:active{transform:translateX(-50%) scale(.96)}
+.u448 .u448-b:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.u448-g{width:22px;height:22px;flex:none;color:var(--ux-accent)}
+.u448-g svg{width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.u448-g .mer{transform:translateX(0)}
+.u448-g.is-spin .mer{animation:u448-roll .9s cubic-bezier(.3,.7,.2,1)}
+.u448-g.is-spin svg{animation:u448-tilt .9s var(--ux-spring)}
+@keyframes u448-roll{from{transform:translateX(-16px)}}
+@keyframes u448-tilt{30%{transform:rotate(-24deg) scale(1.12)}}
+.u448-lb{display:grid;grid-template-columns:minmax(0,1fr);overflow-x:clip;transition:width .45s var(--ux-spring)}
+.u448-lb span{grid-area:1/1;justify-self:start;width:max-content;white-space:nowrap;transition:opacity .2s,transform .4s var(--ux-spring),filter .2s}
+.u448-lb span.is-out{opacity:0;transform:translateY(-10px);filter:blur(2px)}
+.u448-lb span.is-in{animation:u448-in .45s var(--ux-spring)}
+@keyframes u448-in{from{opacity:0;transform:translateY(10px);filter:blur(2px)}}
+.u448-cv{width:12px;height:12px;flex:none;fill:none;stroke:var(--ux-ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ux-spring)}
+.u448-b[aria-expanded="true"] .u448-cv{transform:rotate(180deg)}
+.u448-p{position:absolute;left:0;right:0;top:54px;margin:0;padding:6px;list-style:none;border-radius:16px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line),0 22px 44px -18px var(--ux-shadow-strong),0 4px 12px -6px var(--ux-shadow);transform-origin:50% -32px;transform:scale(.3) translateY(-8px);opacity:0;visibility:hidden;outline:none;transition:transform .25s var(--ux-ease),opacity .18s,visibility 0s .25s;z-index:3}
+.u448.is-open .u448-p{transform:none;opacity:1;visibility:visible;transition:transform .55s var(--ux-spring),opacity .15s,visibility 0s}
+.u448-o{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:10px;font-size:14px;color:var(--ux-ink);cursor:pointer;opacity:0;transform:translateY(-6px);transition:background .15s,opacity .15s,transform .35s var(--ux-spring)}
+.u448.is-open .u448-o{opacity:1;transform:none;transition-delay:0s,calc(60ms + var(--i) * 30ms),calc(60ms + var(--i) * 30ms)}
+.u448-o:hover,.u448-o.is-act{background:var(--ux-surface-2)}
+.u448-o span{flex:1}
+.u448-o em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--ux-ink-3)}
+.u448-o svg{width:16px;height:16px;fill:none;stroke:var(--ux-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s var(--ux-spring)}
+.u448-o[aria-selected="true"]{font-weight:600}
+.u448-o[aria-selected="true"] svg{opacity:1;transform:none}
+.u448-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+
+<script>
+  const ROOT = '[data-ux-language]';
+  const STORAGE_KEY = 'translate-chn-cht';
+
+  function storedEncoding(): number | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const item = JSON.parse(raw) as { value?: unknown; expiry?: number };
+      if (item && (!item.expiry || item.expiry > Date.now())) {
+        return Number(item.value) === 1 ? 1 : 2;
+      }
+    } catch {
+      // Ignore unreadable storage and fall back to <html lang>.
+    }
+    return null;
+  }
+
+  function currentEncoding() {
+    const stored = storedEncoding();
+    if (stored !== null) return stored;
+    return (document.documentElement.lang || '').toLowerCase() === 'zh-tw' ? 1 : 2;
+  }
+
+  function setup(root: HTMLElement) {
+    const button = root.querySelector<HTMLButtonElement>('.u448-b')!;
+    const panel = root.querySelector<HTMLUListElement>('.u448-p')!;
+    const labelBox = root.querySelector<HTMLElement>('.u448-lb')!;
+    const globe = root.querySelector<HTMLElement>('.u448-g')!;
+    const wrapper = root.querySelector<HTMLElement>('.u448-w')!;
+    const live = root.querySelector<HTMLElement>('.u448-live')!;
+    const options = Array.from(root.querySelectorAll<HTMLLIElement>('.u448-o'));
+    const uid = 'u448' + Math.random().toString(36).slice(2, 7);
+    const clip = globe.querySelector<SVGClipPathElement>('.cp');
+    if (clip) {
+      clip.id = uid + 'c';
+      globe.querySelector('.clip')?.setAttribute('clip-path', `url(#${clip.id})`);
+    }
+    panel.id = uid + 'p';
+    button.setAttribute('aria-controls', panel.id);
+    options.forEach((option, index) => {
+      option.id = uid + 'o' + index;
+      option.setAttribute('aria-selected', String(Number(option.dataset.encoding) === currentEncoding()));
+    });
+
+    let current = options.findIndex((option) => Number(option.dataset.encoding) === currentEncoding());
+    if (current < 0) current = 0;
+    let active = current;
+    const timers: number[] = [];
+
+    function later(fn: () => void, ms: number) {
+      const timer = window.setTimeout(fn, ms);
+      timers.push(timer);
+      return timer;
+    }
+
+    function fit() {
+      const span = labelBox.querySelector<HTMLElement>('span:not(.is-out)');
+      const width = span?.offsetWidth ?? 0;
+      if (width > 0) labelBox.style.width = width + 'px';
+    }
+
+    function setLabel(index: number) {
+      const option = options[index];
+      const name = option.dataset.name || option.querySelector('span')?.textContent || '';
+      const span = labelBox.querySelector<HTMLElement>('span:not(.is-out)');
+      if (span) {
+        span.textContent = name;
+        span.lang = option.lang || '';
+      }
+      button.lang = option.lang || '';
+      fit();
+    }
+
+    function setAct(index: number) {
+      active = (index + options.length) % options.length;
+      options.forEach((option, i) => option.classList.toggle('is-act', i === active));
+      panel.setAttribute('aria-activedescendant', options[active].id);
+    }
+
+    function open() {
+      root.classList.add('is-open');
+      button.setAttribute('aria-expanded', 'true');
+      setAct(current);
+      panel.focus({ preventScroll: true });
+    }
+
+    function close(back?: boolean) {
+      root.classList.remove('is-open');
+      button.setAttribute('aria-expanded', 'false');
+      options.forEach((option) => option.classList.remove('is-act'));
+      if (back) button.focus({ preventScroll: true });
+    }
+
+    function applyEncoding(encoding: number) {
+      if (currentEncoding() === encoding) return;
+      const trigger = document.getElementById('menu-translate');
+      if (trigger) trigger.click();
+      if (currentEncoding() === encoding) return;
+      // The translate runtime has not bound its trigger yet: persist the choice and reload.
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ value: encoding, expiry: Date.now() + 2 * 86_400_000 }),
+        );
+      } catch {
+        // Storage may be unavailable; the switch cannot be persisted.
+      }
+      window.location.reload();
+    }
+
+    function pick(index: number) {
+      close(true);
+      if (index === current) return;
+      current = index;
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+      const option = options[index];
+      const name = option.dataset.name || option.querySelector('span')?.textContent || '';
+      labelBox.querySelectorAll('.is-out').forEach((span) => span.remove());
+      const old = labelBox.querySelector('span');
+      const next = document.createElement('span');
+      next.textContent = name;
+      next.lang = option.lang || '';
+      next.className = 'is-in';
+      if (old) {
+        old.classList.add('is-out');
+        labelBox.appendChild(next);
+        later(() => {
+          if (old.isConnected) old.remove();
+        }, 420);
+      } else {
+        labelBox.appendChild(next);
+      }
+      fit();
+      globe.classList.remove('is-spin');
+      void globe.offsetWidth;
+      globe.classList.add('is-spin');
+      live.textContent = '语言：' + name;
+      applyEncoding(Number(option.dataset.encoding) === 1 ? 1 : 2);
+    }
+
+    function sync() {
+      const encoding = currentEncoding();
+      const index = Math.max(
+        0,
+        options.findIndex((option) => Number(option.dataset.encoding) === encoding),
+      );
+      const changed = index !== current;
+      current = index;
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+      if (changed || !labelBox.querySelector('span')) setLabel(index);
+    }
+
+    setLabel(current);
+    fit();
+    if (document.fonts?.ready) void document.fonts.ready.then(fit);
+
+    button.addEventListener('click', () => {
+      if (root.classList.contains('is-open')) close();
+      else open();
+    });
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        open();
+      }
+    });
+    options.forEach((option, index) => {
+      option.addEventListener('click', () => pick(index));
+      option.addEventListener('pointerenter', () => {
+        if (root.classList.contains('is-open')) setAct(index);
+      });
+    });
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setAct(active + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setAct(active - 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setAct(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setAct(options.length - 1);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        pick(active);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        close(true);
+      } else if (event.key === 'Tab') {
+        close();
+      }
+    });
+
+    function outside(event: PointerEvent) {
+      if (!wrapper.contains(event.target as Node) && root.classList.contains('is-open')) close();
+    }
+    document.addEventListener('pointerdown', outside, true);
+
+    // Keep the label width correct when the mobile sidebar becomes visible (it is display:none on desktop).
+    const resizeObserver = new ResizeObserver(() => fit());
+    resizeObserver.observe(root);
+
+    const langObserver = new MutationObserver(sync);
+    langObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['lang'],
+    });
+    document.addEventListener('solitude:afterNavigate', sync);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        document.removeEventListener('pointerdown', outside, true);
+        document.removeEventListener('solitude:afterNavigate', sync);
+        resizeObserver.disconnect();
+        langObserver.disconnect();
+        timers.forEach((timer) => clearTimeout(timer));
+      },
+      { once: true },
+    );
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>(ROOT).forEach((root) => {
+      if (root.dataset.uxReady === 'true') return;
+      root.dataset.uxReady = 'true';
+      setup(root);
+    });
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

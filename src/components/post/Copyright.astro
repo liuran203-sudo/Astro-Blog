@@ -3,6 +3,7 @@ import Icon from '@/components/Icon.astro';
 import { brandIcon } from '@/lib/icons';
 import { cfg, config, t, url, absolute } from '@/lib/site';
 import { contentPath, type Post } from '@/lib/content';
+import ShareQrCard from '@/components/lucian/ShareQrCard.astro';
 interface Props {
   post: Post;
 }
@@ -94,6 +95,11 @@ const background = String(p.avatar_background ?? c.author_background ?? '');
           </div>
         </details>
       )}
+    </div>
+  )}
+  {cfg.post.share.enable && (
+    <div class="tw:flex tw:justify-center tw:my-5">
+      <ShareQrCard url={absolute(contentPath(post))} />
     </div>
   )}
   {(p.copyright ?? c.enable) && (

@@ -5,6 +5,8 @@ import { cfg, config, t, url, dateLabel, isoDate } from '@/lib/site';
 import { taxonomy, wordCount, type Post } from '@/lib/content';
 import Menu from '@/components/layout/Menu.astro';
 import ThemePalette from '@/components/layout/ThemePalette.astro';
+import ThemeSwitch from '@/components/lucian/ThemeSwitch.astro';
+import LanguageSelector from '@/components/lucian/LanguageSelector.astro';
 interface Props {
   posts: Post[];
   comments?: boolean;
@@ -175,16 +177,8 @@ const contextItems: (readonly [string, IconName, string])[] = [
         )}
       </div>
       <ThemePalette />
+      <ThemeSwitch />
       <div class="button-group tw:[#console_&]:flex tw:[#console_&]:justify-center">
-        <div class="console-btn-item tw:[#console_.button-group_&]:cursor-pointer">
-          <button
-            class="darkmode_switchbutton tw:[#sidebar_#sidebar-menus_.sidebar-menu-item_&]:cursor-pointer"
-            data-solitude-action="toggleTheme"
-            aria-label={t('toggleTheme')}
-          >
-            <Icon name="lucide:sun-moon" class="solitude" />
-          </button>
-        </div>
         <div
           class="console-btn-item tw:[#console_.button-group_&]:cursor-pointer"
           id="consoleHideAside"
@@ -333,6 +327,7 @@ const contextItems: (readonly [string, IconName, string])[] = [
         <Icon name="lucide:sun-moon" class="solitude" />
         <span>{t('displayMode')}</span>
       </button>
+      <LanguageSelector />
     </div>
     <Menu />
     <span class="sidebar-menu-item-title">{t('tags')}</span>

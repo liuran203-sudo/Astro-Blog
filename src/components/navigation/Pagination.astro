@@ -1,58 +1,234 @@
 ---
-import Icon from '@/components/Icon.astro';
-import { url, t } from '@/lib/site';
-import { pageRange } from '@/lib/routing/pagination';
+// Lucian UX/UI Prompt #449 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#449
+// Replaces the site's pagination. Real pages come from props (current / total / base);
+// selecting a page animates the pill & digits, then navigates to the real URL.
+import { t, url } from '@/lib/site';
 interface Props {
   current: number;
   total: number;
   base?: string;
 }
 const { current, total, base = '' } = Astro.props;
+const totalPages = Math.max(1, Math.floor(total));
+const cur = Math.max(1, Math.min(totalPages, Math.floor(current)));
+function win(c: number): (number | 'gap')[] {
+  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
+  if (c <= 4) return [1, 2, 3, 4, 5, 'gap', totalPages];
+  if (c >= totalPages - 3)
+    return [1, 'gap', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+  return [1, 'gap', c - 1, c, c + 1, 'gap', totalPages];
+}
+const slots = win(cur);
 const href = (n: number) => url(n === 1 ? `${base}/` : `${base}/page/${n}/`);
+const home = url(base ? `${base}/` : '/');
+const pageBase = url(base ? `${base}/page/` : '/page/');
+const at = slots.indexOf(cur);
 ---
 
-{total > 1 && (
-  <nav
+{totalPages > 1 && (
+  <div
     id="pagination"
-    aria-label={t('paginationNavigation')}
-    class="tw:[#post_&]:overflow-hidden"
+    class="ux u449"
+    data-ux-pagination
+    data-current={cur}
+    data-total={totalPages}
+    data-home={home}
+    data-page-base={pageBase}
   >
-    <div class="pagination">
-      {current > 1 && (
-        <a
-          class="extend prev"
-          href={href(current - 1)}
-          aria-label={t('previousPage')}
-        >
-          <Icon name="lucide:chevron-left" aria-hidden="true" />
-          <span class="pagination_tips_prev">{t('previousPageShort')}</span>
-        </a>
-      )}
-      {pageRange(current, total).map((n) =>
-        n === 'gap' ? (
-          <span class="page-gap" aria-hidden="true">
-            …
-          </span>
-        ) : n === current ? (
-          <span class="page-number current" aria-current="page">
-            {n}
-          </span>
-        ) : (
-          <a class="page-number" href={href(n)}>
-            {n}
-          </a>
-        ),
-      )}
-      {current < total && (
-        <a
-          class="extend next"
-          href={href(current + 1)}
-          aria-label={t('nextPage')}
-        >
-          <span class="pagination_tips_next">{t('nextPageShort')}</span>
-          <Icon name="lucide:chevron-right" aria-hidden="true" />
-        </a>
-      )}
-    </div>
-  </nav>
+    <nav class="u449-nav" aria-label={t('paginationNavigation')}>
+      <button type="button" class="u449-ar u449-pv" aria-label={t('previousPage')} disabled={cur === 1}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+      <div class="u449-sl" style={`--cols:${slots.length}`}>
+        <span class="u449-pill" aria-hidden="true" style={`--x:${at * 34}px`}></span>
+        {slots.map((v) =>
+          v === 'gap' ? (
+            <a class="u449-n is-dots" aria-hidden="true" tabindex="-1" data-v=""><span>…</span></a>
+          ) : (
+            <a
+              class="u449-n"
+              href={href(v)}
+              data-v={String(v)}
+              aria-label={`第 ${v} 页`}
+              aria-current={v === cur ? 'page' : undefined}
+            ><span>{v}</span></a>
+          ),
+        )}
+      </div>
+      <button type="button" class="u449-ar u449-nx" aria-label={t('nextPage')} disabled={cur === totalPages}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </nav>
+    <p class="u449-live" role="status"></p>
+  </div>
 )}
+
+<style is:global>
+.u449{position:relative;width:100%;height:auto;display:flex;justify-content:center}
+.u449-nav{display:flex;align-items:center;gap:6px;padding:6px;border-radius:16px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line),0 10px 26px -18px var(--ux-shadow-strong)}
+.u449-ar{width:32px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--ux-ink-2);transition:background .2s,color .2s,opacity .25s,transform .35s var(--ux-spring)}
+.u449-ar:hover:not(:disabled){background:var(--ux-surface-2);color:var(--ux-ink)}
+.u449-ar:active:not(:disabled){transform:scale(.9)}
+.u449-ar:disabled{opacity:.3;cursor:default}
+.u449-ar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.u449 button:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}
+.u449-sl{position:relative;display:grid;grid-template-columns:repeat(var(--cols,7),32px);gap:2px}
+.u449-pill{position:absolute;left:0;top:0;width:32px;height:36px;border-radius:10px;background:var(--ux-ink);transform:translateX(var(--x,0px));transition:transform .55s var(--ux-spring)}
+.u449-pill.is-sq{animation:u449-sq .55s var(--ux-ease)}
+@keyframes u449-sq{35%{scale:1.22 .9}}
+.u449-n{position:relative;display:block;width:32px;height:36px;padding:0;border:0;border-radius:10px;background:none;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ux-ink-2);overflow:hidden;text-decoration:none;transition:color .3s,background .2s}
+.u449-n:hover:not(.is-dots):not([aria-current]){background:var(--ux-surface-2);color:var(--ux-ink)}
+.u449-n[aria-current]{color:var(--ux-surface)}
+.u449-n.is-dots{cursor:default;color:var(--ux-ink-3)}
+.u449-n span{position:absolute;inset:0;display:grid;place-items:center}
+.u449-n span.is-in{animation:u449-in .4s var(--ux-spring)}
+.u449-n span.is-out{animation:u449-out .3s var(--ux-ease) forwards}
+.u449-n.is-back span.is-in{animation-name:u449-in-b}
+.u449-n.is-back span.is-out{animation-name:u449-out-b}
+@keyframes u449-in{from{transform:translateY(22px);opacity:0}}
+@keyframes u449-out{to{transform:translateY(-22px);opacity:0}}
+@keyframes u449-in-b{from{transform:translateY(-22px);opacity:0}}
+@keyframes u449-out-b{to{transform:translateY(22px);opacity:0}}
+.u449-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.u449 .u449-n:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}
+</style>
+
+<script>
+  const ROOT = '[data-ux-pagination]';
+
+  function setup(root: HTMLElement) {
+    const nav = root.querySelector<HTMLElement>('.u449-nav')!;
+    const pill = root.querySelector<HTMLElement>('.u449-pill')!;
+    const prev = root.querySelector<HTMLButtonElement>('.u449-pv')!;
+    const next = root.querySelector<HTMLButtonElement>('.u449-nx')!;
+    const live = root.querySelector<HTMLElement>('.u449-live')!;
+    const slots = Array.from(root.querySelectorAll<HTMLAnchorElement>('.u449-n'));
+    const total = Math.max(1, Number(root.dataset.total) || 1);
+    const home = root.dataset.home || '/';
+    const pageBase = root.dataset.pageBase || '/page/';
+    let cur = Math.max(1, Math.min(total, Number(root.dataset.current) || 1));
+    const timers: number[] = [];
+    let navTimer = 0;
+
+    function win(c: number): (number | '')[] {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      if (c <= 4) return [1, 2, 3, 4, 5, '', total];
+      if (c >= total - 3) return [1, '', total - 4, total - 3, total - 2, total - 1, total];
+      return [1, '', c - 1, c, c + 1, '', total];
+    }
+    function hrefFor(n: number) {
+      return n === 1 ? home : pageBase + n + '/';
+    }
+    function render(back: boolean) {
+      win(cur).forEach((v, k) => {
+        const slot = slots[k];
+        if (!slot) return;
+        const old = slot.getAttribute('data-v');
+        slot.classList.toggle('is-dots', v === '');
+        if (v === '') {
+          slot.setAttribute('aria-hidden', 'true');
+          slot.tabIndex = -1;
+          slot.removeAttribute('aria-label');
+          slot.removeAttribute('href');
+        } else {
+          slot.removeAttribute('aria-hidden');
+          slot.tabIndex = 0;
+          slot.setAttribute('aria-label', `第 ${v} 页`);
+          slot.setAttribute('href', hrefFor(v));
+        }
+        if (v === cur) slot.setAttribute('aria-current', 'page');
+        else slot.removeAttribute('aria-current');
+        if (old === String(v)) return;
+        slot.setAttribute('data-v', String(v));
+        const txt = v === '' ? '…' : String(v);
+        const first = slot.querySelector('span');
+        if (old === null || !first) {
+          if (first) first.textContent = txt;
+          return;
+        }
+        slot.querySelectorAll('.is-out').forEach((span) => span.remove());
+        const out = slot.querySelector('span');
+        if (!out) return;
+        const incoming = document.createElement('span');
+        incoming.textContent = txt;
+        incoming.className = 'is-in';
+        slot.classList.toggle('is-back', back);
+        out.className = 'is-out';
+        slot.appendChild(incoming);
+        const timer = window.setTimeout(() => {
+          if (out.isConnected) out.remove();
+        }, 320);
+        timers.push(timer);
+      });
+      const at = win(cur).indexOf(cur);
+      pill.style.setProperty('--x', at * 34 + 'px');
+      prev.disabled = cur === 1;
+      next.disabled = cur === total;
+    }
+    function navigateSoon() {
+      clearTimeout(navTimer);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const target = hrefFor(cur);
+      navTimer = window.setTimeout(
+        () => {
+          const api = (window as unknown as { Solitude?: { navigate?: (url: string) => void } }).Solitude;
+          if (api && typeof api.navigate === 'function') api.navigate(target);
+          else window.location.href = target;
+        },
+        reduce ? 0 : 320,
+      );
+    }
+    function go(n: number) {
+      n = Math.max(1, Math.min(total, n));
+      if (n === cur) return;
+      const back = n < cur;
+      cur = n;
+      pill.classList.remove('is-sq');
+      void pill.offsetWidth;
+      pill.classList.add('is-sq');
+      render(back);
+      live.textContent = `第 ${cur} 页`;
+      navigateSoon();
+    }
+
+    nav.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (!target) return;
+      if (target.closest('.u449-pv')) {
+        event.preventDefault();
+        go(cur - 1);
+        return;
+      }
+      if (target.closest('.u449-nx')) {
+        event.preventDefault();
+        go(cur + 1);
+        return;
+      }
+      const slot = target.closest<HTMLAnchorElement>('.u449-n');
+      if (!slot || slot.classList.contains('is-dots')) return;
+      if (event instanceof MouseEvent && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) {
+        return;
+      }
+      const value = Number(slot.getAttribute('data-v'));
+      if (!Number.isFinite(value)) return;
+      event.preventDefault();
+      go(value);
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        clearTimeout(navTimer);
+        timers.forEach((timer) => clearTimeout(timer));
+      },
+      { once: true },
+    );
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>(ROOT).forEach((root) => {
+      if (root.dataset.uxReady === 'true') return;
+      root.dataset.uxReady = 'true';
+      setup(root);
+    });
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
