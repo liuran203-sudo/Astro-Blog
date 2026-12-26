@@ -1,0 +1,132 @@
+---
+// Lucian UX/UI Prompt #100 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#100
+// Flip digit cards only: shows a real two-digit value (days until the next solar term).
+interface Props {
+  value: number;
+  label?: string;
+}
+const { value, label = '' } = Astro.props;
+const digits = ('0' + Math.max(0, Math.round(value))).slice(-2);
+---
+<div class="ux u100" data-flip-digits data-value={value} data-label={label}>
+  <div class="u100-clk" role="group" aria-live="off" aria-label={label.replace('{n}', String(value))}>
+    {digits.split('').map((ch) => (
+      <span class="u100-fl" aria-hidden="true">
+        <span class="u100-t"><b>{ch}</b></span>
+        <span class="u100-b"><b>{ch}</b></span>
+        <span class="u100-ft"><b>{ch}</b></span>
+        <span class="u100-fb"><b>{ch}</b></span>
+      </span>
+    ))}
+  </div>
+</div>
+
+<style is:global>
+.u100-fl{position:relative;width:var(--u100-w,60px);height:var(--u100-h,88px);flex:none;border-radius:var(--u100-r,12px);font-size:var(--u100-fs,66px);font-weight:800;letter-spacing:-.03em;line-height:var(--u100-h,88px);text-align:center;color:#F3F1EC;box-shadow:0 0 0 1px var(--ux-line),0 10px 20px -12px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.u100-fl>span{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1F2027}
+.u100-fl>span b{position:absolute;left:0;right:0;height:var(--u100-h,88px);font:inherit;transition:color .3s}
+.u100-t,.u100-ft{top:0;border-radius:var(--u100-r,12px) var(--u100-r,12px) 0 0;transform-origin:50% 100%;background:linear-gradient(#26272F,#1F2027)!important}
+.u100-b,.u100-fb{bottom:0;border-radius:0 0 var(--u100-r,12px) var(--u100-r,12px);transform-origin:50% 0}
+.u100-b b,.u100-fb b{top:calc(var(--u100-h,88px) / -2)}
+.u100-t b,.u100-ft b{top:0}
+.u100-ft{z-index:2;transform:perspective(320px) rotateX(-90deg)}
+.u100-fb{z-index:2;transform:perspective(320px) rotateX(90deg)}
+.u100-fl::after{content:"";position:absolute;left:0;right:0;top:50%;z-index:3;height:2px;margin-top:-1px;background:rgba(0,0,0,.55)}
+</style>
+
+<script>
+  interface FlipCard {
+    el: HTMLElement;
+    v: string;
+    t: HTMLElement;
+    b: HTMLElement;
+    ft: HTMLElement;
+    fb: HTMLElement;
+  }
+
+  function setupFlip(root: HTMLElement) {
+    if (root.dataset.flipReady === 'true') return;
+    root.dataset.flipReady = 'true';
+    const clk = root.querySelector<HTMLElement>('.u100-clk')!;
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cards: FlipCard[] = Array.from(root.querySelectorAll<HTMLElement>('.u100-fl')).map(
+      (el) => ({
+        el,
+        v: el.querySelector('.u100-b b')!.textContent || '0',
+        t: el.querySelector<HTMLElement>('.u100-t b')!,
+        b: el.querySelector<HTMLElement>('.u100-b b')!,
+        ft: el.querySelector<HTMLElement>('.u100-ft')!,
+        fb: el.querySelector<HTMLElement>('.u100-fb')!,
+      }),
+    );
+
+    function flip(c: FlipCard, v: string) {
+      if (c.v === v) return;
+      const old = c.v;
+      c.v = v;
+      c.t.textContent = v;
+      c.ft.firstChild!.textContent = old;
+      c.fb.firstChild!.textContent = v;
+      if (rm) {
+        c.b.textContent = v;
+        return;
+      }
+      c.b.textContent = old;
+      c.ft.getAnimations().forEach((a) => a.cancel());
+      c.fb.getAnimations().forEach((a) => a.cancel());
+      c.ft.animate(
+        [
+          { transform: 'perspective(320px) rotateX(0deg)', filter: 'brightness(1)' },
+          { transform: 'perspective(320px) rotateX(-90deg)', filter: 'brightness(.6)' },
+        ],
+        { duration: 240, easing: 'cubic-bezier(.55,0,.9,.6)' },
+      );
+      const a = c.fb.animate(
+        [
+          { transform: 'perspective(320px) rotateX(90deg)', filter: 'brightness(1.5)' },
+          { transform: 'perspective(320px) rotateX(0deg)', filter: 'brightness(1)' },
+        ],
+        {
+          duration: 300,
+          delay: 240,
+          easing: 'cubic-bezier(.2,.9,.3,1.25)',
+          fill: 'forwards',
+        },
+      );
+      a.onfinish = () => {
+        c.b.textContent = c.v;
+        a.cancel();
+      };
+    }
+
+    function setValue(next: number) {
+      if (!root.isConnected || !Number.isFinite(next)) return;
+      const d = Math.max(0, Math.round(next));
+      const str = ('0' + d).slice(-2).slice(-cards.length);
+      str.padStart(cards.length, '0').split('').forEach((ch, i) => flip(cards[i], ch));
+      const label = root.dataset.label || '';
+      if (label) clk.setAttribute('aria-label', label.replace('{n}', String(d)));
+      root.dataset.value = String(d);
+    }
+
+    const observer = new MutationObserver(() => {
+      const next = Number(root.dataset.value);
+      if (Number.isFinite(next)) setValue(next);
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-value'] });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+      },
+      { once: true },
+    );
+  }
+
+  function initFlip() {
+    document.querySelectorAll<HTMLElement>('[data-flip-digits]').forEach(setupFlip);
+  }
+  initFlip();
+  document.addEventListener('astro:page-load', initFlip);
+</script>

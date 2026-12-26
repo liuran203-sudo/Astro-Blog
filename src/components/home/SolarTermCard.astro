@@ -1,5 +1,6 @@
 ---
-import { formatSolarDate, getSolarTermInfo } from '@/lib/solar-terms';
+import { formatSolarDate, getSolarTermInfo, SOLAR_TERM_NAMES } from '@/lib/solar-terms';
+import FlipDigits from '@/components/lucian/FlipDigits.astro';
 
 interface Props {
   variant?: 'hero' | 'aside';
@@ -17,6 +18,15 @@ const footDate = isToday
   ? `${formatSolarDate(info.next.date)} · ${info.daysUntilNext} 天后`
   : String(info.year);
 const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
+
+// Position in the 24-term year: index of the term we are in (0-23) plus its elapsed fraction.
+const cyclePos = (info.previous.index + info.progress / 100) % 24;
+const markerAngle = cyclePos * 15;
+const ticks = SOLAR_TERM_NAMES.map((name, i) => ({
+  name,
+  angle: i * 15,
+  cls: i === info.previous.index ? 'is-prev' : i === info.next.index ? 'is-next' : '',
+}));
 ---
 
 <section
@@ -38,7 +48,27 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
   </div>
 
   <div class="solar-card-main">
-    <span class="solar-glyph" data-solar-glyph aria-hidden="true">{glyph}</span>
+    <div class="solar-dial">
+      <svg viewBox="0 0 120 120" role="img" aria-label={`二十四节气位置：当前靠近${main.name}`} data-solar-dial>
+        <circle class="solar-dial-track" cx="60" cy="60" r="52"></circle>
+        <g class="solar-dial-ticks" data-solar-ticks>
+          {ticks.map((t) => (
+            <line
+              class:list={['solar-dial-tick', t.cls]}
+              x1="60"
+              y1={t.cls ? '4' : '6'}
+              x2="60"
+              y2="12"
+              transform={`rotate(${t.angle} 60 60)`}
+            />
+          ))}
+        </g>
+        <g class="solar-dial-marker" data-solar-marker transform={`rotate(${markerAngle} 60 60)`}>
+          <circle cx="60" cy="8" r="4.6"></circle>
+        </g>
+      </svg>
+      <span class="solar-glyph" data-solar-glyph aria-hidden="true">{glyph}</span>
+    </div>
     <div class="solar-copy">
       <span class="solar-label" data-solar-label>
         {isToday ? '今日节气' : '下一个节气'}
@@ -47,12 +77,6 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
       <p class="solar-date" data-solar-date>{mainDate}</p>
       <p class="solar-desc" data-solar-desc>{main.description}</p>
     </div>
-  </div>
-
-  <div class="solar-card-foot">
-    <span class="solar-foot-label" data-solar-foot-label>{footLabel}</span>
-    <strong class="solar-foot-name" data-solar-foot-name>{footName}</strong>
-    <time class="solar-foot-date" data-solar-foot-date>{footDate}</time>
   </div>
 
   <div
@@ -66,53 +90,65 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
   >
     <span data-solar-progress style={`width:${info.progress}%`}></span>
   </div>
+  <div class="solar-progress-meta">
+    <span>本节气已过</span>
+    <strong data-solar-progress-text>{info.progress}%</strong>
+  </div>
+
+  <div class="solar-countdown">
+    <FlipDigits
+      value={info.daysUntilNext}
+      label="距下一个节气还有 {n} 天"
+    />
+    <div class="solar-cd-copy">
+      <span class="solar-cd-label" data-solar-cd-label>天后交节</span>
+      <strong class="solar-cd-name" data-solar-cd-name>{info.next.name}</strong>
+      <time class="solar-cd-date" data-solar-cd-date datetime={info.next.date}>
+        {formatSolarDate(info.next.date)}
+      </time>
+    </div>
+  </div>
+
+  <div class="solar-card-foot">
+    <span class="solar-foot-label" data-solar-foot-label>{footLabel}</span>
+    <strong class="solar-foot-name" data-solar-foot-name>{footName}</strong>
+    <time class="solar-foot-date" data-solar-foot-date>{footDate}</time>
+  </div>
 </section>
 
 <script>
   import { formatSolarDate, getSolarTermInfo } from '@/lib/solar-terms';
 
-  const root = document.querySelector<HTMLElement>('[data-solar-term]');
-
-  if (root) {
+  function setupSolarCard(root: HTMLElement) {
+    if (root.dataset.solarReady === 'true') return;
+    root.dataset.solarReady = 'true';
     const setText = (selector: string, value: string) => {
       const node = root.querySelector<HTMLElement>(selector);
       if (node) node.textContent = value;
     };
 
     const render = () => {
+      if (!root.isConnected) return;
       const info = getSolarTermInfo();
       const isToday = Boolean(info.current);
       const main = info.current ?? info.next;
-      const progress = root.querySelector<HTMLElement>(
-        '[data-solar-progress]',
-      );
-      const track = root.querySelector<HTMLElement>(
-        '[data-solar-progress-track]',
-      );
+      const progress = root.querySelector<HTMLElement>('[data-solar-progress]');
+      const track = root.querySelector<HTMLElement>('[data-solar-progress-track]');
 
       root.dataset.state = isToday ? 'today' : 'next';
       root.classList.toggle('is-today', isToday);
       setText('[data-solar-year]', main.date.slice(0, 4));
-      setText(
-        '[data-solar-badge]',
-        isToday ? '今日' : `还有 ${info.daysUntilNext} 天`,
-      );
-      setText(
-        '[data-solar-label]',
-        isToday ? '今日节气' : '下一个节气',
-      );
+      setText('[data-solar-badge]', isToday ? '今日' : `还有 ${info.daysUntilNext} 天`);
+      setText('[data-solar-label]', isToday ? '今日节气' : '下一个节气');
       setText('[data-solar-name]', main.name);
       setText('[data-solar-date]', formatSolarDate(main.date));
       setText('[data-solar-desc]', main.description);
       setText('[data-solar-glyph]', main.name.slice(-1));
-      setText(
-        '[data-solar-foot-label]',
-        isToday ? '下一个节气' : '今天',
-      );
-      setText(
-        '[data-solar-foot-name]',
-        isToday ? info.next.name : formatSolarDate(info.today),
-      );
+      setText('[data-solar-progress-text]', `${info.progress}%`);
+      setText('[data-solar-cd-name]', info.next.name);
+      setText('[data-solar-cd-date]', formatSolarDate(info.next.date));
+      setText('[data-solar-foot-label]', isToday ? '下一个节气' : '今天');
+      setText('[data-solar-foot-name]', isToday ? info.next.name : formatSolarDate(info.today));
       setText(
         '[data-solar-foot-date]',
         isToday
@@ -120,13 +156,48 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
           : String(info.year),
       );
 
+      const cdDate = root.querySelector<HTMLTimeElement>('[data-solar-cd-date]');
+      if (cdDate) cdDate.dateTime = info.next.date;
+
       if (progress) progress.style.width = `${info.progress}%`;
       if (track) track.setAttribute('aria-valuenow', String(info.progress));
+
+      // 24-term dial: position follows real elapsed fraction of the current term.
+      const pos = (info.previous.index + info.progress / 100) % 24;
+      const marker = root.querySelector<SVGGElement>('[data-solar-marker]');
+      if (marker) marker.setAttribute('transform', `rotate(${pos * 15} 60 60)`);
+      const ticks = Array.from(root.querySelectorAll<SVGLineElement>('.solar-dial-tick'));
+      ticks.forEach((line, i) => {
+        const prev = i === info.previous.index;
+        const next = i === info.next.index;
+        line.classList.toggle('is-prev', prev);
+        line.classList.toggle('is-next', next);
+        line.setAttribute('y1', prev || next ? '4' : '6');
+      });
+      const dial = root.querySelector('svg[data-solar-dial]');
+      if (dial) dial.setAttribute('aria-label', `二十四节气位置：当前靠近${main.name}`);
+
+      // Drives the #100 flip cards through their data-value attribute.
+      const flip = root.querySelector<HTMLElement>('[data-flip-digits]');
+      if (flip && Number(flip.dataset.value) !== info.daysUntilNext) {
+        flip.dataset.value = String(info.daysUntilNext);
+      }
     };
 
     render();
-    window.setInterval(render, 60 * 60 * 1000);
+    const timer = window.setInterval(render, 60 * 60 * 1000);
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.clearInterval(timer),
+      { once: true },
+    );
   }
+
+  function initSolarCards() {
+    document.querySelectorAll<HTMLElement>('[data-solar-term]').forEach(setupSolarCard);
+  }
+  initSolarCards();
+  document.addEventListener('astro:page-load', initSolarCards);
 </script>
 
 <style>
@@ -160,8 +231,7 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
     z-index: -1;
     width: 170px;
     height: 170px;
-    border: 1px solid
-      color-mix(in srgb, var(--solar-accent) 20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--solar-accent) 20%, transparent);
     border-radius: 50%;
     box-shadow:
       0 0 0 22px color-mix(in srgb, var(--solar-accent) 4%, transparent),
@@ -192,8 +262,7 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
     padding: 4px 9px;
     color: var(--solar-accent);
     background: color-mix(in srgb, var(--solar-accent) 11%, transparent);
-    border: 1px solid
-      color-mix(in srgb, var(--solar-accent) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--solar-accent) 18%, transparent);
     border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
@@ -205,28 +274,64 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 15px;
-    padding: 18px 0 14px;
+    gap: 14px;
+    padding: 16px 0 12px;
+  }
+
+  .solar-dial {
+    position: relative;
+    flex: 0 0 auto;
+    width: 96px;
+    height: 96px;
+  }
+
+  .solar-dial svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .solar-dial-track {
+    fill: color-mix(in srgb, var(--solar-accent) 6%, var(--efu-card-bg));
+    stroke: color-mix(in srgb, var(--solar-accent) 18%, transparent);
+    stroke-width: 1;
+  }
+
+  .solar-dial-tick {
+    stroke: color-mix(in srgb, var(--solar-accent) 28%, transparent);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .solar-dial-tick.is-prev {
+    stroke: var(--solar-accent);
+    stroke-width: 3;
+  }
+
+  .solar-dial-tick.is-next {
+    stroke: var(--solar-accent);
+    stroke-width: 3;
+    opacity: 0.55;
+  }
+
+  .solar-dial-marker {
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .solar-dial-marker circle {
+    fill: var(--solar-accent);
+    stroke: var(--efu-card-bg);
+    stroke-width: 2.5;
   }
 
   .solar-glyph {
+    position: absolute;
+    inset: 0;
     display: grid;
-    flex: 0 0 auto;
     place-items: center;
-    width: 68px;
-    height: 68px;
     color: var(--solar-accent);
-    background:
-      linear-gradient(
-        145deg,
-        color-mix(in srgb, var(--solar-accent) 18%, var(--efu-card-bg)),
-        color-mix(in srgb, var(--solar-accent) 7%, var(--efu-card-bg))
-      );
-    border: 1px solid
-      color-mix(in srgb, var(--solar-accent) 20%, transparent);
-    border-radius: 21px;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%);
-    font-size: 2.2rem;
+    font-size: 2rem;
     font-weight: 800;
     line-height: 1;
   }
@@ -245,9 +350,9 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
   .solar-name {
     margin: 2px 0 4px;
     color: var(--efu-fontcolor);
-    font-size: 2.15rem;
+    font-size: 2rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     line-height: 1.12;
   }
 
@@ -269,13 +374,97 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
     -webkit-line-clamp: 2;
   }
 
+  .solar-progress {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--solar-accent) 10%, transparent);
+    border-radius: 999px;
+  }
+
+  .solar-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--solar-accent);
+    border-radius: inherit;
+    transition: width 0.5s ease;
+  }
+
+  .solar-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    color: var(--efu-secondtext);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .solar-progress-meta strong {
+    color: var(--solar-accent);
+    font-weight: 700;
+  }
+
+  /* Countdown row hosting the #100 flip cards */
+  .solar-countdown {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--efu-secondbg);
+    border-radius: 14px;
+  }
+
+  .solar-countdown :global(.u100) {
+    --u100-w: 38px;
+    --u100-h: 54px;
+    --u100-fs: 40px;
+    --u100-r: 10px;
+    flex: 0 0 auto;
+  }
+
+  .solar-countdown :global(.u100-clk) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .solar-cd-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 0;
+    text-align: right;
+  }
+
+  .solar-cd-label {
+    color: var(--efu-secondtext);
+    font-size: 10.5px;
+  }
+
+  .solar-cd-name {
+    color: var(--efu-fontcolor);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .solar-cd-date {
+    color: var(--efu-secondtext);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
   .solar-card-foot {
     display: flex;
     align-items: baseline;
     gap: 6px;
+    margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px dashed
-      color-mix(in srgb, var(--solar-accent) 18%, transparent);
+    border-top: 1px dashed color-mix(in srgb, var(--solar-accent) 18%, transparent);
     white-space: nowrap;
   }
 
@@ -296,24 +485,7 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
     font-variant-numeric: tabular-nums;
   }
 
-  .solar-progress {
-    position: relative;
-    width: 100%;
-    height: 3px;
-    margin-top: 12px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--solar-accent) 10%, transparent);
-    border-radius: 999px;
-  }
-
-  .solar-progress > span {
-    display: block;
-    height: 100%;
-    background: linear-gradient(90deg, var(--solar-accent), var(--efu-main));
-    border-radius: inherit;
-    transition: width 0.5s ease;
-  }
-
+  /* Aside variant: compact version for the home sidebar */
   .solar-card--aside {
     min-height: 0;
     margin-top: 14px;
@@ -344,15 +516,17 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
   }
 
   .solar-card--aside .solar-card-main {
-    gap: 10px;
-    padding: 10px 0 8px;
+    gap: 11px;
+    padding: 11px 0 10px;
+  }
+
+  .solar-card--aside .solar-dial {
+    width: 70px;
+    height: 70px;
   }
 
   .solar-card--aside .solar-glyph {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    font-size: 1.4rem;
+    font-size: 1.5rem;
   }
 
   .solar-card--aside .solar-label {
@@ -361,24 +535,55 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
 
   .solar-card--aside .solar-name {
     margin: 1px 0 2px;
-    font-size: 1.45rem;
+    font-size: 1.4rem;
     letter-spacing: 0.08em;
   }
 
   .solar-card--aside .solar-date {
-    font-size: 10px;
+    font-size: 10.5px;
   }
 
   .solar-card--aside .solar-desc {
-    margin-top: 5px;
-    font-size: 10px;
+    margin-top: 4px;
+    font-size: 10.5px;
     line-height: 1.5;
     -webkit-line-clamp: 1;
   }
 
+  .solar-card--aside .solar-progress {
+    height: 3px;
+  }
+
+  .solar-card--aside .solar-countdown {
+    margin-top: 10px;
+    padding: 10px 11px;
+    gap: 10px;
+  }
+
+  .solar-card--aside .solar-countdown :global(.u100) {
+    --u100-w: 30px;
+    --u100-h: 42px;
+    --u100-fs: 31px;
+    --u100-r: 8px;
+  }
+
+  .solar-card--aside .solar-countdown :global(.u100-clk) {
+    gap: 4px;
+  }
+
+  .solar-card--aside .solar-cd-label,
+  .solar-card--aside .solar-cd-date {
+    font-size: 10px;
+  }
+
+  .solar-card--aside .solar-cd-name {
+    font-size: 13.5px;
+  }
+
   .solar-card--aside .solar-card-foot {
     gap: 4px;
-    padding-top: 8px;
+    margin-top: 10px;
+    padding-top: 9px;
   }
 
   .solar-card--aside .solar-foot-label,
@@ -390,14 +595,9 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
     font-size: 11px;
   }
 
-  .solar-card--aside .solar-progress {
-    height: 2px;
-    margin-top: 8px;
-  }
-
   @media (max-width: 1100px) {
     .solar-card:not(.solar-card--aside) {
-      min-height: 220px;
+      min-height: 0;
     }
 
     .solar-card:not(.solar-card--aside) .solar-card-main {
@@ -406,7 +606,8 @@ const badge = isToday ? '今日' : `还有 ${info.daysUntilNext} 天`;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .solar-progress > span {
+    .solar-progress > span,
+    .solar-dial-marker {
       transition: none;
     }
   }

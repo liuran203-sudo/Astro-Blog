@@ -1,4 +1,8 @@
 ---
+// Lucian UX/UI Prompt #271 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#271
+// Lucian UX/UI Prompt #288 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#288
+// Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426
+import StatsStrip from '@/components/lucian/StatsStrip.astro';
 import type { LogEntry } from '@/data/logs';
 
 interface Props {
@@ -7,393 +11,823 @@ interface Props {
 
 const { entries } = Astro.props;
 const latestDate = entries[0]?.date ?? '';
-const dateParts = (date: string) => {
-  const [, month, day] = date.split('-').map(Number);
-  return { month, day };
-};
+
+const TAG_ACCENTS = [
+  'var(--efu-main)',
+  '#7c5cff',
+  'var(--efu-green)',
+  'var(--efu-orange)',
+  '#0ea5e9',
+  '#ec4899',
+];
+
+// Real tags from logs.ts, ordered by frequency (first-seen tie-break).
+const tagCountMap = new Map<string, number>();
+for (const entry of entries) {
+  tagCountMap.set(entry.tag, (tagCountMap.get(entry.tag) || 0) + 1);
+}
+const tagList = [...tagCountMap.entries()]
+  .map(([name, count], i) => ({ name, count, i }))
+  .sort((a, b) => b.count - a.count || a.i - b.i)
+  .map(({ name, count }, i) => ({
+    name,
+    count,
+    accent: TAG_ACCENTS[i % TAG_ACCENTS.length],
+  }));
+const tagAccentMap = new Map(tagList.map((t) => [t.name, t.accent]));
+
+const totalItems = entries.reduce((sum, e) => sum + e.items.length, 0);
+
 const yearGroups = [...new Set(entries.map((entry) => entry.date.slice(0, 4)))].map(
   (year) => ({
     year,
-    entries: entries.filter((entry) => entry.date.startsWith(year)),
+    items: entries
+      .filter((entry) => entry.date.startsWith(year))
+      .map((entry) => {
+        const [, m, d] = entry.date.split('-').map(Number);
+        return {
+          entry,
+          month: m,
+          day: d,
+          isLatest: entry.date === latestDate,
+          accent: tagAccentMap.get(entry.tag) || 'var(--efu-main)',
+          id: `log-${entry.date}`,
+        };
+      }),
   }),
 );
 ---
 
-<div class="log-page">
-  <section class="log-overview">
-    <div class="log-overview-copy">
-      <span class="log-kicker">BUILD LOG</span>
-      <p>建站、改版、修 bug，和这个博客有关的小事都记在这里。</p>
+<div class="ux log-page" data-logs-page>
+  <section class="log-hero" aria-label="更新日志概览">
+    <div class="log-hero-copy">
+      <p class="log-kicker">
+        <span class="log-kicker-dot" aria-hidden="true"></span>
+        BUILD LOG · 更新日志
+      </p>
+      <p class="log-lead">建站、改版、修 bug，和这个博客有关的小事都记在这里。</p>
+      <p class="log-hero-tip">用下方分类药丸筛选记录；内容较长的条目可展开查看全部明细。</p>
     </div>
-    <div class="log-stats">
-      <div>
-        <strong>{entries.length}</strong>
-        <span>条记录</span>
-      </div>
-      <i aria-hidden="true"></i>
-      <div>
-        <strong>{latestDate.replaceAll('-', '.')}</strong>
-        <span>最近更新</span>
-      </div>
-    </div>
+    <StatsStrip
+      items={[
+        { value: String(entries.length), label: '条更新记录' },
+        { value: String(tagList.length), label: '个分类标签' },
+        { value: String(totalItems), label: '条具体改动' },
+      ]}
+    />
   </section>
 
-  <div class="log-timeline">
-    {yearGroups.map((group) => (
-      <section class="log-year">
-        <header class="log-year-head">
-          <span>{group.year}</span>
-          <em>{group.entries.length} 条</em>
-        </header>
+  <!-- Lucian #271 · Filterable changelog (full-page timeline instead of fixed inner scroll box) -->
+  <div class="ux u271 log-changelog" data-changelog>
+    <div class="u271-hd">
+      <div class="log-hd-row">
+        <h2>更新记录</h2>
+        <span class="log-count" data-filter-count aria-live="polite">
+          显示 {entries.length} / 共 {entries.length} 条
+        </span>
+      </div>
+      <p>按类型筛选 · 支持键盘 ← / → 切换分类</p>
+      <div class="u271-cs" role="radiogroup" aria-label="按日志类型筛选">
+        <span class="u271-pl" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="u271-ch is-on"
+          data-chip="__all"
+          role="radio"
+          aria-checked="true"
+          tabindex="0"
+        >
+          <span>全部</span><i>{entries.length}</i>
+        </button>
+        {tagList.map((tag) => (
+          <button
+            type="button"
+            class="u271-ch"
+            data-chip={tag.name}
+            role="radio"
+            aria-checked="false"
+            tabindex="-1"
+          >
+            <span>{tag.name}</span><i>{tag.count}</i>
+          </button>
+        ))}
+      </div>
+    </div>
 
-        <div class="log-year-list">
-          {group.entries.map((entry) => {
-            const { month, day } = dateParts(entry.date);
-            const isLatest = entry.date === latestDate;
-            return (
-              <article class="log-entry" id={`log-${entry.date}`}>
-                <div class="log-date">
-                  <strong>{day}</strong>
-                  <span>{month}月</span>
-                </div>
-                <div class="log-axis" aria-hidden="true">
-                  <span class:list={['log-dot', { 'is-latest': isLatest }]}></span>
-                </div>
-                <div class="log-card">
-                  <div class="log-card-head">
-                    <h3>{entry.title}</h3>
-                    <div class="log-badges">
-                      <span class="log-tag">{entry.tag}</span>
-                      {isLatest && <span class="log-latest">最新</span>}
+    <div class="log-timeline-body">
+      {yearGroups.map((group) => (
+        <section class="log-year" data-year-section={group.year} aria-label={`${group.year} 年更新`}>
+          <div class="log-year-bar">
+            <span class="log-year-label">{group.year}</span>
+            <span class="log-year-count" data-year-count>{group.items.length} 条</span>
+          </div>
+          <div class="u271-tl">
+            {group.items.map((item) => (
+              <div class="u271-en" data-log-item data-tag={item.entry.tag}>
+                <div>
+                  <article class="u271-in" id={item.id} style={`--c:${item.accent}`}>
+                    <span
+                      class:list={['u271-dt', { 'is-new': item.isLatest }]}
+                      role="img"
+                      aria-label={item.isLatest ? '最新更新' : item.entry.tag}
+                    ></span>
+                    <div class="u271-mt">
+                      <time class="u271-date" datetime={item.entry.date}>
+                        {item.entry.date.replaceAll('-', '.')}
+                      </time>
+                      <span class="u271-date-zh">{item.month}月{item.day}日</span>
+                      <span class="u271-tg">{item.entry.tag}</span>
+                      {item.isLatest && <span class="u271-nw">最新</span>}
                     </div>
-                  </div>
-                  {entry.summary && <p class="log-summary">{entry.summary}</p>}
-                  <ul class="log-items">
-                    {entry.items.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ul>
+                    <h2 class="u271-title">{item.entry.title}</h2>
+                    {item.entry.summary && <p class="u271-sum">{item.entry.summary}</p>}
+
+                    <!-- Lucian #288 · Expandable details for long item lists -->
+                    <div class="u288 log-expand" data-expand data-count={item.entry.items.length}>
+                      <div class="u288-dt" data-expand-dt>
+                        <div class="u288-in">
+                          <ul class="log-items">
+                            {item.entry.items.map((text) => <li>{text}</li>)}
+                          </ul>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="u288-mr"
+                        data-expand-btn
+                        aria-expanded="false"
+                        hidden
+                      >
+                        <span>展开全部 {item.entry.items.length} 条</span>
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                          <path
+                            d="M2.5 4.5L6 8l3.5-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          ></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </article>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-    ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .log-page {
+    --ux-surface: var(--efu-card-bg);
+    --ux-surface-2: color-mix(in srgb, var(--efu-secondbg) 80%, transparent);
+    --ux-ink: var(--efu-fontcolor);
+    --ux-ink-2: var(--efu-secondtext);
     width: 100%;
     max-width: 980px;
     margin: 0 auto;
   }
 
-  .log-overview {
-    display: flex;
+  .log-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(min(100%, 280px), 360px);
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 22px 26px;
+    gap: clamp(20px, 3.5vw, 40px);
+    padding: clamp(20px, 3vw, 28px);
+    border-radius: 24px;
     background:
       radial-gradient(
-        120% 150% at 0% 0%,
-        color-mix(in srgb, var(--efu-main) 16%, transparent),
-        transparent 62%
+        120% 160% at 0% 0%,
+        color-mix(in srgb, var(--efu-main) 14%, transparent),
+        transparent 64%
       ),
       var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 16px;
     box-shadow: var(--efu-shadow-border);
-  }
-
-  .log-overview-copy {
-    min-width: 0;
   }
 
   .log-kicker {
-    display: inline-block;
-    margin-bottom: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
     color: var(--efu-main);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
   }
 
-  .log-overview-copy p {
+  .log-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--efu-main);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--efu-main) 12%, transparent);
+  }
+
+  .log-hero-copy .log-lead {
     margin: 0;
-    color: var(--efu-secondtext);
-    font-size: 0.9rem;
+    text-wrap: pretty;
+    color: var(--efu-fontcolor);
+    font-size: clamp(1rem, 1.6vw, 1.12rem);
+    font-weight: 700;
     line-height: 1.7;
   }
 
-  .log-stats {
+  .log-hero-copy .log-hero-tip {
+    margin: 8px 0 0;
+    color: var(--efu-secondtext);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .log-hero .u426 {
+    --u426-w: 100%;
+    width: 100%;
+    justify-self: end;
+  }
+
+  /* Neutralize theme article prose rules (.article-container p / ul li:before) inside cards */
+  .article-container .log-page .log-lead,
+  .article-container .log-page .log-hero-tip,
+  .article-container .log-page .u271-hd > p,
+  .article-container .log-page .u271-sum {
+    text-align: left;
+    letter-spacing: 0;
+  }
+  .article-container .log-page ul.u426-cd > li.u426-c::before {
+    content: none !important;
+    border: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* ---- Original #271 styles ---- */
+  .u271{position:relative;width:300px;height:480px;border-radius:32px;overflow:hidden;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong);color:var(--ux-ink)}
+  .u271-hd{position:absolute;left:0;right:0;top:0;z-index:2;padding:24px 18px 12px;background:linear-gradient(var(--ux-surface) 82%,transparent)}
+  .u271-hd h3{margin:0;font-size:20px;font-weight:900;letter-spacing:-.035em}
+  .u271-hd p{margin:3px 0 0;font-size:10.5px;font-weight:650;color:var(--ux-ink-3)}
+  .u271-cs{position:relative;display:flex;gap:2px;margin-top:14px;padding:3px;border-radius:999px;background:var(--ux-surface-2);box-shadow:inset 0 0 0 1px var(--ux-line)}
+  .u271-pl{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 12px) / 4);border-radius:999px;background:var(--ux-surface);box-shadow:0 2px 6px -2px var(--ux-shadow-strong),0 0 0 1px var(--ux-line);transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+  .u271-ch{position:relative;flex:1;height:28px;border:0;border-radius:999px;background:none;color:var(--ux-ink-3);font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:color .25s;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .u271-ch.is-on{color:var(--ux-ink)}
+  .u271-ch:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}
+  .u271-ch i{font-style:normal;font-size:9px;font-weight:850;color:var(--ux-ink-3);font-variant-numeric:tabular-nums}
+  .u271-sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:128px 16px 24px 10px}
+  .u271-sc::-webkit-scrollbar{display:none}
+  .u271-sc:focus-visible{outline:2px solid var(--ux-accent);outline-offset:-4px;border-radius:32px}
+  .u271-tl{position:relative}
+  .u271-tl::before{content:"";position:absolute;left:15px;top:12px;bottom:6px;width:2px;border-radius:1px;background:var(--ux-line)}
+  .u271-en{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .45s cubic-bezier(.3,.8,.3,1),opacity .3s,transform .45s cubic-bezier(.3,.8,.3,1)}
+  .u271-en.is-off{grid-template-rows:0fr;opacity:0;transform:translateX(10px)}
+  .u271-en>div{min-height:0;overflow:hidden}
+  .u271-in{position:relative;padding:6px 0 10px 32px}
+  .u271-dt{position:absolute;left:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--ux-surface);box-shadow:inset 0 0 0 2px var(--c)}
+  .u271-dt.is-new{background:var(--c)}
+  .u271-dt.is-new::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--c);animation:u271-p 1.8s ease-out infinite}
+  @keyframes u271-p{from{transform:scale(.6);opacity:.9}to{transform:scale(1.5);opacity:0}}
+  .u271-mt{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:var(--ux-ink-3)}
+  .u271-mt b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--ux-ink-2)}
+  .u271-tg{padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:9.5px;font-weight:850}
+  .u271-nw{margin-left:auto;padding:2px 6px;border-radius:5px;background:var(--ux-ink);color:var(--ux-surface);font-size:9px;font-weight:850}
+  .u271-in h4{margin:6px 0 0;font-size:13.5px;font-weight:850;letter-spacing:-.02em;line-height:1.3}
+  .u271-in p{margin:4px 0 0;font-size:11px;line-height:1.5;font-weight:600;color:var(--ux-ink-2)}
+  @media (prefers-reduced-motion: reduce){.u271-en,.u271-pl{transition:none}.u271-dt.is-new::after{animation:none}}
+
+  /* ---- #271 footprint & real-data adaptations (page-level timeline, not inner scroll) ---- */
+  .log-changelog.u271 {
+    width: 100%;
+    height: auto;
+    margin-top: 22px;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+  }
+  .log-changelog .u271-hd {
+    position: sticky;
+    top: 10px;
+    padding: 14px 18px 14px;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--ux-surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 0 0 1px var(--ux-line),
+      0 18px 32px -26px var(--ux-shadow-strong);
+  }
+  .log-hd-row {
     display: flex;
-    flex: none;
     align-items: center;
-    gap: 16px;
-  }
-
-  .log-stats div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .log-stats strong {
-    color: var(--efu-fontcolor);
-    font-size: 1.05rem;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .log-stats span {
-    color: var(--efu-secondtext);
-    font-size: 10px;
-  }
-
-  .log-stats i {
-    width: 1px;
-    height: 28px;
-    background: var(--style-border);
-  }
-
-  .log-timeline {
-    margin-top: 26px;
-  }
-
-  .log-year + .log-year {
-    margin-top: 24px;
-  }
-
-  .log-year-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-    padding-left: 2px;
-  }
-
-  .log-year-head span {
-    color: var(--efu-fontcolor);
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-  }
-
-  .log-year-head em {
-    padding: 2px 8px;
-    color: var(--efu-secondtext);
-    font-size: 10px;
-    font-style: normal;
-    background: var(--efu-secondbg);
-    border-radius: 999px;
-  }
-
-  .log-year-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .log-entry {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .log-date {
-    display: flex;
-    flex: 0 0 48px;
-    flex-direction: column;
-    align-items: flex-end;
-    padding-top: 18px;
-    color: var(--efu-secondtext);
-    line-height: 1;
-  }
-
-  .log-date strong {
-    color: var(--efu-fontcolor);
-    font-size: 1.3rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .log-date span {
-    margin-top: 3px;
-    font-size: 10px;
-  }
-
-  .log-axis {
-    position: relative;
-    display: flex;
-    flex: 0 0 28px;
-    justify-content: center;
-  }
-
-  .log-axis::before {
-    position: absolute;
-    top: 0;
-    bottom: -16px;
-    width: 2px;
-    content: '';
-    background: color-mix(in srgb, var(--efu-main) 22%, var(--style-border));
-  }
-
-  .log-entry:last-child .log-axis::before {
-    bottom: calc(100% - 31px);
-  }
-
-  .log-dot {
-    position: relative;
-    z-index: 1;
-    width: 9px;
-    height: 9px;
-    margin-top: 24px;
-    background: var(--efu-card-bg);
-    border: 2px solid color-mix(in srgb, var(--efu-main) 45%, var(--style-border));
-    border-radius: 50%;
-    box-shadow: 0 0 0 4px var(--efu-card-bg);
-  }
-
-  .log-dot.is-latest {
-    background: var(--efu-main);
-    border-color: var(--efu-main);
-  }
-
-  .log-card {
-    flex: 1;
-    min-width: 0;
-    padding: 18px 20px;
-    background: var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 13px;
-    box-shadow: var(--efu-shadow-border);
-    transition:
-      transform 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-
-  .log-card:hover {
-    border-color: color-mix(in srgb, var(--efu-main) 55%, var(--style-border));
-    box-shadow: var(--efu-shadow-main);
-    transform: translateX(3px);
-  }
-
-  .log-card-head {
-    display: flex;
-    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
   }
-
-  .log-card-head h3 {
+  .article-container .log-page .log-hd-row > h2 {
     margin: 0;
-    color: var(--efu-fontcolor);
-    font-size: 1.02rem;
-    font-weight: 750;
-    line-height: 1.4;
+    padding: 0;
+    border-top: 0;
+    display: block;
+    font-size: 16px;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .log-count {
+    color: var(--ux-ink-3);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .log-changelog .u271-hd > p {
+    margin: 3px 0 0;
+    font-size: 11px;
+  }
+  .log-changelog .u271-cs {
+    border-radius: 18px;
+  }
+  .log-changelog .u271-pl {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    width: 0;
+    height: 28px;
+    transition:
+      transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+      width 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
 
-  .log-badges {
+  .log-timeline-body {
+    margin-top: 20px;
+    padding: 0 2px;
+  }
+  .log-year + .log-year {
+    margin-top: 24px;
+  }
+  .log-year[hidden] {
+    display: none !important;
+  }
+  .log-year-bar {
     display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 5px;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px 28px;
   }
-
-  .log-tag,
-  .log-latest {
-    padding: 2px 7px;
-    font-size: 9px;
-    line-height: 1.6;
+  .log-year-label {
+    color: var(--efu-fontcolor);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .log-year-count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .log-changelog .u271-tl::before {
+    left: 9px;
+    top: 22px;
+    bottom: 22px;
+    background: color-mix(in srgb, var(--efu-main) 18%, var(--ux-line));
+  }
+  .log-changelog .u271-in {
+    margin: 0 0 12px 28px;
+    padding: 18px 22px 16px;
+    border-radius: 20px;
+    background: var(--ux-surface);
+    box-shadow:
+      0 0 0 1px var(--ux-line),
+      0 18px 36px -30px var(--ux-shadow-strong);
+    scroll-margin-top: 138px;
+    transition:
+      box-shadow 0.3s var(--ux-ease),
+      transform 0.3s var(--ux-ease);
+    word-break: normal;
+  }
+  .log-changelog .u271-in:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--c) 38%, var(--ux-line)),
+      0 22px 40px -28px color-mix(in srgb, var(--c) 26%, transparent);
+  }
+  .log-changelog .u271-dt {
+    left: -24px;
+    top: 23px;
+  }
+  .log-changelog .u271-mt {
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .log-changelog .u271-date {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-weight: 750;
+    color: var(--ux-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-changelog .u271-date-zh {
+    color: var(--ux-ink-3);
+    font-weight: 650;
+  }
+  .log-changelog .u271-tg {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    color: color-mix(in srgb, var(--c) 70%, var(--ux-ink));
+  }
+  .log-changelog .u271-nw {
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--efu-main);
+    color: #fff;
     border-radius: 999px;
   }
-
-  .log-tag {
-    color: var(--efu-main);
-    background: color-mix(in srgb, var(--efu-main) 11%, transparent);
-  }
-
-  .log-latest {
-    color: #fff;
-    background: var(--efu-main);
-  }
-
-  .log-summary {
-    margin: 7px 0 0;
-    color: var(--efu-secondtext);
-    font-size: 0.84rem;
-    line-height: 1.65;
-  }
-
-  .log-items {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin: 12px 0 0;
+  .article-container .log-page .u271-in > .u271-title {
+    display: block;
+    margin: 8px 0 0;
     padding: 0;
+    border-top: 0;
+    color: var(--ux-ink);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.42;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .article-container .log-page .u271-in > .u271-sum {
+    display: block;
+    margin: 7px 0 0;
+    color: var(--ux-ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.7;
+    word-break: normal;
+  }
+
+  /* ---- Original #288 styles ---- */
+  .u288{position:relative;width:300px;height:480px;border-radius:32px;overflow:hidden;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong);color:var(--ux-ink)}
+  .u288-dt{position:relative;height:170px;overflow:hidden;margin-top:10px;transition:height .65s cubic-bezier(.3,.8,.25,1)}
+  .u288-dt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--ux-surface) 88%);pointer-events:none;transition:opacity .4s}
+  .u288.is-open .u288-dt::after{opacity:0}
+  .u288-mr{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);height:42px;margin:6px 14px 0;border:0;border-radius:12px;background:var(--ux-surface);box-shadow:inset 0 0 0 1.5px var(--ux-ink);color:var(--ux-ink);font:inherit;font-size:12px;font-weight:850;cursor:pointer;position:relative;z-index:1}
+  .u288-mr:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+  .u288-mr svg{width:12px;height:12px;transition:transform .35s}
+  .u288.is-open .u288-mr svg{transform:rotate(180deg)}
+  @media (prefers-reduced-motion: reduce){.u288-dt,.u288-dt::after,.u288-mr svg{transition:none}}
+
+  /* ---- #288 footprint adaptations: inline inside each log card ---- */
+  .log-expand.u288 {
+    width: 100%;
+    height: auto;
+    margin-top: 4px;
+    overflow: visible;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .log-expand .u288-dt {
+    height: auto;
+    margin-top: 6px;
+  }
+  .log-expand .u288-dt::after {
+    height: 82px;
+    opacity: 0;
+    background: linear-gradient(transparent, var(--ux-surface) 90%);
+  }
+  .log-expand.is-clamped:not(.is-open) .u288-dt::after {
+    opacity: 1;
+  }
+  .log-expand .u288-mr {
+    width: 100%;
+    height: 36px;
+    margin: 10px 0 0;
+    border-radius: 11px;
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    color: var(--ux-ink-2);
+    background: var(--ux-surface-2);
+    font-size: 12px;
+  }
+  .log-expand .u288-mr:hover {
+    color: var(--efu-main);
+    box-shadow: inset 0 0 0 1.5px var(--efu-main);
+  }
+  .log-expand .u288-mr[hidden] {
+    display: none !important;
+  }
+
+  /* List styles must outrank .article-container ul > li:not(.tab):before */
+  .article-container .log-page .log-items,
+  .log-page ul.log-items {
+    padding: 0;
+    margin: 6px 0 0;
     list-style: none;
+    counter-reset: none;
   }
-
-  .log-items li {
+  .article-container .log-page .log-items > li:not(.tab) {
     position: relative;
-    padding-left: 13px;
-    color: var(--efu-fontcolor);
-    font-size: 0.86rem;
-    line-height: 1.65;
+    margin: 5px 0;
+    padding: 0 0 0 15px;
+    color: var(--ux-ink);
+    font-size: 13px;
+    line-height: 1.72;
+    list-style: none;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
-
-  .log-items li::before {
-    position: absolute;
-    top: 0.66em;
-    left: 0;
-    width: 4px;
-    height: 4px;
+  .article-container .log-page .log-items > li:not(.tab)::before,
+  .log-page ul.log-items > li:not(.tab)::before {
     content: '';
-    background: color-mix(in srgb, var(--efu-main) 55%, var(--efu-secondtext));
+    position: absolute;
+    top: 0.7em;
+    left: 1px;
+    width: 5px;
+    height: 5px;
+    border: 0;
     border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 65%, var(--ux-ink));
+    transition: none;
   }
 
-  @media (max-width: 720px) {
-    .log-overview {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 16px;
-      padding: 20px;
+  @media (max-width: 900px) {
+    .log-hero {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .log-stats {
-      width: 100%;
-      justify-content: space-between;
+    .log-hero .u426 {
+      justify-self: stretch;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .log-hero {
+      padding: 18px 16px;
+      border-radius: 20px;
     }
 
-    .log-entry {
-      gap: 0;
+    .log-hero .u426-cd {
+      padding: 18px 4px;
     }
 
-    .log-date {
-      flex-basis: 38px;
+    .log-hero .u426-c small {
+      font-size: 10.5px;
     }
 
-    .log-axis {
-      flex-basis: 22px;
+    .log-changelog .u271-hd {
+      top: 8px;
+      padding: 12px 12px;
+      border-radius: 20px;
     }
 
-    .log-card {
-      padding: 16px;
+    .log-hd-row > h2 {
+      font-size: 15px;
     }
 
-    .log-card-head {
-      flex-direction: column;
-      gap: 7px;
+    .log-count {
+      font-size: 10.5px;
     }
 
-    .log-badges {
-      justify-content: flex-start;
+    .log-changelog .u271-cs {
+      flex-wrap: wrap;
+      gap: 4px;
+      border-radius: 16px;
+    }
+
+    .log-changelog .u271-ch {
+      flex: 1 1 calc(33.33% - 4px);
+      min-width: 64px;
+      height: 32px;
+      font-size: 12px;
+    }
+
+    .log-changelog .u271-pl {
+      height: 32px;
+    }
+
+    .log-changelog .u271-in {
+      margin-left: 20px;
+      padding: 15px 14px 14px;
+      border-radius: 16px;
+    }
+
+    .log-changelog .u271-dt {
+      left: -16px;
+      top: 19px;
+    }
+
+    .log-year-bar {
+      margin-left: 20px;
+    }
+
+    .article-container .log-page .u271-in > .u271-title {
+      font-size: 15.5px;
+    }
+
+    .article-container .log-page .u271-in > .u271-sum,
+    .article-container .log-page .log-items > li:not(.tab) {
+      font-size: 12.5px;
+    }
+
+    .u271-ch:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .log-changelog .u271-pl,
+    .log-changelog .u271-in {
+      transition: none;
     }
   }
 </style>
+
+<script>
+  function setupChangelog(root: HTMLElement) {
+    if (root.dataset.logReady === 'true') return;
+    root.dataset.logReady = 'true';
+
+    const cs = root.querySelector<HTMLElement>('.u271-cs');
+    const pl = root.querySelector<HTMLElement>('.u271-pl');
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.u271-ch'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-log-item]'));
+    const yearSections = Array.from(root.querySelectorAll<HTMLElement>('[data-year-section]'));
+    const countEl = root.querySelector<HTMLElement>('[data-filter-count]');
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!cs || !pl || !chips.length) return;
+
+    let cur = '__all';
+
+    const movePill = (btn: HTMLElement) => {
+      pl.style.width = btn.offsetWidth + 'px';
+      pl.style.height = btn.offsetHeight + 'px';
+      pl.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+    };
+
+    function pick(key: string, focus = false) {
+      const idx = chips.findIndex((b) => (b.dataset.chip || '__all') === key);
+      if (idx < 0) return;
+      cur = chips[idx].dataset.chip || '__all';
+
+      chips.forEach((b, k) => {
+        const on = k === idx;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      movePill(chips[idx]);
+      if (focus) chips[idx].focus();
+
+      // #271 fold filter: non-matching entries fold via grid-template-rows 1fr -> 0fr.
+      items.forEach((w) => {
+        const off = cur !== '__all' && w.dataset.tag !== cur;
+        w.classList.toggle('is-off', off);
+        w.setAttribute('aria-hidden', String(off));
+        w.inert = off;
+      });
+
+      yearSections.forEach((sec) => {
+        const inside = Array.from(sec.querySelectorAll<HTMLElement>('[data-log-item]'));
+        const visible = inside.filter((w) => !w.classList.contains('is-off')).length;
+        sec.hidden = visible === 0;
+        const badge = sec.querySelector<HTMLElement>('[data-year-count]');
+        if (badge) badge.textContent = `${visible} 条`;
+      });
+
+      const shown = items.filter((w) => !w.classList.contains('is-off')).length;
+      if (countEl) countEl.textContent = `显示 ${shown} / 共 ${items.length} 条`;
+    }
+
+    chips.forEach((b, i) => {
+      b.addEventListener('click', () => pick(b.dataset.chip || '__all'));
+      b.addEventListener('keydown', (e) => {
+        const k = e.key;
+        let next = -1;
+        if (k === 'ArrowRight' || k === 'ArrowDown') next = (i + 1) % chips.length;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') next = (i - 1 + chips.length) % chips.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = chips.length - 1;
+        if (next === -1) return;
+        e.preventDefault();
+        pick(chips[next].dataset.chip || '__all', true);
+      });
+    });
+
+    const realign = () => {
+      const active = chips.find((b) => b.getAttribute('aria-checked') === 'true') || chips[0];
+      movePill(active);
+    };
+    realign();
+    requestAnimationFrame(realign);
+    document.fonts?.ready?.then(realign).catch(() => {});
+
+    const ro = new ResizeObserver(realign);
+    ro.observe(cs);
+
+    // #288 expandable lists for each log card's item bullets.
+    const SHUT = 158;
+    const cleanups: Array<() => void> = [];
+    root.querySelectorAll<HTMLElement>('[data-expand]').forEach((box, idx) => {
+      const dt = box.querySelector<HTMLElement>('[data-expand-dt]');
+      const inn = dt?.querySelector<HTMLElement>('.u288-in');
+      const btn = box.querySelector<HTMLButtonElement>('[data-expand-btn]');
+      const label = btn?.querySelector('span');
+      if (!dt || !inn || !btn || !label) return;
+
+      const count = box.dataset.count || '0';
+      const shutLabel = `展开全部 ${count} 条`;
+      const openLabel = '收起明细';
+      const uid = `u288-log-${idx}-${Math.random().toString(36).slice(2, 6)}`;
+      dt.id = uid;
+      btn.setAttribute('aria-controls', uid);
+      let open = false;
+
+      const measureCanClamp = () => inn.offsetHeight > SHUT + 16;
+
+      const sync = () => {
+        const canClamp = measureCanClamp();
+        box.classList.toggle('is-clamped', canClamp);
+        btn.hidden = !canClamp;
+        box.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        label.textContent = open ? openLabel : shutLabel;
+        if (!canClamp) {
+          open = false;
+          dt.style.height = 'auto';
+          box.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+          label.textContent = openLabel;
+          return;
+        }
+        dt.style.height = open ? inn.offsetHeight + 'px' : SHUT + 'px';
+      };
+
+      const onBtn = () => {
+        if (!measureCanClamp()) return;
+        open = !open;
+        sync();
+        if (!open) {
+          // #288 collapse keeps place: scroll window back to the card when scrolled past it.
+          const card = box.closest<HTMLElement>('.u271-in') || box;
+          const rect = card.getBoundingClientRect();
+          const targetTop = window.scrollY + rect.top - 128;
+          if (rect.top < 128) {
+            if (rm) {
+              window.scrollTo(0, Math.max(0, targetTop));
+            } else {
+              const y0 = window.scrollY;
+              const yEnd = Math.max(0, targetTop);
+              const t0 = performance.now();
+              const step = (now: number) => {
+                const k = Math.min(1, (now - t0) / 650);
+                const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                window.scrollTo(0, y0 + (yEnd - y0) * e);
+                if (k < 1) requestAnimationFrame(step);
+              };
+              requestAnimationFrame(step);
+            }
+          }
+        }
+      };
+      btn.addEventListener('click', onBtn);
+
+      const roItem = new ResizeObserver(() => {
+        const canClamp = measureCanClamp();
+        if (canClamp) {
+          if (open) dt.style.height = inn.offsetHeight + 'px';
+          else if (!box.classList.contains('is-clamped')) dt.style.height = SHUT + 'px';
+        } else if (dt.style.height !== 'auto') {
+          open = false;
+          sync();
+        }
+        box.classList.toggle('is-clamped', canClamp);
+        btn.hidden = !canClamp;
+      });
+      roItem.observe(inn);
+      cleanups.push(() => {
+        btn.removeEventListener('click', onBtn);
+        roItem.disconnect();
+      });
+      sync();
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        ro.disconnect();
+        cleanups.forEach((fn) => fn());
+      },
+      { once: true },
+    );
+  }
+
+  function initLogsPages() {
+    document.querySelectorAll<HTMLElement>('[data-changelog]').forEach(setupChangelog);
+  }
+  initLogsPages();
+  document.addEventListener('astro:page-load', initLogsPages);
+</script>
