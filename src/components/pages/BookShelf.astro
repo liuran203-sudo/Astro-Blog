@@ -1,4 +1,8 @@
 ---
+// Lucian UX/UI Prompt #237 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#237
+// Lucian UX/UI Prompt #441 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#441
+// Lucian UX/UI Prompt #092 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#092
+// Lucian UX/UI Prompt #292 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#292
 import type { Book } from '@/data/books';
 
 interface Props {
@@ -11,178 +15,239 @@ const platforms = ['全部', ...new Set(books.map((book) => book.platform))];
 const statuses = ['全部', '已完结', '连载中'];
 const finishedCount = books.filter((book) => book.status === '已完结').length;
 const readingCount = books.filter((book) => book.status === '连载中').length;
-const platformKey = (platform: Book['platform']) =>
-  ({
-    起点中文网: 'qidian',
-    纵横中文网: 'zongheng',
-    番茄小说: 'fanqie',
-    其他平台: 'other',
-  })[platform] ?? 'other';
+const favStorageKey = 'zbook:favorites:v1';
+
+const headlineCopies = [
+  ['读过的故事', '放在这里'],
+  [`已完结 ${finishedCount} 本`, `${readingCount} 本仍在连载`],
+  [`${platforms.length - 1} 个阅读平台`, `${categories.length - 1} 种题材分类`],
+];
+
 const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
   value === '全部'
     ? books.length
     : books.filter((book) => book[type] === value).length;
 ---
 
-<div class="library-page" data-library>
-  <section class="library-hero">
-    <div class="library-hero-copy">
-      <span class="library-kicker">BOOKSHELF</span>
-      <h2>读过的故事，放在这里</h2>
-      <p>
-        共 {books.length} 本，已完结 {finishedCount} 本，连载中 {readingCount} 本。按阅读顺序整理，
-        支持按分类、平台和状态筛选。
-      </p>
+<div class="ux library-lx bookshelf-lx" data-library data-fav-key={favStorageKey}>
+  <section class="ux u237 book-head" data-lines={JSON.stringify(headlineCopies)} aria-label="书单概览">
+    <div class="book-head-krow">
+      <p class="u237-k"><span>BOOKSHELF · 私人书架</span><span>FICTION ARCHIVE</span></p>
+      <div class="library-hero-mark" data-reader-secret aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
+          <path d="M4 5.5v16M8 7h8M8 11h6"></path>
+        </svg>
+      </div>
     </div>
-    <div class="library-hero-mark" data-reader-secret aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
-        <path d="M4 5.5v16M8 7h8M8 11h6"></path>
+    <h2 class="u237-h">
+      <svg class="u237-u" viewBox="0 0 210 22" aria-hidden="true">
+        <path d="M3 14c30-8 62-9 96-5s70 6 108-4"></path>
       </svg>
+    </h2>
+    <p class="book-head-lead">
+      共 {books.length} 本，已完结 {finishedCount} 本，连载中 {readingCount} 本。点击封面右上角的心形可加入「收藏」，支持按分类、平台和状态组合筛选。
+    </p>
+    <div class="u237-ft">
+      <span class="u237-ct"><b>01</b> / 03</span>
+      <button class="u237-re" type="button">Replay</button>
+      <button class="u237-pv" type="button" aria-label="上一组标题">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <button class="u237-nx" type="button" aria-label="下一组标题">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
     </div>
   </section>
 
   <section class="library-toolbar" aria-label="书单筛选">
-    <label class="library-search">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
+    <div class="u092-q library-search">
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.5"></circle>
+        <path d="M12.2 12.2L16 16"></path>
       </svg>
       <input
+        class="u092-in"
         type="search"
         placeholder="搜索书名、作者或关键词"
         autocomplete="off"
+        aria-label="搜索书名、作者或关键词"
         data-book-search
       />
-      <button type="button" class="library-search-clear" data-book-clear hidden aria-label="清空搜索">
-        ×
+      <button type="button" class="u092-x" hidden data-book-clear aria-label="清空搜索">
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M3 3l8 8M11 3l-8 8"></path>
+        </svg>
       </button>
-    </label>
+    </div>
 
-    <div class="library-filter-row">
-      <span class="library-filter-label">分类</span>
-      <div class="library-chips">
-        {categories.map((category) => (
+    <div class="library-filter-rows">
+      <div class="library-filter-row">
+        <span class="library-filter-label">分类</span>
+        <div class="library-chips" role="group" aria-label="按分类筛选">
+          {categories.map((category) => (
+            <button
+              type="button"
+              class="u292-f"
+              data-filter="category"
+              data-value={category}
+              aria-pressed={category === '全部' ? 'true' : 'false'}
+            >
+              {category}
+              <em>{countFor('category', category)}</em>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="library-filter-row">
+        <span class="library-filter-label">平台</span>
+        <div class="library-chips" role="group" aria-label="按平台筛选">
+          {platforms.map((platform) => (
+            <button
+              type="button"
+              class="u292-f"
+              data-filter="platform"
+              data-value={platform}
+              aria-pressed={platform === '全部' ? 'true' : 'false'}
+            >
+              {platform}
+              <em>{countFor('platform', platform)}</em>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="library-filter-row">
+        <span class="library-filter-label">状态</span>
+        <div class="library-chips" role="group" aria-label="按阅读状态或收藏筛选">
+          {statuses.map((status) => (
+            <button
+              type="button"
+              class="u292-f"
+              data-filter="status"
+              data-value={status}
+              aria-pressed={status === '全部' ? 'true' : 'false'}
+            >
+              {status}
+              <em>{countFor('status', status)}</em>
+            </button>
+          ))}
           <button
             type="button"
-            class:list={['library-chip', { 'is-active': category === '全部' }]}
-            data-filter="category"
-            data-value={category}
-            aria-pressed={category === '全部' ? 'true' : 'false'}
+            class="u292-f is-fav-filter"
+            data-fav-filter
+            aria-pressed="false"
           >
-            {category}
-            <em>{countFor('category', category)}</em>
+            已收藏 <em data-fav-count>0</em>
           </button>
-        ))}
+        </div>
       </div>
     </div>
 
-    <div class="library-filter-row">
-      <span class="library-filter-label">平台</span>
-      <div class="library-chips">
-        {platforms.map((platform) => (
-          <button
-            type="button"
-            class:list={['library-chip', { 'is-active': platform === '全部' }]}
-            data-filter="platform"
-            data-value={platform}
-            aria-pressed={platform === '全部' ? 'true' : 'false'}
-          >
-            {platform}
-            <em>{countFor('platform', platform)}</em>
-          </button>
-        ))}
-      </div>
+    <div class="u092-fs library-active-fs" role="group" aria-label="当前筛选条件" data-active-filters>
+      <button class="u092-rs" type="button" hidden data-book-reset>
+        <svg viewBox="0 0 13 13" aria-hidden="true">
+          <path d="M2.5 6.5a4 4 0 1 0 1.2-2.9M2.5 1.8v2.4h2.4"></path>
+        </svg>
+        重置筛选
+      </button>
     </div>
 
-    <div class="library-filter-row">
-      <span class="library-filter-label">状态</span>
-      <div class="library-chips">
-        {statuses.map((status) => (
-          <button
-            type="button"
-            class:list={['library-chip', { 'is-active': status === '全部' }]}
-            data-filter="status"
-            data-value={status}
-            aria-pressed={status === '全部' ? 'true' : 'false'}
-          >
-            {status}
-            <em>{countFor('status', status)}</em>
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div class="library-result">
-      <span><strong data-book-count>{books.length}</strong> 本在架</span>
+    <div class="u092-meta library-meta">
+      <span role="status" aria-live="polite"><b data-book-count>{books.length}</b> 本在架</span>
       <span class="library-filter-note" data-book-filter-note></span>
-      <button type="button" class="library-reset" data-book-reset>重置筛选</button>
     </div>
   </section>
 
-  <div class="library-grid">
-    {books.map((book) => {
-      const key = platformKey(book.platform);
-      const searchText = [
-        book.title,
-        book.author,
-        book.category,
-        book.subcategory,
-        book.platform,
-        book.description,
-      ].join(' ');
+  <div class="library-grid" data-book-grid>
+    {books.map((book, i) => {
       return (
-        <a
-          class="library-card"
-          href={book.url}
-          target="_blank"
-          rel="noopener noreferrer"
+        <article
+          class="u441-c book-card"
           data-book-card
+          data-id={book.url}
+          data-idx={i}
           data-category={book.category}
           data-platform={book.platform}
           data-status={book.status}
-          data-search={searchText}
+          data-title={book.title}
+          data-author={book.author}
+          aria-label={`${book.title}，作者 ${book.author}，${book.status}`}
         >
-          <div class="library-cover-wrap">
-            <img
-              class="library-cover inline-img no-lightbox"
-              src={book.cover}
-              alt={`${book.title} 封面`}
-              loading="lazy"
-              decoding="async"
-            />
-            <span class:list={['library-platform', `platform-${key}`]}>
-              {book.platform}
-            </span>
+          <div class="u441-img">
+            <div class="book-obj">
+              <img
+                class="u441-cov inline-img no-lightbox"
+                src={book.cover}
+                alt={`《${book.title}》封面`}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <button
+              type="button"
+              class="u441-wl"
+              aria-pressed="false"
+              aria-label={`收藏《${book.title}》`}
+              data-book-fav={book.url}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"></path>
+              </svg>
+              <i></i>
+              <b style="--a:0deg"></b><b style="--a:60deg;--c:var(--ux-warn)"></b><b style="--a:120deg"></b><b style="--a:180deg;--c:var(--ux-warn)"></b><b style="--a:240deg"></b><b style="--a:300deg;--c:var(--ux-warn)"></b>
+            </button>
           </div>
-          <div class="library-info">
-            <div class="library-title-row">
-              <h3>{book.title}</h3>
-              <span
-                class:list={[
-                  'library-status',
-                  { 'is-reading': book.status === '连载中' },
-                ]}
-              >
+
+          <div class="u441-bd">
+            <div class="book-tags">
+              <span class="book-tag">{book.category}{book.subcategory ? ` · ${book.subcategory}` : ''}</span>
+              <span class="book-status">
+                <span class:list={['book-status-dot', { 'is-serial': book.status === '连载中' }]} aria-hidden="true"></span>
                 {book.status}
               </span>
             </div>
-            <p class="library-author">{book.author}</p>
-            <p class="library-desc">{book.description}</p>
-            <div class="library-tags">
-              <span>{book.category}</span>
-              {book.subcategory && <span>{book.subcategory}</span>}
+            <h3 class="u441-nm book-title">{book.title}</h3>
+            <p class="book-by">
+              <span>{book.author}</span><small>{book.platform}</small>
+            </p>
+            <p class="book-desc">{book.description}</p>
+            <div class="u441-row book-row">
+              <span class="book-no">NO.{String(i + 1).padStart(2, '0')}</span>
+              <a
+                class="u441-add"
+                href={book.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`前往阅读《${book.title}》`}
+              >
+                <span>
+                  去读
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+                </span>
+              </a>
             </div>
           </div>
-        </a>
+        </article>
       );
     })}
   </div>
 
-  <div class="library-empty" data-book-empty hidden>
-    <strong>没有找到对应的书</strong>
-    <span>换个关键词，或者重置筛选试试。</span>
-    <button type="button" data-book-reset>清空筛选</button>
+  <div class="library-empty u092-none" data-book-empty hidden>
+    <div class="u092-art" aria-hidden="true">
+      <svg viewBox="0 0 150 92">
+        <path class="u092-shelf" d="M8 30h134M8 56h134M8 82h134"></path>
+        <g class="u092-lens">
+          <circle cx="34" cy="38" r="20"></circle>
+          <path class="gl" d="M24 30a12 12 0 0 1 8-5"></path>
+          <path d="M48 52l14 14"></path>
+        </g>
+      </svg>
+    </div>
+    <p class="u092-nt" data-empty-title>没有找到对应的书</p>
+    <p class="u092-ns" data-empty-sub>去掉下面任意一个筛选条件试试</p>
+    <div class="u092-sgs" data-empty-suggestions></div>
   </div>
 
   <div class="reader-gate" data-reader-gate hidden>
@@ -218,92 +283,473 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
   import { READER_KEY_HASH, READER_PASS_KEY } from '@/lib/reader-access';
 
   type FilterKey = 'category' | 'platform' | 'status';
-  const root = document.querySelector<HTMLElement>('[data-library]');
-  if (root) {
-    const state: Record<FilterKey, string> & { q: string } = {
+
+  function setupLibrary(root: HTMLElement) {
+    if (root.dataset.libReady === 'true') return;
+    root.dataset.libReady = 'true';
+
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const need = <T extends HTMLElement>(sel: string): T => {
+      const el = root.querySelector<T>(sel);
+      if (!el) throw new Error('BookShelf missing ' + sel);
+      return el;
+    };
+    const state: Record<FilterKey, string> & { q: string; fav: boolean } = {
       category: '全部',
       platform: '全部',
       status: '全部',
+      fav: false,
       q: '',
     };
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-book-card]')];
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const search = root.querySelector<HTMLInputElement>('[data-book-search]')!;
-    const clear = root.querySelector<HTMLButtonElement>('[data-book-clear]')!;
-    const count = root.querySelector<HTMLElement>('[data-book-count]')!;
-    const note = root.querySelector<HTMLElement>('[data-book-filter-note]')!;
-    const empty = root.querySelector<HTMLElement>('[data-book-empty]')!;
-    const resets = [...root.querySelectorAll<HTMLButtonElement>('[data-book-reset]')];
 
-    const apply = () => {
-      const q = state.q.trim().toLowerCase();
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-book-card]'));
+    const grid = need<HTMLElement>('[data-book-grid]');
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const favFilterBtn = root.querySelector<HTMLButtonElement>('[data-fav-filter]');
+    const favCountEl = root.querySelector<HTMLElement>('[data-fav-count]');
+    const search = need<HTMLInputElement>('[data-book-search]');
+    const clear = need<HTMLButtonElement>('[data-book-clear]');
+    const count = need<HTMLElement>('[data-book-count]');
+    const note = need<HTMLElement>('[data-book-filter-note]');
+    const fsBox = need<HTMLElement>('[data-active-filters]');
+    const resetBtn = fsBox.querySelector<HTMLButtonElement>('[data-book-reset]') || need<HTMLButtonElement>('[data-book-reset]');
+    const empty = need<HTMLElement>('[data-book-empty]');
+    const emptyTitle = need<HTMLElement>('[data-empty-title]');
+    const emptySub = need<HTMLElement>('[data-empty-sub]');
+    const emptySgs = need<HTMLElement>('[data-empty-suggestions]');
+
+    const listeners: Array<() => void> = [];
+    const on = (target: EventTarget, type: string, fn: EventListener, opts?: AddEventListenerOptions) => {
+      target.addEventListener(type, fn, opts);
+      listeners.push(() => target.removeEventListener(type, fn, opts));
+    };
+
+    // ---------------- Favorites (#049 bookmark persisted) ----------------
+    const favKey = root.dataset.favKey || 'zbook:favorites:v1';
+    let favorites = new Set<string>();
+    try {
+      const raw = JSON.parse(localStorage.getItem(favKey) || '[]');
+      if (Array.isArray(raw)) favorites = new Set(raw.filter((x) => typeof x === 'string'));
+    } catch {
+      favorites = new Set();
+    }
+
+    function saveFavs() {
+      try {
+        localStorage.setItem(favKey, JSON.stringify([...favorites]));
+      } catch {
+        /* private mode */
+      }
+    }
+
+    function syncFavButtons() {
+      root.querySelectorAll<HTMLButtonElement>('[data-book-fav]').forEach((btn) => {
+        const onFav = favorites.has(btn.dataset.bookFav || '');
+        btn.setAttribute('aria-pressed', String(onFav));
+        const title = btn.closest('[data-book-card]')?.getAttribute('data-title') || '';
+        btn.setAttribute('aria-label', `${onFav ? '取消收藏' : '收藏'}《${title}》`);
+      });
+      if (favCountEl) favCountEl.textContent = String(favorites.size);
+      if (favFilterBtn) favFilterBtn.setAttribute('aria-pressed', String(state.fav));
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-book-fav]').forEach((btn) => {
+      on(btn, 'click', (ev) => {
+        (ev as MouseEvent).stopPropagation();
+        const id = btn.dataset.bookFav || '';
+        const adding = !favorites.has(id);
+        if (adding) favorites.add(id);
+        else favorites.delete(id);
+        saveFavs();
+        syncFavButtons();
+        // #441 heart particle burst on save
+        if (adding && !rm) {
+          btn.classList.remove('is-burst');
+          void btn.offsetWidth;
+          btn.classList.add('is-burst');
+        }
+        apply();
+      });
+    });
+
+    on(window, 'storage', (ev) => {
+      const se = ev as StorageEvent;
+      if (se.key !== favKey) return;
+      try {
+        const raw = JSON.parse(se.newValue || '[]');
+        favorites = new Set(Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : []);
+      } catch {
+        favorites = new Set();
+      }
+      syncFavButtons();
+      apply();
+    });
+
+    // ---------------- Filtering ----------------
+    const cardMatches = (card: HTMLElement, view: typeof state) => {
+      const q = view.q.trim().toLowerCase();
+      const searchText = (
+        (card.dataset.title || '') + ' ' +
+        (card.dataset.author || '') + ' ' +
+        (card.querySelector('.book-by')?.textContent || '') + ' ' +
+        (card.querySelector('.book-tag')?.textContent || '') + ' ' +
+        (card.querySelector('.book-desc')?.textContent || '')
+      ).toLowerCase();
+      return (
+        (view.category === '全部' || card.dataset.category === view.category) &&
+        (view.platform === '全部' || card.dataset.platform === view.platform) &&
+        (view.status === '全部' || card.dataset.status === view.status) &&
+        (!view.fav || favorites.has(card.dataset.id || '')) &&
+        (!q || searchText.includes(q))
+      );
+    };
+
+    let lastCount = cards.length;
+
+    function updateCount(n: number) {
+      if (count.textContent === String(n)) return;
+      const up = n > lastCount;
+      lastCount = n;
+      count.textContent = String(n);
+      if (!rm) {
+        count.animate(
+          [
+            { transform: `translateY(${up ? 8 : -8}px)`, opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        );
+      }
+    }
+
+    // #092 active removable chips
+    function renderChips() {
+      fsBox.querySelectorAll('.u092-ch').forEach((el) => el.remove());
+      const chips: Array<{ key: string; label: string }> = [];
+      if (state.category !== '全部') chips.push({ key: 'category', label: state.category });
+      if (state.platform !== '全部') chips.push({ key: 'platform', label: state.platform });
+      if (state.status !== '全部') chips.push({ key: 'status', label: state.status });
+      if (state.fav) chips.push({ key: 'fav', label: '已收藏' });
+
+      chips.forEach((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'u092-ch';
+        b.setAttribute('aria-label', `移除筛选：${c.label}`);
+        b.innerHTML = '<span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg>';
+        b.firstElementChild!.textContent = c.label;
+        b.addEventListener('click', () => dropConstraint(c.key));
+        fsBox.insertBefore(b, resetBtn);
+      });
+      resetBtn.hidden = chips.length === 0 && !state.q;
+    }
+
+    function dropConstraint(key: string) {
+      if (key === 'fav') state.fav = false;
+      else if (key === 'category' || key === 'platform' || key === 'status') state[key] = '全部';
+      apply();
+    }
+
+    // #092 loosen-filter suggestions
+    function renderEmptySuggestions() {
+      emptySgs.innerHTML = '';
+      emptySgs.classList.remove('pop');
+
+      type Sg = { key: string; label: string; count: number };
+      const sgs: Sg[] = [];
+      const checkDrop = (key: string, label: string) => {
+        const view = { ...state };
+        if (key === 'fav') view.fav = false;
+        else if (key === 'category' || key === 'platform' || key === 'status') view[key] = '全部';
+        const n = cards.filter((c) => cardMatches(c, view)).length;
+        if (n > 0) sgs.push({ key, label, count: n });
+      };
+      if (state.category !== '全部') checkDrop('category', state.category);
+      if (state.platform !== '全部') checkDrop('platform', state.platform);
+      if (state.status !== '全部') checkDrop('status', state.status);
+      if (state.fav) checkDrop('fav', '已收藏');
+
+      sgs.sort((a, b) => b.count - a.count);
+      const top = sgs.slice(0, 3);
+
+      if (top.length) {
+        emptyTitle.textContent = state.q.trim() ? `没有符合「${state.q.trim()}」的书` : '当前组合筛选下没有书';
+        emptySub.textContent = '去掉下面任意一个筛选条件就能看到结果';
+        top.forEach((o, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'u092-sg';
+          b.style.setProperty('--i', String(i));
+          b.innerHTML =
+            '<s></s><span></span><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg>';
+          b.querySelector('s')!.textContent = o.label;
+          b.querySelector('span')!.innerHTML = `<b>${o.count}</b> 本书`;
+          b.setAttribute('aria-label', `移除筛选 ${o.label}，可看到 ${o.count} 本书`);
+          b.addEventListener('click', () => dropConstraint(o.key));
+          emptySgs.appendChild(b);
+        });
+      } else {
+        emptyTitle.textContent = state.q.trim() ? `没有找到「${state.q.trim()}」` : '没有找到对应的书';
+        emptySub.textContent = '换个关键词，或者直接看看热门题材';
+        emptySgs.classList.add('pop');
+
+        if (state.q) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'u092-sg';
+          b.style.setProperty('--i', '0');
+          b.textContent = '清空搜索';
+          b.addEventListener('click', () => {
+            state.q = '';
+            search.value = '';
+            clear.hidden = true;
+            apply();
+            search.focus({ preventScroll: true });
+          });
+          emptySgs.appendChild(b);
+        }
+
+        const topCats = Array.from(new Set(cards.map((c) => c.dataset.category || '')))
+          .filter(Boolean)
+          .map((cat) => ({
+            cat,
+            n: cards.filter((c) => c.dataset.category === cat).length,
+          }))
+          .sort((a, b) => b.n - a.n)
+          .slice(0, 3);
+
+        topCats.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'u092-sg';
+          b.style.setProperty('--i', String(i + 1));
+          b.textContent = `${item.cat} (${item.n})`;
+          b.addEventListener('click', () => {
+            state.q = '';
+            search.value = '';
+            clear.hidden = true;
+            state.category = item.cat;
+            state.platform = '全部';
+            state.status = '全部';
+            state.fav = false;
+            apply();
+          });
+          emptySgs.appendChild(b);
+        });
+      }
+    }
+
+    function apply() {
+      const view = { ...state };
       let visible = 0;
-
+      const toReveal: HTMLElement[] = [];
       cards.forEach((card) => {
-        const matches =
-          (state.category === '全部' || card.dataset.category === state.category) &&
-          (state.platform === '全部' || card.dataset.platform === state.platform) &&
-          (state.status === '全部' || card.dataset.status === state.status) &&
-          (!q || (card.dataset.search || '').toLowerCase().includes(q));
-
-        card.hidden = !matches;
-        if (matches) visible += 1;
+        const match = cardMatches(card, view);
+        const wasHidden = card.hidden;
+        card.hidden = !match;
+        card.inert = !match;
+        if (!match) {
+          card.setAttribute('aria-hidden', 'true');
+          card.getAnimations().forEach((a) => a.cancel());
+        } else {
+          card.removeAttribute('aria-hidden');
+          visible += 1;
+          if (wasHidden) toReveal.push(card);
+        }
       });
 
-      count.textContent = String(visible);
-      empty.hidden = visible !== 0;
+      updateCount(visible);
       clear.hidden = !state.q;
+      renderChips();
+      syncFavButtons();
 
       const labels: string[] = [];
       if (state.category !== '全部') labels.push(`分类：${state.category}`);
       if (state.platform !== '全部') labels.push(`平台：${state.platform}`);
       if (state.status !== '全部') labels.push(`状态：${state.status}`);
+      if (state.fav) labels.push('只看收藏');
       note.textContent = labels.length ? `· ${labels.join(' / ')}` : '';
 
       buttons.forEach((button) => {
         const group = button.dataset.filter as FilterKey | undefined;
         if (!group) return;
         const active = state[group] === button.dataset.value;
-        button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', String(active));
       });
-    };
+
+      // Newly matching books float up one by one (#092 float-up stagger)
+      if (!rm) {
+        toReveal.slice(0, 10).forEach((card, i) => {
+          card.animate(
+            [
+              { opacity: 0, transform: 'translateY(14px) scale(.96)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 500,
+              easing: 'cubic-bezier(.34,1.45,.64,1)',
+              delay: i * 60,
+            },
+          );
+        });
+      }
+
+      grid.hidden = visible === 0;
+      empty.hidden = visible !== 0;
+      if (visible === 0) renderEmptySuggestions();
+    }
 
     buttons.forEach((button) => {
-      button.addEventListener('click', () => {
+      on(button, 'click', () => {
         const group = button.dataset.filter as FilterKey | undefined;
         if (!group) return;
-        state[group] = button.dataset.value ?? '全部';
+        const val = button.dataset.value ?? '全部';
+        // Clicking an already-active non-"全部" chip clears that group
+        state[group] = val !== '全部' && state[group] === val ? '全部' : val;
         apply();
       });
     });
 
-    search.addEventListener('input', () => {
+    if (favFilterBtn) {
+      on(favFilterBtn, 'click', () => {
+        state.fav = !state.fav;
+        apply();
+      });
+    }
+
+    on(search, 'input', () => {
       state.q = search.value;
       apply();
     });
-
-    clear.addEventListener('click', () => {
+    on(clear, 'click', () => {
       state.q = '';
       search.value = '';
+      apply();
       search.focus();
+    });
+    on(resetBtn, 'click', () => {
+      state.category = '全部';
+      state.platform = '全部';
+      state.status = '全部';
+      state.fav = false;
+      state.q = '';
+      search.value = '';
       apply();
     });
 
-    resets.forEach((button) => {
-      button.addEventListener('click', () => {
-        state.category = '全部';
-        state.platform = '全部';
-        state.status = '全部';
-        state.q = '';
-        search.value = '';
-        apply();
-      });
-    });
+    // ---------------- #237 Line-by-line mask reveal headline (borderless header) ----------------
+    const head237 = root.querySelector<HTMLElement>('.u237.book-head');
+    if (head237) {
+      const h = need<HTMLElement>('.u237-h');
+      const u = need<SVGSVGElement & HTMLElement>('.u237-u');
+      const ct = head237.querySelector<HTMLElement>('.u237-ct b');
+      const pv = head237.querySelector<HTMLButtonElement>('.u237-pv');
+      const nx = head237.querySelector<HTMLButtonElement>('.u237-nx');
+      const re = head237.querySelector<HTMLButtonElement>('.u237-re');
+      let COPY: string[][] = [];
+      try {
+        const parsed = JSON.parse(head237.dataset.lines || '[]');
+        if (Array.isArray(parsed)) {
+          COPY = parsed
+            .filter((row): row is unknown[] => Array.isArray(row) && row.length > 0)
+            .map((row) => row.map((s) => String(s)));
+        }
+      } catch {
+        COPY = [];
+      }
+      if (COPY.length && ct && pv && nx && re) {
+        let cur = -1;
+        let seq = 0;
+        let tEnter = 0;
+        let tDraw = 0;
 
+        const blocks = COPY.map((lines) => {
+          const b = document.createElement('span');
+          b.className = 'u237-cp';
+          b.setAttribute('aria-hidden', 'true');
+          lines.forEach((txt, i) => {
+            const ln = document.createElement('span');
+            const inn = document.createElement('span');
+            ln.className = 'u237-ln';
+            inn.className = 'u237-in';
+            inn.textContent = txt;
+            inn.style.setProperty('--i', String(i));
+            ln.appendChild(inn);
+            b.appendChild(ln);
+          });
+          h.insertBefore(b, u);
+          return b;
+        });
+
+        const placeUnderline = (i: number) => {
+          const b = blocks[i];
+          if (!b) return;
+          const lns = b.querySelectorAll<HTMLElement>('.u237-ln');
+          const ins = b.querySelectorAll<HTMLElement>('.u237-in');
+          const lastLn = lns[lns.length - 1];
+          const lastIn = ins[ins.length - 1];
+          if (!lastLn || !lastIn) return;
+          h.style.height = `${b.offsetHeight + 16}px`;
+          u.style.width = `${Math.max(80, Math.min(lastIn.offsetWidth + 10, root.clientWidth - 8))}px`;
+          u.style.top = `${Math.round(b.offsetTop + lastLn.offsetTop + lastLn.offsetHeight - 6)}px`;
+        };
+
+        const show = (i: number, replay = false) => {
+          window.clearTimeout(tEnter);
+          window.clearTimeout(tDraw);
+          root.classList.remove('is-drawn');
+          head237.classList.remove('is-drawn');
+          const token = ++seq;
+          const prev = cur;
+          cur = i;
+          ct.textContent = String(i + 1).padStart(2, '0');
+          h.setAttribute('aria-label', COPY[i].join(' '));
+          blocks.forEach((b, k) => {
+            if (k === prev && (k !== i || replay)) {
+              b.classList.remove('is-in');
+              b.classList.add('is-out');
+            } else if (k !== i) {
+              b.classList.remove('is-in', 'is-out');
+            }
+          });
+          const b = blocks[i];
+          const enter = () => {
+            if (!head237.isConnected || token !== seq) return;
+            b.classList.remove('is-out');
+            b.style.visibility = 'hidden';
+            void b.offsetWidth;
+            b.style.visibility = '';
+            b.classList.add('is-in');
+            placeUnderline(i);
+            tDraw = window.setTimeout(() => {
+              if (head237.isConnected && token === seq) head237.classList.add('is-drawn');
+            }, rm ? 0 : 950);
+          };
+          if (replay && !rm) tEnter = window.setTimeout(enter, 520);
+          else enter();
+        };
+
+        on(nx, 'click', () => show((cur + 1) % COPY.length));
+        on(pv, 'click', () => show((cur + COPY.length - 1) % COPY.length));
+        on(re, 'click', () => show(Math.max(0, cur), true));
+        on(window, 'resize', () => {
+          if (cur >= 0) placeUnderline(cur);
+        }, { passive: true });
+
+        const rafId = requestAnimationFrame(() => show(0));
+        listeners.push(() => {
+          cancelAnimationFrame(rafId);
+          window.clearTimeout(tEnter);
+          window.clearTimeout(tDraw);
+          seq += 1;
+        });
+      }
+    }
+
+    syncFavButtons();
     apply();
 
-    /* 书脊图标连点 5 次，才弹出书房密钥入口 */
+    // ---------------- Reader secret gate (preserved original behavior) ----------------
     const secret = root.querySelector<HTMLElement>('[data-reader-secret]');
     const gate = root.querySelector<HTMLElement>('[data-reader-gate]');
     const gateForm = root.querySelector<HTMLFormElement>('[data-reader-form]');
@@ -323,13 +769,12 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
         gateError.textContent = '';
         window.setTimeout(() => gateInput.focus(), 60);
       };
-
       const closeGate = () => {
         gate.hidden = true;
         taps = 0;
       };
 
-      secret.addEventListener('click', () => {
+      on(secret, 'click', () => {
         taps += 1;
         window.clearTimeout(tapTimer);
         tapTimer = window.setTimeout(() => {
@@ -341,12 +786,13 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
           openGate();
         }
       });
+      listeners.push(() => window.clearTimeout(tapTimer));
 
       gate.querySelectorAll<HTMLElement>('[data-reader-cancel]').forEach((element) => {
-        element.addEventListener('click', closeGate);
+        on(element, 'click', closeGate);
       });
 
-      gateForm.addEventListener('submit', async (event) => {
+      on(gateForm, 'submit', (async (event: Event) => {
         event.preventDefault();
         const value = gateInput.value.trim();
         if (!value) {
@@ -377,81 +823,238 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
         } finally {
           gateSubmit.disabled = false;
         }
-      });
+      }) as EventListener);
 
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !gate.hidden) closeGate();
+      on(document, 'keydown', (event) => {
+        const ke = event as KeyboardEvent;
+        if (ke.key === 'Escape' && !gate.hidden) closeGate();
       });
     }
+
+    listeners.push(() => {
+      root.dataset.libReady = 'false';
+    });
+    on(document, 'astro:before-swap', () => {
+      listeners.forEach((off) => off());
+    }, { once: true });
   }
+
+  function initLibraries() {
+    document.querySelectorAll<HTMLElement>('[data-library]').forEach(setupLibrary);
+  }
+  initLibraries();
+  document.addEventListener('astro:page-load', initLibraries);
 </script>
 
-<style>
-  .library-page {
+<style is:global>
+  .library-lx {
+    --u426-w: 100%;
     width: 100%;
     max-width: 1180px;
-    margin: 0 auto;
+    margin: 0 auto 40px;
+    word-break: normal;
   }
 
-  .library-hero {
+  /* Prose guards for MDX page container */
+  .article-container .library-lx h2,
+  .article-container .library-lx h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+    letter-spacing: normal;
+  }
+  .article-container .library-lx p {
+    text-align: left;
+    letter-spacing: normal;
+  }
+  .article-container .library-lx a {
+    border-bottom: none;
+  }
+
+  /* #237 Line-by-line mask reveal headline (borderless editorial header) */
+  .library-lx .u237.book-head {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0 6px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .library-lx .book-head-krow {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    padding: 24px 28px;
-    background:
-      radial-gradient(
-        120% 150% at 0% 0%,
-        color-mix(in srgb, var(--efu-main) 15%, transparent),
-        transparent 60%
-      ),
-      var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 16px;
-    box-shadow: var(--efu-shadow-border);
+    gap: 12px;
   }
-
-  .library-kicker {
-    display: inline-block;
-    margin-bottom: 7px;
-    color: var(--efu-main);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-  }
-
-  .library-hero h2 {
-    margin: 0 0 7px;
-    color: var(--efu-fontcolor);
-    font-size: 1.35rem;
-    font-weight: 800;
-  }
-
-  .library-hero p {
-    max-width: 640px;
+  .article-container .library-lx .u237-k,
+  .library-lx .u237-k {
+    flex: 1;
+    min-width: 0;
     margin: 0;
-    color: var(--efu-secondtext);
-    font-size: 0.86rem;
-    line-height: 1.7;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.14em;
+    color: var(--ux-ink-3);
+    text-align: left;
   }
-
-  .library-hero-mark {
+  .library-lx .u237-h {
+    position: relative;
+    width: 100%;
+    height: 130px;
+    margin: 14px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible;
+  }
+  .library-lx .u237-cp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+  }
+  .library-lx .u237-ln {
+    display: block;
+    overflow: hidden;
+    padding: 0.06em 0 0.08em;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.12;
+    font-weight: 860;
+    letter-spacing: -0.02em;
+    color: var(--ux-ink);
+  }
+  .library-lx .u237-ln:last-child .u237-in {
+    color: var(--ux-accent);
+  }
+  .library-lx .u237-in {
+    display: inline-block;
+    transform: translateY(108%) rotate(4deg);
+    transform-origin: 0 100%;
+    white-space: nowrap;
+  }
+  .library-lx .u237-cp.is-in .u237-in {
+    transform: none;
+    transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i) * 95ms);
+  }
+  .library-lx .u237-cp.is-out .u237-in {
+    transform: translateY(-108%) rotate(-2deg);
+    transition: transform 0.55s cubic-bezier(0.6, 0, 0.4, 1) calc(var(--i) * 55ms);
+  }
+  .library-lx .u237-u {
+    position: absolute;
+    left: -4px;
+    top: 110px;
+    width: 210px;
+    height: 20px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ux-accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    transition: stroke-dashoffset 0.2s ease;
+    pointer-events: none;
+  }
+  .library-lx .u237.is-drawn .u237-u {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .library-lx .book-head-lead {
+    margin: 10px 0 0 !important;
+    max-width: 680px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ux-ink-2);
+  }
+  .library-lx .u237-ft {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .library-lx .u237-ct {
+    flex: 1;
+    font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ux-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .library-lx .u237-ct b {
+    color: var(--ux-ink);
+    font-weight: 700;
+  }
+  .library-lx .u237-re {
+    height: 38px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ux-surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    transition: transform 0.35s var(--ux-spring);
+  }
+  .library-lx .u237-pv,
+  .library-lx .u237-nx {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
     display: grid;
-    flex: none;
     place-items: center;
-    width: 62px;
-    height: 62px;
-    color: var(--efu-main);
-    background: color-mix(in srgb, var(--efu-main) 12%, transparent);
-    border-radius: 18px;
+    background: var(--ux-ink);
+    color: var(--ux-surface);
+    transition: transform 0.35s var(--ux-spring);
+  }
+  .library-lx .u237-pv {
+    background: var(--ux-surface-2);
+    color: var(--ux-ink);
+  }
+  .library-lx .u237-re:hover,
+  .library-lx .u237-pv:hover,
+  .library-lx .u237-nx:hover {
+    transform: translateY(-2px);
+  }
+  .library-lx .u237-re:active,
+  .library-lx .u237-pv:active,
+  .library-lx .u237-nx:active {
+    transform: scale(0.9);
+  }
+  .library-lx .u237-ft svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .library-lx .library-hero-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--ux-ink-3);
+    border-radius: 8px;
     cursor: default;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+    transition: color 0.3s, background-color 0.3s;
   }
-
-  .library-hero-mark svg {
-    width: 30px;
-    height: 30px;
+  .library-lx .library-hero-mark:hover {
+    color: var(--ux-accent);
+    background: color-mix(in srgb, var(--ux-accent) 10%, transparent);
+  }
+  .library-lx .library-hero-mark svg {
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.7;
@@ -459,558 +1062,893 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     stroke-linejoin: round;
   }
 
-  .library-toolbar {
-    margin-top: 16px;
-    padding: 18px 20px;
-    background: var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 14px;
-    box-shadow: var(--efu-shadow-border);
+  /* Toolbar (hairline separated, no outer card box) */
+  .library-lx .library-toolbar {
+    margin-top: 18px;
+    padding: 20px 0 12px;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--ux-line);
+    border-radius: 0;
   }
-
-  .library-search {
+  .library-lx .u092-q {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 12px;
-    background: var(--efu-secondbg);
-    border: 1px solid transparent;
-    border-radius: 10px;
-    cursor: text;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+    gap: 8px;
+    height: 46px;
+    flex: none;
+    padding: 0 6px 0 14px;
+    border-radius: 15px;
+    background: var(--ux-surface-2);
+    transition: box-shadow 0.2s;
   }
-
-  .library-search:focus-within {
-    border-color: var(--efu-main);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--efu-main) 10%, transparent);
+  .library-lx .u092-q:focus-within {
+    box-shadow: inset 0 0 0 2px var(--ux-accent);
   }
-
-  .library-search > svg {
-    width: 16px;
-    height: 16px;
+  .library-lx .u092-q > svg {
+    width: 18px;
+    height: 18px;
     flex: none;
     fill: none;
-    stroke: var(--efu-secondtext);
-    stroke-width: 1.8;
+    stroke: var(--ux-ink-3);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .library-lx .u092-in {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ux-ink);
+  }
+  .library-lx .u092-in:focus-visible {
+    outline: none;
+  }
+  .library-lx .u092-in::placeholder {
+    color: var(--ux-ink-3);
+  }
+  .library-lx .u092-x {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--ux-ink-3);
+  }
+  .library-lx .u092-x:hover {
+    color: var(--ux-ink);
+    background: var(--ux-surface-3);
+  }
+  .library-lx .u092-x svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
     stroke-linecap: round;
   }
 
-  .library-search input {
-    min-width: 0;
-    flex: 1;
-    padding: 0;
-    color: var(--efu-fontcolor);
-    font: inherit;
-    font-size: 0.88rem;
-    background: transparent;
-    border: 0;
-    outline: 0;
+  .library-lx .library-filter-rows {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
   }
-
-  .library-search input::placeholder {
-    color: var(--efu-secondtext);
-  }
-
-  .library-search-clear {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    color: var(--efu-secondtext);
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-    background: transparent;
-    border: 0;
-    border-radius: 50%;
-  }
-
-  .library-search-clear:hover {
-    color: var(--efu-main);
-    background: color-mix(in srgb, var(--efu-main) 10%, transparent);
-  }
-
-  .library-filter-row {
+  .library-lx .library-filter-row {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    margin-top: 13px;
+    gap: 10px;
   }
-
-  .library-filter-label {
-    flex: 0 0 34px;
-    padding-top: 5px;
-    color: var(--efu-secondtext);
-    font-size: 11px;
+  .library-lx .library-filter-label {
+    flex: none;
+    padding-top: 6px;
+    width: 32px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
   }
-
-  .library-chips {
+  .library-lx .library-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
-
-  .library-chip {
+  .library-lx .u292-f {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 9px;
-    color: var(--efu-secondtext);
-    font-size: 11px;
-    line-height: 1.4;
-    cursor: pointer;
-    background: var(--efu-secondbg);
-    border: 1px solid var(--style-border-always);
-    border-radius: 999px;
-    transition:
-      color 0.2s ease,
-      border-color 0.2s ease,
-      background 0.2s ease;
+    height: 31px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+    font-size: 12.5px;
+    font-weight: 650;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
-
-  .library-chip em {
-    color: inherit;
-    font-size: 9px;
+  .library-lx .u292-f em {
     font-style: normal;
-    opacity: 0.62;
+    font-size: 10.5px;
+    font-weight: 800;
+    opacity: 0.65;
   }
-
-  .library-chip:hover {
-    color: var(--efu-main);
-    border-color: color-mix(in srgb, var(--efu-main) 55%, var(--style-border));
+  .library-lx .u292-f:hover {
+    color: var(--ux-ink);
+    background: var(--ux-surface-3);
   }
-
-  .library-chip.is-active {
+  .library-lx .u292-f[aria-pressed='true'] {
+    background: var(--ux-accent);
     color: #fff;
-    background: var(--efu-main);
-    border-color: var(--efu-main);
   }
-
-  .library-result {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 14px;
-    padding-top: 12px;
-    color: var(--efu-secondtext);
-    font-size: 11px;
-    border-top: 1px dashed var(--style-border);
-  }
-
-  .library-result strong {
-    color: var(--efu-main);
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .library-filter-note {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .library-reset {
-    margin-left: auto;
-    padding: 0;
-    color: var(--efu-secondtext);
-    font-size: 11px;
-    cursor: pointer;
-    background: transparent;
-    border: 0;
-  }
-
-  .library-reset:hover {
-    color: var(--efu-main);
-  }
-
-  .library-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-    gap: 14px;
-    margin: 18px 0 40px;
-  }
-
-  .library-card {
-    display: flex;
-    gap: 14px;
-    min-width: 0;
-    padding: 14px;
-    color: inherit;
-    text-decoration: none;
-    background: var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 13px;
-    box-shadow: var(--efu-shadow-border);
-    transition:
-      transform 0.25s ease,
-      border-color 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-
-  .library-card:hover {
-    border-color: color-mix(in srgb, var(--efu-main) 55%, var(--style-border));
-    box-shadow: var(--efu-shadow-main);
-    transform: translateY(-3px);
-  }
-
-  .library-card[hidden],
-  .library-empty[hidden] {
-    display: none;
-  }
-
-  .library-cover-wrap {
-    position: relative;
-    flex: 0 0 88px;
-    align-self: flex-start;
-  }
-
-  .library-cover {
-    display: block;
-    width: 88px;
-    height: 122px;
-    object-fit: cover;
-    background: var(--efu-secondbg);
-    border-radius: 8px;
-  }
-
-  .library-cover-wrap .img-alt {
-    display: none;
-  }
-
-  .library-platform {
-    position: absolute;
-    bottom: 5px;
-    left: 5px;
-    max-width: calc(100% - 10px);
-    padding: 2px 5px;
-    overflow: hidden;
-    color: #fff;
-    font-size: 8px;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    background: rgb(0 0 0 / 58%);
-    border-radius: 5px;
-    backdrop-filter: blur(4px);
-  }
-
-  .library-info {
-    display: flex;
-    min-width: 0;
-    flex: 1;
-    flex-direction: column;
-  }
-
-  .library-title-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .library-title-row h3 {
-    min-width: 0;
-    margin: 0;
-    color: var(--efu-fontcolor);
-    font-size: 0.98rem;
-    font-weight: 750;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-
-  .library-status {
-    flex: none;
-    padding: 2px 6px;
-    color: var(--efu-secondtext);
-    font-size: 8px;
-    line-height: 1.5;
-    background: var(--efu-secondbg);
-    border-radius: 999px;
-  }
-
-  .library-status.is-reading {
-    color: var(--efu-main);
-    background: color-mix(in srgb, var(--efu-main) 11%, transparent);
-  }
-
-  .library-author {
-    margin: 3px 0 0;
-    color: var(--efu-secondtext);
-    font-size: 10px;
-  }
-
-  .library-desc {
-    display: -webkit-box;
-    margin: 8px 0 0;
-    overflow: hidden;
-    color: var(--efu-fontcolor);
-    font-size: 11px;
-    line-height: 1.6;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  .library-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: auto;
-    padding-top: 9px;
-  }
-
-  .library-tags span {
-    padding: 2px 7px;
-    color: var(--efu-main);
-    font-size: 9px;
-    line-height: 1.5;
-    background: color-mix(in srgb, var(--efu-main) 9%, transparent);
-    border-radius: 999px;
-  }
-
-  .library-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 40px;
-    padding: 52px 20px;
-    color: var(--efu-secondtext);
-    text-align: center;
-    background: var(--efu-card-bg);
-    border: 1px dashed var(--style-border);
-    border-radius: 14px;
-  }
-
-  .library-empty strong {
-    color: var(--efu-fontcolor);
-    font-size: 0.95rem;
-  }
-
-  .library-empty span {
-    font-size: 0.8rem;
-  }
-
-  .library-empty button {
-    margin-top: 8px;
-    padding: 6px 12px;
-    color: var(--efu-main);
-    font-size: 11px;
-    cursor: pointer;
-    background: color-mix(in srgb, var(--efu-main) 10%, transparent);
-    border: 0;
-    border-radius: 999px;
-  }
-
-  @media (max-width: 720px) {
-    .library-hero {
-      align-items: flex-start;
-      padding: 20px;
-    }
-
-    .library-hero-mark {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-    }
-
-    .library-hero-mark svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    .library-toolbar {
-      padding: 15px;
-    }
-
-    .library-filter-row {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .library-filter-label {
-      flex-basis: auto;
-      padding-top: 0;
-    }
-
-    .library-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .library-card {
-      padding: 12px;
-    }
-
-    .library-cover-wrap {
-      flex-basis: 80px;
-    }
-
-    .library-cover {
-      width: 80px;
-      height: 112px;
-    }
-  }
-
-  .reader-gate {
-    position: fixed;
-    z-index: 60;
-    display: grid;
-    padding: 20px;
-    inset: 0;
-    place-items: center;
-  }
-
-  .reader-gate[hidden] {
-    display: none;
-  }
-
-  .reader-gate-mask {
-    position: absolute;
-    background: rgb(10 12 16 / 45%);
-    backdrop-filter: blur(5px);
-    inset: 0;
-  }
-
-  .reader-gate-card {
-    position: relative;
-    z-index: 1;
-    width: min(340px, 100%);
-    padding: 26px 24px 22px;
-    text-align: center;
-    background: var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 16px;
-    box-shadow: var(--efu-shadow-main);
-    animation: reader-gate-pop 0.24s ease;
-  }
-
-  @keyframes reader-gate-pop {
-    from {
-      opacity: 0;
-      transform: translateY(8px) scale(0.97);
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .reader-gate-icon {
-    display: grid;
-    width: 48px;
-    height: 48px;
-    margin: 0 auto 14px;
-    color: var(--efu-main);
-    background: color-mix(in srgb, var(--efu-main) 11%, transparent);
-    border-radius: 14px;
-    place-items: center;
-  }
-
-  .reader-gate-icon svg {
-    width: 23px;
-    height: 23px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
-  }
-
-  .reader-gate-card h3 {
-    margin: 0;
-    color: var(--efu-fontcolor);
-    font-size: 1.02rem;
-    font-weight: 750;
-    letter-spacing: 0.08em;
-  }
-
-  .reader-gate-card > p {
-    margin: 7px 0 0;
-    color: var(--efu-secondtext);
-    font-size: 11px;
-    line-height: 1.7;
-  }
-
-  .reader-gate-input {
-    width: 100%;
-    margin-top: 16px;
-    padding: 10px 14px;
-    color: var(--efu-fontcolor);
-    font: inherit;
-    font-size: 0.85rem;
-    text-align: center;
-    letter-spacing: 0.14em;
-    background: var(--efu-secondbg);
-    border: 1px solid transparent;
-    border-radius: 10px;
-    outline: none;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .reader-gate-input:focus {
-    border-color: var(--efu-main);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--efu-main) 10%, transparent);
-  }
-
-  .reader-gate-error {
-    min-height: 16px;
-    margin: 6px 0 0;
-  }
-
-  .reader-gate-card .reader-gate-error {
-    color: #d9534f;
-    font-size: 10px;
-  }
-
-  .reader-gate-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 6px;
-  }
-
-  .reader-gate-actions button {
-    flex: 1;
-    padding: 9px 12px;
-    font: inherit;
-    font-size: 0.78rem;
-    cursor: pointer;
-    border-radius: 10px;
-    transition:
-      opacity 0.2s ease,
-      border-color 0.2s ease,
-      color 0.2s ease;
-  }
-
-  .reader-gate-cancel {
-    color: var(--efu-secondtext);
-    background: var(--efu-secondbg);
-    border: 1px solid transparent;
-  }
-
-  .reader-gate-cancel:hover {
-    color: var(--efu-main);
-  }
-
-  .reader-gate-submit {
-    color: #fff;
-    font-weight: 700;
-    background: var(--efu-main);
-    border: 1px solid var(--efu-main);
-  }
-
-  .reader-gate-submit:hover {
+  .library-lx .u292-f[aria-pressed='true'] em {
     opacity: 0.88;
   }
 
-  .reader-gate-submit:disabled {
-    cursor: wait;
-    opacity: 0.6;
+  .library-lx .u092-fs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .library-lx .u092-fs:has(.u092-ch) {
+    min-height: 32px;
+  }
+  .library-lx .u092-ch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 200px;
+    height: 30px;
+    padding: 0 6px 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ux-ink);
+    color: var(--ux-surface);
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: u092-chin 0.4s var(--ux-spring) backwards;
+    transition: max-width 0.32s var(--ux-ease), opacity 0.2s, transform 0.3s var(--ux-spring);
+  }
+  .library-lx .u092-ch svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    padding: 3px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ux-surface) 18%, transparent);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .library-lx .u092-ch:hover {
+    transform: translateY(-1px);
+  }
+  @keyframes u092-chin {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  .library-lx .u092-rs {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--ux-ink-3);
+  }
+  .library-lx .u092-rs:hover {
+    color: var(--ux-ink);
+  }
+  .library-lx .u092-rs svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .library-lx .u092-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+  }
+  .library-lx .u092-meta b {
+    display: inline-block;
+    color: var(--ux-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .library-lx .library-filter-note {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Grid & #441 product-style book cards (full 3:4 cover, text below) */
+  .library-lx .library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: 22px 20px;
+    margin-top: 20px;
+  }
+  .library-lx .u441-c.book-card {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 8px 14px;
+    border-radius: 22px;
+    background: var(--ux-surface);
+    box-shadow: 0 0 0 1px var(--ux-line-2), 0 22px 44px -28px var(--ux-shadow-strong);
+    transition: transform 0.45s var(--ux-ease), box-shadow 0.45s var(--ux-ease);
+  }
+  .library-lx .u441-c.book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 1px var(--ux-line-2), 0 28px 52px -28px var(--ux-shadow-strong);
+  }
+  .library-lx .u441-img {
+    position: relative;
+    height: 256px;
+    flex: none;
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(120% 90% at 50% 25%, #ffffff, #f3f1ec 55%, #e7e3db);
+  }
+  :root[data-theme='dark'] .library-lx .u441-img,
+  html.dark .library-lx .u441-img {
+    background: radial-gradient(120% 90% at 50% 25%, #2a2c38, #20212b 55%, #191a22);
+  }
+  .library-lx .book-obj {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    transition: transform 0.5s var(--ux-spring);
+  }
+  .library-lx .book-card:hover .book-obj {
+    transform: translateY(-4px);
+  }
+  .library-lx .book-obj::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -13px;
+    width: 92%;
+    height: 14px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.26), transparent);
+    z-index: 0;
+  }
+  .library-lx .book-obj::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 9px;
+    border-radius: 3px 0 0 3px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.2) 55%, rgba(0, 0, 0, 0.06));
+    z-index: 3;
+    pointer-events: none;
+  }
+  .article-container .library-lx img.u441-cov,
+  .library-lx img.u441-cov {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: auto;
+    height: 224px;
+    max-width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 3px 6px 6px 3px;
+    object-fit: contain;
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.22), 8px 14px 22px -12px rgba(0, 0, 0, 0.45);
+  }
+  .library-lx .u441-wl {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ux-surface);
+    box-shadow: 0 2px 10px -2px var(--ux-shadow);
+    color: var(--ux-ink-2);
+    cursor: pointer;
+    transform: scale(var(--k, 1));
+    transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), color 0.2s;
+  }
+  .library-lx .u441-wl:active {
+    --k: 0.86;
+    transition: transform 0.1s var(--ux-ease);
+  }
+  .library-lx .u441-wl svg {
+    width: 18px;
+    height: 18px;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transition: fill 0.2s;
+  }
+  .library-lx .u441-wl[aria-pressed='true'] {
+    color: var(--ux-danger);
+  }
+  .library-lx .u441-wl[aria-pressed='true'] svg {
+    fill: currentColor;
+    animation: u441-heart 0.55s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  @keyframes u441-heart {
+    0% { transform: scale(0.4); }
+    60% { transform: scale(1.3); }
+    100% { transform: none; }
+  }
+  .library-lx .u441-wl b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px;
+    border-radius: 50%;
+    background: var(--c, var(--ux-danger));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .library-lx .u441-wl.is-burst b {
+    animation: u441-burst 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  }
+  @keyframes u441-burst {
+    0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(-26px) scale(0.3); }
+  }
+  .library-lx .u441-wl i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--ux-danger);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .library-lx .u441-wl.is-burst i {
+    animation: u441-ring 0.5s var(--ux-ease);
+  }
+  @keyframes u441-ring {
+    0% { opacity: 0.8; transform: scale(0.6); }
+    100% { opacity: 0; transform: scale(1.5); }
+  }
+  .library-lx .u441-wl:focus-visible,
+  .library-lx .u441-add:focus-visible {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 3px;
+  }
+
+  .library-lx .u441-bd {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 12px 6px 0;
+    min-width: 0;
+  }
+  .library-lx .book-tags {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .library-lx .book-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ux-accent);
+    background: color-mix(in srgb, var(--ux-accent) 10%, transparent);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .library-lx .book-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ux-ink-3);
+  }
+  .library-lx .book-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+  .library-lx .book-status-dot.is-serial {
+    background: #fbbf24;
+  }
+  .article-container .library-lx .book-title,
+  .library-lx .book-title {
+    margin: 8px 0 0 !important;
+    font-size: 17px;
+    font-weight: 800 !important;
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: var(--ux-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .article-container .library-lx p.book-by,
+  .library-lx .book-by {
+    margin: 5px 0 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ux-ink-2);
+  }
+  .library-lx .book-by small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ux-ink-3);
+  }
+  .article-container .library-lx p.book-desc,
+  .library-lx .book-desc {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--ux-ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .library-lx .u441-row.book-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  .library-lx .book-no {
+    font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ux-ink-3);
+    letter-spacing: 0.04em;
+  }
+  .article-container .library-lx a.u441-add,
+  .library-lx a.u441-add {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 34px;
+    min-width: 80px;
+    padding: 0 14px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--ux-ink);
+    color: var(--ux-surface) !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transform: scale(var(--k, 1));
+    transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), background-color 0.3s var(--ux-ease);
+  }
+  .library-lx .u441-add:active {
+    --k: 0.92;
+    transition: transform 0.1s var(--ux-ease);
+  }
+  .library-lx .u441-add:hover {
+    background: var(--ux-accent);
+  }
+  .library-lx .u441-add > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .library-lx .u441-add svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* #092 empty state */
+  .library-lx .library-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 18px;
+    padding: 38px 20px 34px;
+    background: var(--ux-surface);
+    border: 1px dashed var(--ux-line-2);
+    border-radius: 20px;
+  }
+  .library-lx .u092-art {
+    width: 150px;
+    height: 92px;
+  }
+  .library-lx .u092-art svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .library-lx .u092-shelf {
+    stroke: var(--ux-line-2);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 9;
+  }
+  .library-lx .u092-lens {
+    animation: u092-scan 3.6s ease-in-out infinite;
+  }
+  @keyframes u092-scan {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0);
+    }
+    25% {
+      transform: translate(46px, 10px) rotate(8deg);
+    }
+    50% {
+      transform: translate(78px, -4px) rotate(-4deg);
+    }
+    75% {
+      transform: translate(30px, -8px) rotate(-10deg);
+    }
+  }
+  .library-lx .u092-lens circle {
+    fill: color-mix(in srgb, var(--ux-accent) 12%, transparent);
+    stroke: var(--ux-ink);
+    stroke-width: 5;
+  }
+  .library-lx .u092-lens path {
+    stroke: var(--ux-ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .library-lx .u092-lens .gl {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: 0.7;
+    stroke-width: 3;
+  }
+  .library-lx .u092-nt {
+    margin: 10px 0 0;
+    font-size: 16.5px;
+    font-weight: 850;
+    color: var(--ux-ink);
+  }
+  .library-lx .u092-ns {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ux-ink-3);
+  }
+  .library-lx .u092-sgs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(100%, 380px);
+    margin-top: 16px;
+  }
+  .library-lx .u092-sg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    text-align: left;
+    animation: u092-up 0.45s var(--ux-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 0.1s);
+    transition: background-color 0.2s, transform 0.3s var(--ux-spring);
+  }
+  .library-lx .u092-sg:hover {
+    background: var(--ux-surface-3);
+    color: var(--ux-ink);
+  }
+  .library-lx .u092-sg s {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--ux-surface);
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--ux-danger);
+    font-size: 12.5px;
+    font-weight: 750;
+    color: var(--ux-ink);
+  }
+  .library-lx .u092-sg span {
+    flex: 1;
+  }
+  .library-lx .u092-sg b {
+    color: var(--ux-accent);
+  }
+  .library-lx .u092-sg svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s var(--ux-spring);
+  }
+  .library-lx .u092-sgs.pop {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .library-lx .u092-sgs.pop .u092-sg {
+    width: auto;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+  }
+  @keyframes u092-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+    }
+  }
+
+  /* Reader secret modal (original visual language preserved) */
+  .library-lx .reader-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+  .library-lx .reader-gate[hidden] {
+    display: none !important;
+  }
+  .library-lx .reader-gate-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 12, 24, 0.52);
+    backdrop-filter: blur(5px);
+  }
+  .library-lx .reader-gate-card {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 360px);
+    padding: 26px 24px 22px;
+    border-radius: 20px;
+    background: var(--ux-surface);
+    color: var(--ux-ink);
+    box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.4);
+    text-align: center;
+  }
+  .library-lx .reader-gate-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: var(--ux-accent);
+    background: color-mix(in srgb, var(--ux-accent) 12%, transparent);
+  }
+  .library-lx .reader-gate-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .library-lx .reader-gate-card h3 {
+    margin-top: 10px !important;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--ux-ink);
+  }
+  .library-lx .reader-gate-card p {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--ux-ink-2);
+  }
+  .library-lx .reader-gate-input {
+    width: 100%;
+    height: 42px;
+    margin-top: 14px;
+    padding: 0 12px;
+    border: 1px solid var(--ux-line-2);
+    border-radius: 11px;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink);
+    font-size: 14px;
+  }
+  .library-lx .reader-gate-input:focus {
+    outline: none;
+    border-color: var(--ux-accent);
+  }
+  .library-lx .reader-gate-card p.reader-gate-error {
+    min-height: 20px;
+    margin-top: 6px;
+    color: var(--ux-danger);
+    font-size: 12px;
+  }
+  .library-lx .reader-gate-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .library-lx .reader-gate-actions button {
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .library-lx .reader-gate-cancel {
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+  }
+  .library-lx .reader-gate-submit {
+    background: var(--ux-accent);
+    color: #fff;
+  }
+
+  @media (max-width: 720px) {
+    .library-lx .u237-ln {
+      font-size: clamp(28px, 8.4vw, 36px);
+    }
+    .library-lx .u237-in {
+      white-space: normal;
+    }
+    .library-lx .book-head-lead {
+      font-size: 13px;
+    }
+    .library-lx .library-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .library-lx .u441-c.book-card {
+      padding: 6px 6px 11px;
+      border-radius: 18px;
+    }
+    .library-lx .u441-img {
+      height: 192px;
+      border-radius: 13px;
+    }
+    .article-container .library-lx img.u441-cov,
+    .library-lx img.u441-cov {
+      height: 166px;
+      border-radius: 2px 4px 4px 2px;
+    }
+    .library-lx .u441-wl {
+      width: 31px;
+      height: 31px;
+      right: 6px;
+      top: 6px;
+    }
+    .library-lx .u441-wl svg {
+      width: 15px;
+      height: 15px;
+    }
+    .library-lx .u441-bd {
+      padding: 10px 4px 0;
+    }
+    .library-lx .book-tags {
+      gap: 4px;
+    }
+    .library-lx .book-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+    }
+    .library-lx .book-status {
+      font-size: 10px;
+    }
+    .article-container .library-lx .book-title,
+    .library-lx .book-title {
+      font-size: 14.5px;
+      margin-top: 6px !important;
+    }
+    .article-container .library-lx p.book-by {
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .library-lx .book-by small {
+      display: none;
+    }
+    .article-container .library-lx p.book-desc {
+      font-size: 11px;
+      line-height: 1.55;
+      -webkit-line-clamp: 2;
+      margin-top: 6px;
+    }
+    .library-lx .u441-row.book-row {
+      padding-top: 10px;
+    }
+    .library-lx .book-no {
+      font-size: 10px;
+    }
+    .article-container .library-lx a.u441-add {
+      height: 30px;
+      min-width: 66px;
+      padding: 0 11px;
+      font-size: 11.5px;
+    }
+    .library-lx .library-filter-row {
+      flex-direction: column;
+      gap: 6px;
+    }
+    .library-lx .library-filter-label {
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 380px) {
+    .library-lx .book-tag {
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .library-lx .book-no {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .library-lx .u092-lens,
+    .library-lx .u092-sg,
+    .library-lx .u092-ch,
+    .library-lx .u441-wl[aria-pressed='true'] svg {
+      animation: none !important;
+    }
+    .library-lx .book-card:hover,
+    .library-lx .book-card:hover .book-obj {
+      transform: none;
+    }
   }
 </style>

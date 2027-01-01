@@ -2,76 +2,7 @@
 
 /* 书单样式由 BookShelf 组件自带 */
 
-/* CPU 资料库 */
-.cpu-index-note {
-  color: var(--efu-secondtext);
-}
-
-.cpu-index {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  margin: 24px 0;
-}
-
-.cpu-index-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 22px;
-  border-radius: 12px;
-  background: var(--efu-card-bg);
-  box-shadow: var(--efu-shadow-border);
-  text-decoration: none;
-  color: inherit;
-  border-bottom: none;
-  font-weight: 400;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.cpu-index-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--efu-shadow-main);
-}
-
-.cpu-index-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 4px;
-  color: var(--efu-main);
-  background: color-mix(in srgb, var(--efu-main) 11%, transparent);
-  border-radius: 14px;
-}
-
-.cpu-index-icon svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.cpu-index-card h3 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.cpu-index-card p {
-  margin: 0;
-  color: var(--efu-secondtext);
-  font-size: 0.9rem;
-}
-
-.cpu-index-card span {
-  color: var(--efu-main);
-  font-size: 0.85rem;
-}
+/* CPU 资料库样式由 CpuIndex / CpuCards 组件自带 */
 
 /* 关于页细节 */
 #about-page .skills-marquee {

@@ -1,4 +1,11 @@
 ---
+// Lucian UX/UI Prompt #092 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#092
+// Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
+// Lucian UX/UI Prompt #317 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#317
+// Lucian UX/UI Prompt #293 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#293
+// Lucian UX/UI Prompt #245 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#245
+import StatsStrip from '@/components/lucian/StatsStrip.astro';
+
 interface CpuChip {
   name: string;
   process?: string;
@@ -36,100 +43,1674 @@ const {
   backLabel = '返回 CPU 资料库',
 } = Astro.props as Props;
 
-const fields: Array<[keyof CpuChip, string]> = [
-  ['process', '制程'],
-  ['socket', '接口'],
-  ['cores', '核心'],
-  ['threads', '线程'],
-  ['freq', '频率'],
-  ['gpu', 'GPU'],
-  ['tdp', 'TDP'],
-  ['release', '发布'],
-];
+const brands = data.brands.filter((b) => b.chips.length > 0);
+const isPc = brands.some((b) => b.chips.some((c) => c.socket || c.tdp || c.threads));
 
-const visibleValue = (value: unknown) =>
-  value !== undefined && value !== null && String(value).trim() !== '';
+const parseNm = (value?: string): number | null => {
+  if (!value) return null;
+  const m = value.match(/(\d+)\s*nm/i);
+  return m ? Number(m[1]) : null;
+};
+
+const procBucket = (chip: CpuChip): string => {
+  if (isPc) return chip.socket?.trim() || '其他接口';
+  const nm = parseNm(chip.process);
+  if (nm === null) return '未知制程';
+  if (nm <= 3) return '3nm 及以下';
+  if (nm <= 5) return '4–5nm';
+  if (nm <= 8) return '6–8nm';
+  return '10nm 及以上';
+};
+
+const filterDimLabel = isPc ? '接口' : '制程';
+const bucketOrder = ['3nm 及以下', '4–5nm', '6–8nm', '10nm 及以上', '未知制程'];
+const rawBuckets = Array.from(new Set(brands.flatMap((b) => b.chips.map(procBucket))));
+const buckets = isPc
+  ? rawBuckets.sort((a, b) => a.localeCompare(b, 'zh-CN'))
+  : bucketOrder.filter((b) => rawBuckets.includes(b));
+
+const specFields: Array<[keyof CpuChip, string]> = isPc
+  ? [
+      ['socket', '接口'],
+      ['cores', '核心'],
+      ['threads', '线程'],
+      ['freq', '频率'],
+      ['tdp', 'TDP'],
+      ['release', '发布'],
+    ]
+  : [
+      ['process', '制程'],
+      ['cores', '核心'],
+      ['freq', '频率'],
+      ['gpu', 'GPU'],
+      ['release', '发布'],
+    ];
+
+const scoreInfo = (score: unknown): {
+  kind: 'num' | 'gb' | 'none';
+  num: number | null;
+  gbSingle: number | null;
+  gbMulti: number | null;
+  text: string;
+  label: string;
+} => {
+  const raw = score === undefined || score === null ? '' : String(score).trim();
+  if (raw !== '' && raw !== '待补充' && raw !== '未知' && Number.isFinite(Number(raw))) {
+    return { kind: 'num', num: Number(raw), gbSingle: null, gbMulti: null, text: Number(raw).toLocaleString('en-US'), label: '跑分' };
+  }
+  const m = raw.match(/单核\s*(\d+)\s*多核\s*(\d+)/);
+  if (m) {
+    const s1 = Number(m[1]), s2 = Number(m[2]);
+    return {
+      kind: 'gb',
+      num: null,
+      gbSingle: s1,
+      gbMulti: s2,
+      text: `单核 ${s1.toLocaleString('en-US')} · 多核 ${s2.toLocaleString('en-US')}`,
+      label: 'Geekbench',
+    };
+  }
+  return { kind: 'none', num: null, gbSingle: null, gbMulti: null, text: raw || '待补充', label: '跑分' };
+};
+
+const chipItems = brands.flatMap((brand, bIdx) =>
+  brand.chips.map((chip, cIdx) => {
+    const sc = scoreInfo(chip.score);
+    const desc = typeof chip.desc === 'string' ? chip.desc.trim() : '';
+    const specs = specFields
+      .map(([key, label]) => {
+        const v = chip[key];
+        const text = v === undefined || v === null || String(v).trim() === '' ? '' : String(v).trim();
+        return { label, text, pending: text === '待补充' };
+      })
+      .filter((s) => s.text !== '');
+    const searchText = [
+      chip.name,
+      brand.name,
+      chip.process || '',
+      chip.socket || '',
+      chip.cores || '',
+      chip.gpu || '',
+      chip.release || '',
+      desc,
+    ]
+      .join(' ')
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+    return {
+      id: `${bIdx}-${cIdx}`,
+      name: chip.name,
+      brand: brand.name,
+      brandIdx: bIdx,
+      bucket: procBucket(chip),
+      procNm: parseNm(chip.process),
+      socket: chip.socket || '',
+      cores: chip.cores || '',
+      threads: chip.threads || '',
+      freq: chip.freq || '',
+      gpu: chip.gpu || '',
+      tdp: chip.tdp || '',
+      release: chip.release || '',
+      releaseNum: chip.release ? Number(String(chip.release).replace('-', '')) || 0 : 0,
+      scoreKind: sc.kind,
+      scoreNum: sc.num,
+      gbSingle: sc.gbSingle,
+      gbMulti: sc.gbMulti,
+      scoreLabel: sc.label,
+      scorePending: sc.kind === 'none',
+      scoreText: sc.text,
+      specs,
+      desc,
+      search: `${searchText} ${String(chip.name).replace(/\s+/g, '').toLowerCase()}`,
+    };
+  }),
+);
+
+const totalChips = chipItems.length;
+const scoredCount = chipItems.filter((c) => c.scoreKind !== 'none').length;
+
+const comparePayload = chipItems.map((c) => ({
+  id: c.id,
+  name: c.name,
+  brand: c.brand,
+  brandIdx: c.brandIdx,
+  bucket: c.bucket,
+  procNm: c.procNm,
+  socket: c.socket,
+  cores: c.cores,
+  threads: c.threads,
+  freq: c.freq,
+  gpu: c.gpu,
+  tdp: c.tdp,
+  release: c.release,
+  scoreKind: c.scoreKind,
+  scoreNum: c.scoreNum,
+  gbSingle: c.gbSingle,
+  gbMulti: c.gbMulti,
+  scoreText: c.scoreText,
+  search: c.search,
+}));
 ---
 
-<div class="cpu-page">
-  <a class="cpu-back" href={backHref}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M19 12H5M12 19l-7-7 7-7"></path>
-    </svg>
-    <span>{backLabel}</span>
-  </a>
+<div
+  class="ux cpu-db"
+  data-cpu-db
+  data-is-pc={String(isPc)}
+  data-filter-dim-label={filterDimLabel}
+  data-chips={JSON.stringify(comparePayload)}
+  style={`--u-brand-count:${brands.length + 1}`}
+>
+  <div class="cpu-topbar">
+    <a class="cpu-back" href={backHref}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7"></path>
+      </svg>
+      <span>{backLabel}</span>
+    </a>
+    <span class="cpu-dim-tag">{isPc ? 'DESKTOP CPU' : 'MOBILE SoC'}</span>
+  </div>
 
-  {data.brands.map((brand) => (
-    <section class="cpu-brand">
-      <h2 class="cpu-brand-title">
-        <span class="cpu-brand-mark" aria-hidden="true">{brand.name.slice(0, 1)}</span>
-        <span>{brand.name}</span>
-        <span class="cpu-brand-count">{brand.chips.length} 款</span>
-      </h2>
-
-      <div class="cpu-chip-grid">
-        {brand.chips.map((chip) => (
-          <article class="cpu-chip-card">
-            <h3 class="chip-name">{chip.name}</h3>
-
-            <dl class="chip-specs">
-              {fields.map(([key, label]) => {
-                const value = chip[key];
-                if (!visibleValue(value)) return null;
-                return (
-                  <div class="cpu-spec">
-                    <dt>{label}</dt>
-                    <dd>{String(value)}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-
-            {visibleValue(chip.score) && (
-              <div class="chip-score">
-                <span>跑分</span>
-                <strong>{String(chip.score)}</strong>
-              </div>
-            )}
-
-            {visibleValue(chip.desc) && <p class="chip-desc">{String(chip.desc).trim()}</p>}
-          </article>
-        ))}
+  <section class="cpu-hero" aria-label="处理器数据概览">
+    <div
+      class="ux u245 cpu-scr"
+      data-scramble
+      data-lines={JSON.stringify([
+        `${isPc ? '桌面处理器' : '手机处理器'} ${totalChips} 款收录`,
+        `${brands.length} 个品牌 ${scoredCount} 款跑分`,
+        isPc ? `${buckets.length} 类接口 自由对比` : `${buckets.length} 档制程 自由对比`,
+      ])}
+    >
+      <p class="u245-k"><i aria-hidden="true"></i>{isPc ? 'SPEC DECODE · DESKTOP' : 'SPEC DECODE · MOBILE'}<b class="u245-st" role="status">Decoded</b></p>
+      <h2 class="u245-h"></h2>
+      <p class="cpu-scr-lead">{data.description || '整理芯片参数、制程、频率与跑分信息，支持多条件检索与参数对比。'}</p>
+      <div class="u245-ft">
+        <div class="u245-ps" role="group" aria-label="切换标题文案">
+          <button class="u245-p" type="button" aria-pressed="true" aria-label="第一行">01</button>
+          <button class="u245-p" type="button" aria-pressed="false" aria-label="第二行">02</button>
+          <button class="u245-p" type="button" aria-pressed="false" aria-label="第三行">03</button>
+        </div>
+        <div class="u245-sps" role="group" aria-label="解码速度">
+          <button class="u245-sp" type="button" aria-pressed="false">Slow</button>
+          <button class="u245-sp" type="button" aria-pressed="true">Normal</button>
+          <button class="u245-sp" type="button" aria-pressed="false">Fast</button>
+        </div>
       </div>
-    </section>
-  ))}
+    </div>
+    <div class="cpu-head-stats">
+      <StatsStrip
+        items={[
+          { value: String(totalChips), label: '款芯片收录' },
+          { value: String(brands.length), label: '个芯片品牌' },
+          { value: String(scoredCount), label: '款有跑分数据' },
+        ]}
+      />
+      <p class="cpu-hero-tip">提示：在芯片卡片右上角勾选「对比」，可同时比较多达 3 款处理器。</p>
+    </div>
+  </section>
+
+  <section class="cpu-toolbar" aria-label="芯片检索与筛选">
+    <div class="cpu-toolbar-row1">
+      <label class="u092-q cpu-search">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.5"></circle>
+          <path d="M12.2 12.2L16 16"></path>
+        </svg>
+        <input
+          class="u092-in"
+          type="search"
+          placeholder={isPc ? '搜索型号、接口、核心，如 14900K' : '搜索型号、GPU、制程，如 8Elite、A18'}
+          aria-label="搜索处理器"
+          autocomplete="off"
+          data-cpu-search
+        />
+        <button class="u092-x" type="button" aria-label="清空搜索" hidden data-cpu-search-clear>
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 3l8 8M11 3l-8 8"></path>
+          </svg>
+        </button>
+      </label>
+
+      <div class="u317-ss cpu-sort" role="group" aria-label="排序方式">
+        <button class="u317-s" type="button" aria-pressed="true" data-sort="default">
+          <span>默认</span>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8V2M2 5l3-3 3 3"></path></svg>
+        </button>
+        <button class="u317-s" type="button" aria-pressed="false" data-sort="score">
+          <span>跑分</span>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8V2M2 5l3-3 3 3"></path></svg>
+        </button>
+        <button class="u317-s" type="button" aria-pressed="false" data-sort="release">
+          <span>发布</span>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8V2M2 5l3-3 3 3"></path></svg>
+        </button>
+        <button class="u317-s" type="button" aria-pressed="false" data-sort="name">
+          <span>名称</span>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8V2M2 5l3-3 3 3"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="cpu-brand-tabs u039-tabs" role="tablist" aria-label="按品牌筛选">
+      <span class="u039-pill" aria-hidden="true"></span>
+      <button
+        class="u039-tab"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        tabindex="0"
+        data-brand-tab=""
+      >
+        全部 <em>{totalChips}</em>
+      </button>
+      {brands.map((b) => (
+        <button
+          class="u039-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          tabindex="-1"
+          data-brand-tab={b.name}
+        >
+          {b.name} <em>{b.chips.length}</em>
+        </button>
+      ))}
+    </div>
+
+    <div class="cpu-subfilters">
+      <div class="cpu-proc-group" role="group" aria-label={`按${filterDimLabel}筛选`}>
+        <span class="cpu-filter-label">{filterDimLabel}</span>
+        <div class="cpu-proc-chips">
+          {buckets.map((bucket) => (
+            <button
+              type="button"
+              class="cpu-proc-chip"
+              data-proc-chip={bucket}
+              aria-pressed="false"
+            >
+              {bucket}
+            </button>
+          ))}
+        </div>
+      </div>
+      <button type="button" class="cpu-scored-toggle" data-scored-toggle aria-pressed="false">
+        只看有跑分
+      </button>
+    </div>
+
+    <div class="u092-fs cpu-active-fs" role="group" aria-label="当前生效的筛选条件" data-active-filters>
+      <button class="u092-rs" type="button" hidden data-reset-filters>
+        <svg viewBox="0 0 13 13" aria-hidden="true">
+          <path d="M2.5 6.5a4 4 0 1 0 1.2-2.9M2.5 1.8v2.4h2.4"></path>
+        </svg>
+        重置筛选
+      </button>
+    </div>
+
+    <div class="u092-meta cpu-meta">
+      <span role="status" aria-live="polite">
+        共找到 <b data-result-count>{totalChips}</b> 款芯片
+      </span>
+      <span class="cpu-compare-count" data-compare-hint>已选 0 / 3 款对比</span>
+    </div>
+  </section>
+
+  <div class="cpu-chip-grid" data-chip-grid>
+    {chipItems.map((c, idx) => (
+      <article
+        class="cpu-chip"
+        data-chip-card
+        data-id={c.id}
+        data-idx={idx}
+        style={`--brand-hue:${c.brandIdx * 68 + 215}`}
+      >
+        <div class="cpu-chip-head">
+          <div class="cpu-chip-titlewrap">
+            <span class="cpu-chip-brand">{c.brand}</span>
+            <h3 class="chip-name">{c.name}</h3>
+          </div>
+          <button
+            type="button"
+            class="u293-ck cpu-ck"
+            aria-pressed="false"
+            data-compare-btn={c.id}
+            aria-label={`将 ${c.name} 加入对比`}
+          >
+            <i aria-hidden="true"></i><span>对比</span>
+          </button>
+        </div>
+
+        <div class="cpu-chip-badges">
+          <span class="cpu-badge is-proc">{c.bucket}</span>
+          {c.release && <span class="cpu-badge">{c.release}</span>}
+        </div>
+
+        <dl class="chip-specs">
+          {c.specs.map((s) => (
+            <div class="cpu-spec">
+              <dt>{s.label}</dt>
+              <dd class:list={[{ 'is-pending': s.pending }]}>{s.text}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div class="chip-score" data-score-box>
+          <span>{c.scoreLabel}</span>
+          <strong class:list={['is-' + c.scoreKind, { 'is-pending': c.scorePending }]}>{c.scoreText}</strong>
+        </div>
+
+        {c.desc && <p class="chip-desc">{c.desc}</p>}
+
+        <span class="u317-rank" aria-hidden="true" data-rank-badge></span>
+      </article>
+    ))}
+  </div>
+
+  <div class="cpu-empty u092-none" data-cpu-empty hidden>
+    <div class="u092-art" aria-hidden="true">
+      <svg viewBox="0 0 150 92">
+        <path class="u092-shelf" d="M8 30h134M8 56h134M8 82h134"></path>
+        <g class="u092-lens">
+          <circle cx="34" cy="38" r="20"></circle>
+          <path class="gl" d="M24 30a12 12 0 0 1 8-5"></path>
+          <path d="M48 52l14 14"></path>
+        </g>
+      </svg>
+    </div>
+    <p class="u092-nt" data-empty-title>没有符合条件的芯片</p>
+    <p class="u092-ns" data-empty-sub>去掉下面任意一个条件就能看到结果</p>
+    <div class="u092-sgs" data-empty-suggestions></div>
+  </div>
+
+  <div class="u293-tr cpu-tray" data-compare-tray aria-live="polite">
+    <span class="u293-sl" data-slot="0"><i aria-hidden="true"></i></span>
+    <span class="u293-sl" data-slot="1"><i aria-hidden="true"></i></span>
+    <span class="u293-sl" data-slot="2"><i aria-hidden="true"></i></span>
+    <span class="u293-tx" data-tray-text>0 款已选</span>
+    <button type="button" class="u293-go" disabled data-compare-open>对比</button>
+  </div>
+
+  <div class="cpu-cm-backdrop" data-compare-modal hidden>
+    <div
+      class="u293-cm cpu-cm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cpu-cm-title"
+      data-compare-dialog
+    >
+      <div class="u293-ch">
+        <span id="cpu-cm-title">参数对比</span>
+        <button type="button" class="u293-bk" aria-label="关闭对比" data-compare-close>
+          <svg viewBox="0 0 11 11" aria-hidden="true">
+            <path d="M2 2l7 7M9 2L2 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="cpu-cm-sub">绿色徽章标出更优参数；「待补充/未知」不参与比较；Geekbench 与安兔兔跑分量纲不同，不混排打徽章。</p>
+      <div class="u293-tb cpu-tb" data-compare-table></div>
+    </div>
+  </div>
 </div>
 
-<style>
-  .cpu-page {
+<script>
+  import { setupScrambleHeader } from '@/scripts/lib/lucian-scramble';
+
+  interface CompareChip {
+    id: string;
+    name: string;
+    brand: string;
+    brandIdx: number;
+    bucket: string;
+    procNm: number | null;
+    socket: string;
+    cores: string;
+    threads: string;
+    freq: string;
+    gpu: string;
+    tdp: string;
+    release: string;
+    scoreKind: 'num' | 'gb' | 'none';
+    scoreNum: number | null;
+    gbSingle: number | null;
+    gbMulti: number | null;
+    scoreText: string;
+    search: string;
+  }
+
+  const BRAND_COLORS = ['#425aef', '#e0634b', '#1d1d1f', '#ff6900', '#7c5cff', '#0ea5e9'];
+
+  function setupCpuDb(root: HTMLElement) {
+    if (root.dataset.cpuReady === 'true') return;
+    root.dataset.cpuReady = 'true';
+
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isPc = root.dataset.isPc === 'true';
+    const filterDimLabel = root.dataset.filterDimLabel || '制程';
+    const need = <T extends HTMLElement>(sel: string): T => {
+      const el = root.querySelector<T>(sel);
+      if (!el) throw new Error('CpuCards missing ' + sel);
+      return el;
+    };
+    const allData: CompareChip[] = JSON.parse(root.dataset.chips || '[]');
+    const byId = new Map(allData.map((c) => [c.id, c]));
+
+    const searchInput = need<HTMLInputElement>('[data-cpu-search]');
+    const searchClear = need<HTMLButtonElement>('[data-cpu-search-clear]');
+    const sortBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sort]'));
+    const brandTabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-brand-tab]'));
+    const brandTabWrap = need<HTMLElement>('.cpu-brand-tabs');
+    const pill = need<HTMLElement>('.u039-pill');
+    const procChips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-proc-chip]'));
+    const scoredToggle = root.querySelector<HTMLButtonElement>('[data-scored-toggle]');
+    const fsBox = need<HTMLElement>('[data-active-filters]');
+    const resetBtn = need<HTMLButtonElement>('[data-reset-filters]');
+    const countEl = need<HTMLElement>('[data-result-count]');
+    const hintEl = root.querySelector<HTMLElement>('[data-compare-hint]');
+    const grid = need<HTMLElement>('[data-chip-grid]');
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-chip-card]'));
+    const emptyEl = need<HTMLElement>('[data-cpu-empty]');
+    const emptyTitle = need<HTMLElement>('[data-empty-title]');
+    const emptySub = need<HTMLElement>('[data-empty-sub]');
+    const emptySgs = need<HTMLElement>('[data-empty-suggestions]');
+
+    const tray = need<HTMLElement>('[data-compare-tray]');
+    const slots = Array.from(root.querySelectorAll<HTMLElement>('[data-slot]'));
+    const trayText = need<HTMLElement>('[data-tray-text]');
+    const compareOpenBtn = need<HTMLButtonElement>('[data-compare-open]');
+    const compareModal = need<HTMLElement>('[data-compare-modal]');
+    const compareDialog = need<HTMLElement>('[data-compare-dialog]');
+    const compareTable = need<HTMLElement>('[data-compare-table]');
+    const compareCloseBtn = need<HTMLButtonElement>('[data-compare-close]');
+
+    const state = {
+      brand: '',
+      procs: new Set<string>(),
+      scoredOnly: false,
+      q: '',
+      sortKey: 'default' as 'default' | 'score' | 'release' | 'name',
+      desc: false,
+    };
+
+    let pick: string[] = [];
+    let lastCount = allData.length;
+    let shownOrder: string[] = allData.map((c) => c.id);
+    let badgeTimer = 0;
+    const listeners: Array<() => void> = [];
+    const on = (target: EventTarget, type: string, fn: EventListener, opts?: AddEventListenerOptions) => {
+      target.addEventListener(type, fn, opts);
+      listeners.push(() => target.removeEventListener(type, fn, opts));
+    };
+
+
+    // #039 brand tabs with sliding pill
+    function movePill(animate = true) {
+      const activeTab =
+        brandTabs.find((b) => b.dataset.brandTab === state.brand) || brandTabs[0];
+      if (!activeTab || !pill) return;
+      if (!animate) pill.style.transition = 'none';
+      pill.style.setProperty('--x', `${activeTab.offsetLeft}px`);
+      pill.style.setProperty('--y', `${activeTab.offsetTop - 5}px`);
+      pill.style.setProperty('--w', `${activeTab.offsetWidth}px`);
+      if (!animate) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+      }
+    }
+
+    function setBrandTabUI() {
+      brandTabs.forEach((tab) => {
+        const onTab = (tab.dataset.brandTab || '') === state.brand;
+        tab.setAttribute('aria-selected', String(onTab));
+        tab.tabIndex = onTab ? 0 : -1;
+      });
+      movePill();
+    }
+
+    // Matching predicate parameterized by which constraints to include (for #092 loosen hints)
+    interface FilterView {
+      brand: string;
+      procs: Set<string>;
+      scoredOnly: boolean;
+      q: string;
+    }
+    const currentView = (): FilterView => ({
+      brand: state.brand,
+      procs: new Set(state.procs),
+      scoredOnly: state.scoredOnly,
+      q: state.q,
+    });
+
+    function matchesChip(chip: CompareChip, v: FilterView) {
+      if (v.brand && chip.brand !== v.brand) return false;
+      if (v.procs.size && !v.procs.has(chip.bucket)) return false;
+      if (v.scoredOnly && chip.scoreKind === 'none') return false;
+      const tokens = v.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      if (tokens.length) {
+        const hay = chip.search.toLowerCase().replace(/\s+/g, '');
+        if (!tokens.every((t) => hay.includes(t.toLowerCase().replace(/\s+/g, '')))) return false;
+      }
+      return true;
+    }
+
+    function sortIndices(matchingIds: string[]) {
+      const key = state.sortKey;
+      const desc = state.desc;
+      return matchingIds
+        .map((id) => byId.get(id)!)
+        .sort((a, b) => {
+          let c = 0;
+          if (key === 'name') {
+            c = a.name.localeCompare(b.name, 'zh-CN', { numeric: true });
+          } else if (key === 'score') {
+            // Group numeric (安兔兔) -> Geekbench pair -> missing, never mix scales
+            const rank = (ch: CompareChip) => (ch.scoreKind === 'num' ? 0 : ch.scoreKind === 'gb' ? 1 : 2);
+            if (rank(a) !== rank(b)) return rank(a) - rank(b);
+            if (rank(a) === 2) return 0;
+            if (rank(a) === 1) {
+              c = (a.gbMulti || 0) - (b.gbMulti || 0);
+              return desc ? -c : c;
+            }
+            c = (a.scoreNum || 0) - (b.scoreNum || 0);
+          } else if (key === 'release') {
+            if (!a.release && b.release) return 1;
+            if (!b.release && a.release) return -1;
+            c = a.release.localeCompare(b.release);
+          }
+          return desc ? -c : c;
+        })
+        .map((c) => c.id);
+    }
+
+    // #092 animated count
+    function updateCount(n: number) {
+      if (countEl.textContent === String(n)) return;
+      const up = n > lastCount;
+      lastCount = n;
+      countEl.textContent = String(n);
+      if (!rm) {
+        countEl.animate(
+          [
+            { transform: `translateY(${up ? 8 : -8}px)`, opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        );
+      }
+    }
+
+    // #092 active filter chips
+    function renderActiveChips() {
+      fsBox.querySelectorAll('.u092-ch').forEach((el) => el.remove());
+      const items: Array<{ key: string; label: string }> = [];
+      if (state.brand) items.push({ key: 'brand', label: `品牌：${state.brand}` });
+      state.procs.forEach((p) => items.push({ key: `proc:${p}`, label: `${filterDimLabel}：${p}` }));
+      if (state.scoredOnly) items.push({ key: 'scored', label: '只看有跑分' });
+
+      items.forEach((item, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'u092-ch';
+        b.setAttribute('aria-label', `移除筛选条件：${item.label}`);
+        b.style.animationDelay = rm ? '0s' : `${i * 30}ms`;
+        b.innerHTML = '<span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6"/></svg>';
+        b.firstElementChild!.textContent = item.label;
+        b.addEventListener('click', () => removeConstraint(item.key));
+        fsBox.insertBefore(b, resetBtn);
+      });
+      const hasAny = items.length > 0;
+      resetBtn.hidden = !hasAny && !state.q;
+      if (scoredToggle) scoredToggle.setAttribute('aria-pressed', String(state.scoredOnly));
+      procChips.forEach((btn) =>
+        btn.setAttribute('aria-pressed', String(state.procs.has(btn.dataset.procChip || ''))),
+      );
+    }
+
+    function removeConstraint(key: string) {
+      if (key === 'brand') state.brand = '';
+      else if (key === 'scored') state.scoredOnly = false;
+      else if (key.startsWith('proc:')) state.procs.delete(key.slice(5));
+      setBrandTabUI();
+      applyFilter(true);
+    }
+
+    // #092 empty state suggestions
+    function renderEmpty(view: FilterView, results: CompareChip[]) {
+      emptySgs.innerHTML = '';
+      emptySgs.classList.remove('pop');
+      if (results.length) return;
+
+      type DropItem = { key: string; label: string; count: number };
+      const drops: DropItem[] = [];
+      const tryDrop = (key: string, label: string, mut: (v: FilterView) => void) => {
+        const v = { ...view, procs: new Set(view.procs) };
+        mut(v);
+        const n = allData.filter((c) => matchesChip(c, v)).length;
+        if (n > 0) drops.push({ key, label, count: n });
+      };
+      if (view.brand) tryDrop('brand', `品牌：${view.brand}`, (v) => (v.brand = ''));
+      view.procs.forEach((p) =>
+        tryDrop(`proc:${p}`, `${filterDimLabel}：${p}`, (v) => v.procs.delete(p)),
+      );
+      if (view.scoredOnly) tryDrop('scored', '只看有跑分', (v) => (v.scoredOnly = false));
+
+      drops.sort((a, b) => b.count - a.count);
+      const top = drops.slice(0, 3);
+
+      if (top.length) {
+        emptyTitle.textContent = view.q
+          ? `没有找到「${view.q.trim()}」`
+          : '当前组合筛选下没有芯片';
+        emptySub.textContent = '放宽下面任意一个条件，就能看到对应的结果';
+        top.forEach((o, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'u092-sg';
+          b.style.setProperty('--i', String(i));
+          b.innerHTML =
+            '<s></s><span></span><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.5h9M8.5 4l3.5 3.5L8.5 11"/></svg>';
+          b.querySelector('s')!.textContent = o.label;
+          b.querySelector('span')!.innerHTML = `<b>${o.count}</b> 款结果`;
+          b.setAttribute('aria-label', `移除 ${o.label}，可显示 ${o.count} 款芯片`);
+          b.addEventListener('click', () => removeConstraint(o.key));
+          emptySgs.appendChild(b);
+        });
+      } else {
+        emptyTitle.textContent = view.q ? `没有找到「${view.q.trim()}」` : '没有找到对应芯片';
+        emptySub.textContent = view.q
+          ? '换个关键词试试，或者清空搜索条件'
+          : '试试重置全部筛选条件';
+        emptySgs.classList.add('pop');
+        if (view.q) {
+          const clearQ = document.createElement('button');
+          clearQ.type = 'button';
+          clearQ.className = 'u092-sg';
+          clearQ.textContent = '清空搜索关键词';
+          clearQ.addEventListener('click', () => {
+            searchInput.value = '';
+            state.q = '';
+            searchClear.hidden = true;
+            applyFilter(true);
+            searchInput.focus({ preventScroll: true });
+          });
+          emptySgs.appendChild(clearQ);
+        }
+        const resetAll = document.createElement('button');
+        resetAll.type = 'button';
+        resetAll.className = 'u092-sg';
+        resetAll.textContent = '重置全部筛选';
+        resetAll.addEventListener('click', () => resetAllFilters());
+        emptySgs.appendChild(resetAll);
+      }
+    }
+
+    const cardById = new Map(cards.map((c) => [c.dataset.id || '', c]));
+
+    function applyFilter(fromUser = false) {
+      const view = currentView();
+      searchClear.hidden = !searchInput.value;
+      renderActiveChips();
+
+      // Capture FIRST positions of currently visible cards before any layout change
+      const firstRects = new Map<string, DOMRect>();
+      cards.forEach((card) => {
+        if (!card.hidden) firstRects.set(card.dataset.id || '', card.getBoundingClientRect());
+      });
+      const prevOrder = shownOrder.slice();
+      const prevPos = new Map(prevOrder.map((id, i) => [id, i]));
+
+      const matching = allData.filter((c) => matchesChip(c, view)).map((c) => c.id);
+      const ordered = state.sortKey === 'default' ? matching : sortIndices(matching);
+      updateCount(ordered.length);
+      const visibleSet = new Set(ordered);
+
+      cards.forEach((card) => {
+        const id = card.dataset.id || '';
+        const show = visibleSet.has(id);
+        if (card.hidden === show) {
+          card.getAnimations().forEach((a) => a.cancel());
+          card.hidden = !show;
+          card.inert = !show;
+          if (show) card.removeAttribute('aria-hidden');
+          else card.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      const frag = document.createDocumentFragment();
+      ordered.forEach((id) => {
+        const card = cardById.get(id)!;
+        frag.appendChild(card);
+      });
+      grid.appendChild(frag);
+      void grid.offsetHeight;
+
+      let newIdx = 0;
+      ordered.forEach((id, pos) => {
+        const card = cardById.get(id)!;
+        if (fromUser && !rm) {
+          const first = firstRects.get(id);
+          const last = card.getBoundingClientRect();
+          if (first) {
+            const dx = first.left - last.left;
+            const dy = first.top - last.top;
+            if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+              card.animate(
+                [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+                { duration: 600, easing: 'cubic-bezier(.3,1.1,.4,1)' },
+              );
+            }
+          } else {
+            card.animate(
+              [
+                { opacity: 0, transform: 'translateY(14px) scale(.97)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              {
+                duration: 500,
+                easing: 'cubic-bezier(.34,1.45,.64,1)',
+                delay: Math.min(newIdx, 8) * 40,
+              },
+            );
+          }
+
+          // #317 movement indicator for cards that were already visible
+          if (prevPos.has(id) && pos !== prevPos.get(id)) {
+            const d = prevPos.get(id)! - pos;
+            const badge = card.querySelector<HTMLElement>('[data-rank-badge]');
+            if (badge) {
+              badge.textContent = d > 0 ? `▲${d}` : `▼${-d}`;
+              badge.style.color = d > 0 ? 'var(--ux-mint)' : 'var(--ux-danger)';
+              badge.classList.add('show');
+            }
+          }
+        }
+        if (!firstRects.has(id)) newIdx += 1;
+      });
+
+      clearTimeout(badgeTimer);
+      badgeTimer = window.setTimeout(() => {
+        root.querySelectorAll('[data-rank-badge]').forEach((b) => b.classList.remove('show'));
+      }, 1300);
+
+      shownOrder = ordered;
+
+      cards.forEach((card) => {
+        card.classList.toggle('sort-score', state.sortKey === 'score');
+        card.classList.toggle('sort-release', state.sortKey === 'release');
+        card.classList.toggle('sort-name', state.sortKey === 'name');
+      });
+
+      const isEmpty = ordered.length === 0;
+      grid.hidden = isEmpty;
+      emptyEl.hidden = !isEmpty;
+      if (isEmpty) renderEmpty(view, matching.map((id) => byId.get(id)!));
+
+      sortBtns.forEach((b) => {
+        const k = b.dataset.sort || 'default';
+        b.setAttribute('aria-pressed', String(k === state.sortKey));
+        b.classList.toggle('desc', k === state.sortKey && state.desc);
+      });
+    }
+
+    function resetAllFilters() {
+      state.brand = '';
+      state.procs.clear();
+      state.scoredOnly = false;
+      state.q = '';
+      searchInput.value = '';
+      searchClear.hidden = true;
+      setBrandTabUI();
+      applyFilter(true);
+    }
+
+    // Search input
+    on(searchInput, 'input', () => {
+      state.q = searchInput.value;
+      applyFilter(true);
+    });
+    on(searchClear, 'click', () => {
+      searchInput.value = '';
+      state.q = '';
+      searchClear.hidden = true;
+      applyFilter(true);
+      searchInput.focus({ preventScroll: true });
+    });
+
+    // Sort buttons (#317: click same key to flip direction; default key flips default order)
+    on(root.querySelector('.cpu-sort') || root, 'click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-sort]');
+      if (!btn) return;
+      const k = btn.dataset.sort as typeof state.sortKey;
+      if (k === state.sortKey) {
+        if (k === 'default') return;
+        state.desc = !state.desc;
+      } else {
+        state.sortKey = k;
+        // Scores and dates feel most natural newest/highest first (#317 default for numeric keys)
+        state.desc = k === 'score' || k === 'release';
+      }
+      applyFilter(true);
+    });
+
+    // Brand tabs click + keyboard
+    brandTabs.forEach((tab, idx) => {
+      on(tab, 'click', () => {
+        state.brand = tab.dataset.brandTab || '';
+        setBrandTabUI();
+        applyFilter(true);
+      });
+      on(tab, 'keydown', (ev) => {
+        const ke = ev as KeyboardEvent;
+        let next = idx;
+        if (ke.key === 'ArrowRight') next = (idx + 1) % brandTabs.length;
+        else if (ke.key === 'ArrowLeft') next = (idx - 1 + brandTabs.length) % brandTabs.length;
+        else if (ke.key === 'Home') next = 0;
+        else if (ke.key === 'End') next = brandTabs.length - 1;
+        else return;
+        ke.preventDefault();
+        brandTabs[next].focus();
+        brandTabs[next].click();
+      });
+    });
+
+    // Process chips multi-select
+    procChips.forEach((btn) => {
+      on(btn, 'click', () => {
+        const val = btn.dataset.procChip || '';
+        if (state.procs.has(val)) state.procs.delete(val);
+        else state.procs.add(val);
+        applyFilter(true);
+      });
+    });
+
+    if (scoredToggle) {
+      on(scoredToggle, 'click', () => {
+        state.scoredOnly = !state.scoredOnly;
+        applyFilter(true);
+      });
+    }
+    on(resetBtn, 'click', resetAllFilters);
+
+    // ---------------- #293 Compare tray & modal ----------------
+    const syncCompareUI = () => {
+      root.querySelectorAll<HTMLButtonElement>('[data-compare-btn]').forEach((btn) => {
+        const onBtn = pick.includes(btn.dataset.compareBtn || '');
+        btn.setAttribute('aria-pressed', String(onBtn));
+        btn.querySelector('span')!.textContent = onBtn ? '已选' : '对比';
+        btn.closest('.cpu-chip')?.classList.toggle('is-on', onBtn);
+      });
+      slots.forEach((slot, k) => {
+        const chip = pick[k] ? byId.get(pick[k]) : null;
+        slot.classList.toggle('is-on', !!chip);
+        if (chip) {
+          slot.style.background = BRAND_COLORS[chip.brandIdx % BRAND_COLORS.length];
+          slot.title = `${chip.brand} · ${chip.name}`;
+        } else {
+          slot.style.background = '';
+          slot.removeAttribute('title');
+        }
+      });
+      tray.classList.toggle('is-tray', pick.length > 0);
+      compareOpenBtn.disabled = pick.length < 2;
+      if (hintEl) hintEl.textContent = `已选 ${pick.length} / 3 款对比`;
+      if (!tray.classList.contains('is-shake')) {
+        trayText.textContent =
+          pick.length === 0
+            ? '0 款已选'
+            : pick.map((id) => byId.get(id)?.name || '').join('、');
+      }
+    };
+
+    const togglePick = (id: string) => {
+      const k = pick.indexOf(id);
+      if (k >= 0) pick.splice(k, 1);
+      else if (pick.length >= 3) {
+        trayText.textContent = '最多同时对比 3 款芯片';
+        tray.classList.remove('is-shake');
+        void tray.offsetWidth;
+        tray.classList.add('is-shake');
+        window.setTimeout(() => {
+          tray.classList.remove('is-shake');
+          syncCompareUI();
+        }, rm ? 0 : 600);
+        return;
+      } else pick.push(id);
+      syncCompareUI();
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-compare-btn]').forEach((btn) => {
+      on(btn, 'click', () => togglePick(btn.dataset.compareBtn || ''));
+    });
+
+    function buildCompareTable() {
+      compareTable.innerHTML = '';
+      const n = pick.length;
+      const cols = `88px repeat(${n}, minmax(140px, 1fr))`;
+      const picked = pick.map((id) => byId.get(id)!);
+
+      const addRow = (
+        label: string,
+        values: string[],
+        bestIdx: Set<number>,
+        badgeText: string,
+        rowIdx: number,
+        isHead = false,
+      ) => {
+        const row = document.createElement('div');
+        row.className = 'u293-r' + (isHead ? ' is-h' : '');
+        row.style.gridTemplateColumns = cols;
+        row.style.transitionDelay = rm ? '0s' : `${0.12 + rowIdx * 0.06}s`;
+        const labelEl = document.createElement('span');
+        labelEl.textContent = label;
+        row.appendChild(labelEl);
+        values.forEach((val, k) => {
+          const c = document.createElement('span');
+          c.textContent = val || '—';
+          if (!isHead && bestIdx.has(k)) {
+            c.className = 'u293-best';
+            c.dataset.b = badgeText;
+          }
+          row.appendChild(c);
+        });
+        compareTable.appendChild(row);
+      };
+
+      addRow('', picked.map((c) => c.name), new Set(), '', 0, true);
+      const rows: Array<{ label: string; vals: string[]; best?: Set<number>; badge?: string }> = [
+        { label: '品牌', vals: picked.map((c) => c.brand) },
+      ];
+      if (isPc) {
+        rows.push({ label: '接口', vals: picked.map((c) => c.socket || '—') });
+      } else {
+        const nms = picked.map((c) => c.procNm);
+        const validNms = nms.filter((v): v is number => v !== null);
+        const minNm = validNms.length ? Math.min(...validNms) : null;
+        rows.push({
+          label: '制程',
+          vals: picked.map((c) => c.bucket),
+          best: minNm !== null ? new Set(nms.map((v, i) => (v === minNm ? i : -1)).filter((i) => i >= 0)) : undefined,
+          badge: '更先进',
+        });
+      }
+      rows.push({ label: '核心', vals: picked.map((c) => c.cores || '—') });
+      if (isPc) rows.push({ label: '线程', vals: picked.map((c) => c.threads || '—') });
+      rows.push({ label: '频率', vals: picked.map((c) => c.freq || '—') });
+      if (!isPc) rows.push({ label: 'GPU', vals: picked.map((c) => c.gpu || '—') });
+      if (isPc) rows.push({ label: 'TDP', vals: picked.map((c) => c.tdp || '—') });
+
+      const rels = picked.map((c) => (c.release ? Number(c.release.replace('-', '')) : 0));
+      const maxRel = Math.max(...rels);
+      rows.push({
+        label: '发布',
+        vals: picked.map((c) => c.release || '待补充'),
+        best: maxRel > 0 ? new Set(rels.map((v, i) => (v === maxRel ? i : -1)).filter((i) => i >= 0)) : undefined,
+        badge: '最新',
+      });
+
+      const allNumeric = picked.every((c) => c.scoreKind === 'num' && c.scoreNum !== null);
+      const scores = picked.map((c) => c.scoreNum || 0);
+      const maxScore = Math.max(...scores, -1);
+      rows.push({
+        label: '跑分',
+        vals: picked.map((c) => c.scoreText),
+        best: allNumeric && maxScore > 0 ? new Set(scores.map((v, i) => (v === maxScore ? i : -1)).filter((i) => i >= 0)) : undefined,
+        badge: '最高',
+      });
+
+      rows.forEach((r, i) => addRow(r.label, r.vals, r.best || new Set(), r.badge || '', i + 1));
+    }
+
+    let lastFocusBeforeModal: HTMLElement | null = null;
+    function openModal(open: boolean) {
+      if (open) {
+        if (pick.length < 2) return;
+        lastFocusBeforeModal = document.activeElement as HTMLElement;
+        buildCompareTable();
+        compareModal.hidden = false;
+        void compareDialog.offsetWidth;
+        compareModal.classList.add('is-open');
+        compareCloseBtn.focus({ preventScroll: true });
+      } else {
+        compareModal.classList.remove('is-open');
+        const finish = () => {
+          compareModal.hidden = true;
+          compareTable.querySelectorAll<HTMLElement>('.u293-r').forEach((r) => {
+            r.style.transitionDelay = '0s';
+          });
+        };
+        if (rm) finish();
+        else window.setTimeout(finish, 480);
+        lastFocusBeforeModal?.focus({ preventScroll: true });
+      }
+    }
+
+    on(compareOpenBtn, 'click', () => openModal(true));
+    on(compareCloseBtn, 'click', () => openModal(false));
+    on(compareModal, 'click', (ev) => {
+      if (ev.target === compareModal) openModal(false);
+    });
+    on(compareDialog, 'keydown', (ev) => {
+      const ke = ev as KeyboardEvent;
+      if (ke.key !== 'Tab') return;
+      const focusables = Array.from(compareDialog.querySelectorAll<HTMLElement>('button, [href]'));
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (ke.shiftKey && document.activeElement === first) {
+        ke.preventDefault();
+        last.focus();
+      } else if (!ke.shiftKey && document.activeElement === last) {
+        ke.preventDefault();
+        first.focus();
+      }
+    });
+    on(document, 'keydown', (ev) => {
+      if ((ev as KeyboardEvent).key === 'Escape' && !compareModal.hidden) openModal(false);
+    });
+
+    // Resize keeps brand pill aligned
+    const ro = new ResizeObserver(() => movePill(false));
+    ro.observe(brandTabWrap);
+    listeners.push(() => ro.disconnect());
+    listeners.push(() => clearTimeout(badgeTimer));
+
+    // Deep-link support: /cpu/mc/?brand=高通骁龙
+    const params = new URLSearchParams(window.location.search);
+    const brandParam = params.get('brand');
+    if (brandParam && brandsFromTabs().includes(brandParam)) {
+      state.brand = brandParam;
+    }
+
+    function brandsFromTabs() {
+      return brandTabs.map((t) => t.dataset.brandTab || '');
+    }
+
+    setBrandTabUI();
+    movePill(false);
+    applyFilter(false);
+    syncCompareUI();
+
+    root.querySelectorAll<HTMLElement>('[data-scramble]').forEach((header) => {
+      listeners.push(setupScrambleHeader(header));
+    });
+
+    on(document, 'astro:before-swap', () => {
+      listeners.forEach((off) => off());
+      root.dataset.cpuReady = 'false';
+    }, { once: true });
+  }
+
+  function initCpuPages() {
+    document.querySelectorAll<HTMLElement>('[data-cpu-db]').forEach(setupCpuDb);
+  }
+  initCpuPages();
+  document.addEventListener('astro:page-load', initCpuPages);
+</script>
+
+<style is:global>
+  .cpu-db {
+    --u426-w: 100%;
+    position: relative;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+    padding-bottom: 40px;
+    word-break: normal;
   }
 
-  .cpu-page .cpu-back {
+  /* Guard against theme .article-container prose styles */
+  .article-container .cpu-db h2,
+  .article-container .cpu-db h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+    letter-spacing: normal;
+  }
+  .article-container .cpu-db p {
+    text-align: left;
+    letter-spacing: normal;
+  }
+  .article-container .cpu-db a {
+    border-bottom: none;
+    border-radius: 0;
+  }
+
+  .cpu-db .cpu-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cpu-db .cpu-back {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 22px;
     padding: 7px 12px;
-    color: var(--efu-secondtext);
+    color: var(--ux-ink-2);
     font-size: 13px;
+    font-weight: 600;
     line-height: 1;
-    text-decoration: none;
-    background: var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 9px;
+    background: var(--ux-surface);
+    border: 1px solid var(--ux-line-2);
+    border-radius: 10px;
     transition: 0.25s ease;
   }
-
-  .cpu-page .cpu-back:hover {
-    color: var(--efu-main);
-    border-color: var(--efu-main);
+  .cpu-db .cpu-back:hover {
+    color: var(--ux-accent);
+    border-color: var(--ux-accent);
     transform: translateX(-2px);
   }
+  .cpu-db .cpu-back svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cpu-db .cpu-dim-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--ux-accent);
+  }
 
-  .cpu-page .cpu-back svg {
+  .cpu-db .cpu-hero {
+    padding: 2px 0 4px;
+  }
+  /* #245 Scramble-decoding header (borderless) */
+  .cpu-scr.u245 {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .article-container .cpu-scr .u245-k,
+  .cpu-scr .u245-k {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.12em;
+    color: var(--ux-ink-3);
+    text-align: left;
+  }
+  .cpu-scr .u245-k i {
+    position: relative;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ux-mint);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ux-mint) 22%, transparent);
+    transition: background-color 0.3s, box-shadow 0.3s;
+  }
+  .cpu-scr .u245-k i::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ux-accent);
+    opacity: 0;
+  }
+  .cpu-scr.u245.is-run .u245-k i {
+    background: var(--ux-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ux-accent) 18%, transparent);
+  }
+  .cpu-scr.u245.is-run .u245-k i::after {
+    animation: u245-ping 1s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  }
+  @keyframes u245-ping {
+    0% { transform: scale(1); opacity: 0.75; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+  .cpu-scr .u245-k b {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--ux-ink-2);
+  }
+  .article-container .cpu-scr .u245-h,
+  .cpu-scr .u245-h {
+    position: relative;
+    margin: 16px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    min-height: 1.25em;
+    font-size: clamp(26px, 4.2vw, 40px);
+    line-height: 1.25;
+    font-weight: 820;
+    letter-spacing: -0.01em;
+    color: var(--ux-ink);
+    cursor: default;
+    word-break: normal;
+  }
+  .cpu-scr .u245-w {
+    white-space: nowrap;
+  }
+  .cpu-scr .u245-c {
+    position: relative;
+    display: inline-block;
+  }
+  .article-container .cpu-scr .u245-c b,
+  .cpu-scr .u245-c b {
+    color: var(--ux-ink);
+    font-weight: inherit;
+    transition: color 0.6s var(--ux-ease);
+  }
+  .cpu-scr .u245-c i {
+    position: absolute;
+    left: 50%;
+    top: 0.08em;
+    transform: translateX(-50%);
+    font: 600 0.82em/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-style: normal;
+    color: var(--ux-accent);
+    opacity: 0;
+  }
+  .cpu-scr .u245-c.s b,
+  .cpu-scr .u245-c.z b {
+    visibility: hidden;
+  }
+  .cpu-scr .u245-c.s i {
+    opacity: 0.9;
+  }
+  .cpu-scr .u245-c.f b {
+    color: var(--ux-accent);
+    transition: none;
+  }
+  .article-container .cpu-scr p.cpu-scr-lead,
+  .cpu-scr .cpu-scr-lead {
+    margin: 12px 0 0;
+    max-width: 700px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--ux-ink-2);
+  }
+  .cpu-scr .u245-ft {
+    position: relative;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cpu-scr .u245-ps,
+  .cpu-scr .u245-sps {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+  }
+  .cpu-scr .u245-p,
+  .cpu-scr .u245-sp {
+    height: 32px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ux-spring);
+  }
+  .cpu-scr .u245-p {
+    width: 34px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .cpu-scr .u245-sp {
+    padding: 0 9px;
+  }
+  .cpu-scr .u245-p:hover,
+  .cpu-scr .u245-sp:hover {
+    color: var(--ux-ink);
+  }
+  .cpu-scr .u245-p:active,
+  .cpu-scr .u245-sp:active {
+    transform: scale(0.92);
+  }
+  .cpu-scr .u245-p[aria-pressed='true'],
+  .cpu-scr .u245-sp[aria-pressed='true'] {
+    background: var(--ux-surface);
+    color: var(--ux-ink);
+    box-shadow: 0 0 0 1px var(--ux-line), 0 4px 10px -6px var(--ux-shadow-strong);
+  }
+
+  /* #426 stats without card shell: hairline strip */
+  .cpu-db .cpu-head-stats {
+    margin-top: 18px;
+    --u426-w: 100%;
+  }
+  .article-container .cpu-db .u426-cd {
+    margin: 0;
+    padding: 12px 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    border-top: 1px solid var(--ux-line);
+    border-bottom: 1px solid var(--ux-line);
+  }
+  .article-container .cpu-db .u426-cd li {
+    padding: 4px 0;
+    margin: 0;
+  }
+  .article-container .cpu-db .u426-cd li::before {
+    content: none !important;
+  }
+  .cpu-db .u426-cd li + li {
+    border-left: 1px solid var(--ux-line-2);
+  }
+  .article-container .cpu-db .cpu-hero-tip,
+  .cpu-db .cpu-hero-tip {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--ux-ink-3);
+    text-align: right;
+  }
+
+  /* Toolbar */
+  .cpu-db .cpu-toolbar {
+    position: sticky;
+    top: 64px;
+    z-index: 35;
+    margin: 18px 0 20px;
+    padding: 16px 18px 12px;
+    background: color-mix(in srgb, var(--ux-surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--ux-line);
+    border-radius: 20px;
+    box-shadow: 0 12px 30px -22px var(--ux-shadow-strong);
+  }
+  .cpu-db .cpu-toolbar-row1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* #092 search */
+  .cpu-db .u092-q {
+    flex: 1 1 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    min-width: 0;
+    padding: 0 6px 0 14px;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+    transition: box-shadow 0.2s;
+  }
+  .cpu-db .u092-q:focus-within {
+    box-shadow: inset 0 0 0 2px var(--ux-accent);
+  }
+  .cpu-db .u092-q > svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: var(--ux-ink-3);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .cpu-db .u092-in {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ux-ink);
+  }
+  .cpu-db .u092-in:focus-visible {
+    outline: none;
+  }
+  .cpu-db .u092-in::placeholder {
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .u092-x {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--ux-ink-3);
+    transition: opacity 0.2s, transform 0.3s var(--ux-spring);
+  }
+  .cpu-db .u092-x:hover {
+    color: var(--ux-ink);
+    background: var(--ux-surface-3);
+  }
+  .cpu-db .u092-x svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  /* #317 sort buttons */
+  .cpu-db .u317-ss {
+    flex: none;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 13px;
+    background: var(--ux-surface-2);
+  }
+  .cpu-db .u317-s {
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: none;
+    font-size: 12.5px;
+    font-weight: 750;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .u317-s[aria-pressed='true'] {
+    background: var(--ux-surface);
+    color: var(--ux-ink);
+    box-shadow: 0 0 0 1px var(--ux-line);
+  }
+  .cpu-db .u317-s svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: transform 0.35s var(--ux-spring), opacity 0.2s;
+    opacity: 0;
+  }
+  .cpu-db .u317-s[aria-pressed='true'] svg {
+    opacity: 1;
+  }
+  .cpu-db .u317-s.desc svg {
+    transform: rotate(180deg);
+  }
+
+  /* #039 brand tabs */
+  .cpu-db .u039-tabs {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 12px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--ux-surface-2);
+  }
+  .cpu-db .u039-pill {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: var(--w, 80px);
+    height: 38px;
+    border-radius: 12px;
+    background: var(--ux-ink);
+    transform: translate(var(--x, 5px), var(--y, 0px));
+    transition: transform 0.5s var(--ux-spring), width 0.5s var(--ux-spring), height 0.35s var(--ux-ease);
+    pointer-events: none;
+  }
+  .cpu-db .u039-tab {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    height: 38px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    white-space: nowrap;
+    transition: color 0.35s var(--ux-ease);
+  }
+  .cpu-db .u039-tab em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 800;
+    margin-left: 3px;
+    opacity: 0.72;
+  }
+  .cpu-db .u039-tab[aria-selected='true'] {
+    color: var(--ux-surface);
+  }
+
+  .cpu-db .cpu-subfilters {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .cpu-db .cpu-proc-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .cpu-db .cpu-filter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .cpu-proc-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .cpu-db .cpu-proc-chip,
+  .cpu-db .cpu-scored-toggle {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--ux-line);
+    border-radius: 999px;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+    font-size: 12px;
+    font-weight: 650;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .cpu-db .cpu-proc-chip[aria-pressed='true'],
+  .cpu-db .cpu-scored-toggle[aria-pressed='true'] {
+    background: var(--ux-accent-soft);
+    color: var(--ux-accent);
+    border-color: color-mix(in srgb, var(--ux-accent) 45%, transparent);
+  }
+
+  .cpu-db .u092-fs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .cpu-db .u092-fs:has(.u092-ch) {
+    min-height: 32px;
+  }
+  .cpu-db .u092-ch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 240px;
+    height: 30px;
+    padding: 0 6px 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ux-ink);
+    color: var(--ux-surface);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: u092-chin 0.35s var(--ux-spring) backwards;
+    transition: max-width 0.32s var(--ux-ease), opacity 0.2s, transform 0.3s var(--ux-spring);
+  }
+  .cpu-db .u092-ch svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    padding: 3px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ux-surface) 18%, transparent);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .cpu-db .u092-ch:hover {
+    transform: translateY(-1px);
+  }
+  @keyframes u092-chin {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  .cpu-db .u092-rs {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .u092-rs:hover {
+    color: var(--ux-ink);
+  }
+  .cpu-db .u092-rs svg {
     width: 13px;
     height: 13px;
     fill: none;
@@ -139,139 +1720,655 @@ const visibleValue = (value: unknown) =>
     stroke-linejoin: round;
   }
 
-  .cpu-page .cpu-brand {
-    margin-bottom: 34px;
-  }
-
-  .cpu-page .cpu-brand-title {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin: 0 0 16px;
-    padding-left: 12px;
-    color: var(--efu-fontcolor);
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.4;
-    border-left: 4px solid var(--efu-main);
-  }
-
-  .cpu-page .cpu-brand-mark {
-    display: inline-grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    color: var(--efu-main);
-    font-size: 12px;
-    font-weight: 800;
-    background: color-mix(in srgb, var(--efu-main) 12%, transparent);
-    border-radius: 8px;
-  }
-
-  .cpu-page .cpu-brand-count {
-    padding: 2px 8px;
-    color: var(--efu-secondtext);
-    font-size: 11px;
-    font-weight: 600;
-    background: var(--efu-secondbg);
-    border-radius: 999px;
-  }
-
-  .cpu-page .cpu-chip-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 14px;
-  }
-
-  .cpu-page .cpu-chip-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 18px 20px;
-    background: var(--efu-card-bg);
-    border: var(--style-border-always);
-    border-radius: 12px;
-    transition: 0.25s ease;
-  }
-
-  .cpu-page .cpu-chip-card:hover {
-    border-color: var(--efu-main);
-    box-shadow: var(--efu-shadow-main);
-    transform: translateY(-4px);
-  }
-
-  .cpu-page .cpu-chip-card .chip-name {
-    margin: 0 0 12px;
-    color: var(--efu-fontcolor);
-    font-size: 1.02rem;
-    font-weight: 700;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-
-  .cpu-page .cpu-chip-card .chip-specs {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin: 0 0 12px;
-  }
-
-  .cpu-page .cpu-chip-card .cpu-spec {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    font-size: 12.5px;
-    line-height: 1.6;
-  }
-
-  .cpu-page .cpu-chip-card .cpu-spec dt {
-    flex: none;
-    color: var(--efu-secondtext);
-  }
-
-  .cpu-page .cpu-chip-card .cpu-spec dd {
-    min-width: 0;
-    margin: 0;
-    color: var(--efu-fontcolor);
-    font-weight: 500;
-    text-align: right;
-    overflow-wrap: anywhere;
-  }
-
-  .cpu-page .cpu-chip-card .chip-score {
+  .cpu-db .cpu-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 10px;
-    padding: 8px 11px;
-    color: var(--efu-secondtext);
-    font-size: 12px;
-    background: color-mix(in srgb, var(--efu-main) 8%, transparent);
-    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .cpu-meta b {
+    display: inline-block;
+    color: var(--ux-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .cpu-db .cpu-compare-count {
+    font-variant-numeric: tabular-nums;
   }
 
-  .cpu-page .cpu-chip-card .chip-score strong {
-    color: var(--efu-main);
+  /* Chip cards */
+  .cpu-db .cpu-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 14px;
+  }
+  .cpu-db .cpu-chip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px 18px 16px;
+    background: var(--ux-surface);
+    border: 1px solid var(--ux-line);
+    border-radius: 16px;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.25s ease;
+  }
+  .cpu-db .cpu-chip:hover {
+    border-color: color-mix(in srgb, var(--ux-accent) 50%, var(--ux-line));
+    box-shadow: 0 16px 32px -24px var(--ux-shadow-strong);
+  }
+  .cpu-db .cpu-chip.is-on {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--ux-accent), 0 14px 30px -22px var(--ux-accent);
+  }
+  .cpu-db .cpu-chip-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cpu-db .cpu-chip-titlewrap {
+    min-width: 0;
+    flex: 1;
+  }
+  .cpu-db .cpu-chip-brand {
+    display: block;
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--ux-ink-3);
+    letter-spacing: 0.03em;
+  }
+  .cpu-db .chip-name {
+    margin-top: 4px !important;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--ux-ink);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* #293 compare checkbox button (original check drawing preserved) */
+  .u293-ck.cpu-ck {
+    flex: none;
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 9px 0 6px;
+    border: 1px solid var(--ux-line-2);
+    border-radius: 999px;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .cpu-db .u293-ck.cpu-ck[aria-pressed='true'] {
+    background: var(--ux-accent);
+    border-color: var(--ux-accent);
+    color: #fff;
+  }
+  .cpu-db .u293-ck i {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1.5px #94a3b8;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .cpu-db .u293-ck[aria-pressed='true'] i {
+    background: rgba(255, 255, 255, 0.24);
+    box-shadow: none;
+  }
+  .cpu-db .u293-ck[aria-pressed='true'] i::after {
+    content: '';
+    width: 3px;
+    height: 6px;
+    margin-top: -2px;
+    border: solid #fff;
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(45deg);
+  }
+
+  .cpu-db .cpu-chip-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .cpu-db .cpu-badge {
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+  }
+  .cpu-db .cpu-badge.is-proc {
+    background: var(--ux-accent-soft);
+    color: var(--ux-accent);
+  }
+
+  .cpu-db .chip-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 12px 0 12px;
+  }
+  .cpu-db .cpu-spec {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .cpu-db .cpu-spec dt {
+    flex: none;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .cpu-spec dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--ux-ink);
+    font-weight: 550;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .cpu-db .cpu-spec dd.is-pending {
+    color: var(--ux-ink-3);
+    font-weight: 500;
+  }
+
+  .cpu-db .chip-score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding: 8px 11px;
+    color: var(--ux-ink-2);
+    font-size: 12px;
+    background: color-mix(in srgb, var(--ux-accent) 8%, transparent);
+    border-radius: 9px;
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .cpu-db .chip-score strong {
+    color: var(--ux-accent);
     font-size: 14px;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .cpu-db .chip-score strong.is-gb {
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .cpu-db .chip-score strong.is-pending {
+    color: var(--ux-ink-3);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cpu-db .cpu-chip.sort-score .chip-score {
+    background: color-mix(in srgb, var(--ux-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--ux-accent);
   }
 
-  .cpu-page .cpu-chip-card .chip-desc {
-    margin: auto 0 0;
-    padding-top: 8px;
-    color: var(--efu-secondtext);
+  .cpu-db .chip-desc {
+    margin: 10px 0 0;
+    color: var(--ux-ink-2);
     font-size: 12px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .cpu-db .u317-rank {
+    position: absolute;
+    right: 12px;
+    top: 48px;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .cpu-db .u317-rank.show {
+    opacity: 1;
+  }
+
+  /* #092 empty state (adapts height for full-width page) */
+  .cpu-db .u092-none {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 42px 20px 36px;
+    background: var(--ux-surface);
+    border: 1px dashed var(--ux-line-2);
+    border-radius: 20px;
+  }
+  .cpu-db .u092-art {
+    width: 150px;
+    height: 92px;
+  }
+  .cpu-db .u092-art svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .cpu-db .u092-shelf {
+    stroke: var(--ux-line-2);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 9;
+  }
+  .cpu-db .u092-lens {
+    animation: u092-scan 3.6s ease-in-out infinite;
+  }
+  @keyframes u092-scan {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0);
+    }
+    25% {
+      transform: translate(46px, 10px) rotate(8deg);
+    }
+    50% {
+      transform: translate(78px, -4px) rotate(-4deg);
+    }
+    75% {
+      transform: translate(30px, -8px) rotate(-10deg);
+    }
+  }
+  .cpu-db .u092-lens circle {
+    fill: color-mix(in srgb, var(--ux-accent) 12%, transparent);
+    stroke: var(--ux-ink);
+    stroke-width: 5;
+  }
+  .cpu-db .u092-lens path {
+    stroke: var(--ux-ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .cpu-db .u092-lens .gl {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: 0.7;
+    stroke-width: 3;
+  }
+  .cpu-db .u092-nt {
+    margin: 10px 0 0;
+    font-size: 16.5px;
+    font-weight: 850;
+    color: var(--ux-ink);
+  }
+  .cpu-db .u092-ns {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .u092-sgs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(100%, 380px);
+    margin-top: 16px;
+  }
+  .cpu-db .u092-sg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    text-align: left;
+    animation: u092-up 0.45s var(--ux-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 0.1s);
+    transition: background-color 0.2s, transform 0.3s var(--ux-spring);
+  }
+  .cpu-db .u092-sg:hover {
+    background: var(--ux-surface-3);
+    color: var(--ux-ink);
+  }
+  .cpu-db .u092-sg s {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--ux-surface);
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--ux-danger);
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--ux-ink);
+    max-width: 60%;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .cpu-db .u092-sg span {
+    flex: 1;
+  }
+  .cpu-db .u092-sg b {
+    color: var(--ux-accent);
+  }
+  .cpu-db .u092-sg svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s var(--ux-spring);
+  }
+  .cpu-db .u092-sg:hover svg {
+    transform: translateX(3px);
+  }
+  .cpu-db .u092-sgs.pop {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cpu-db .u092-sgs.pop .u092-sg {
+    width: auto;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+  }
+  @keyframes u092-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+    }
+  }
+
+  /* #293 compare tray (floating bottom bar for the whole page) */
+  .cpu-db .u293-tr.cpu-tray {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 90;
+    width: min(560px, calc(100vw - 28px));
+    height: auto;
+    min-height: 64px;
+    padding: 10px 12px;
+    border-radius: 20px;
+    background: var(--ux-ink);
+    color: var(--ux-surface);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 22px 48px -16px var(--ux-shadow-strong);
+    transform: translate(-50%, calc(100% + 50px));
+    transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .cpu-db .u293-tr.cpu-tray.is-tray {
+    transform: translate(-50%, 0);
+  }
+  .cpu-db .u293-tr.cpu-tray.is-shake {
+    animation: u293-sh 0.45s;
+  }
+  @keyframes u293-sh {
+    20%,
+    60% {
+      transform: translate(calc(-50% - 6px), 0);
+    }
+    40%,
+    80% {
+      transform: translate(calc(-50% + 6px), 0);
+    }
+  }
+  .cpu-db .u293-sl {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    border: 1.5px dashed color-mix(in srgb, var(--ux-surface) 35%, transparent);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .cpu-db .u293-sl i {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.18);
+    transform: scale(0.2);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.2s;
+  }
+  .cpu-db .u293-sl.is-on {
+    border-style: solid;
+    border-color: transparent;
+  }
+  .cpu-db .u293-sl.is-on i {
+    transform: none;
+    opacity: 1;
+  }
+  .cpu-db .u293-tx {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.88;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cpu-db .u293-go {
+    flex: none;
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ux-accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .cpu-db .u293-go:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* #293 comparison modal */
+  .cpu-db .cpu-cm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(8, 10, 20, 0.48);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .cpu-db .cpu-cm-backdrop.is-open {
+    opacity: 1;
+  }
+  .cpu-db .u293-cm.cpu-cm {
+    position: relative;
+    inset: auto;
+    width: min(960px, 100%);
+    max-height: min(84vh, 820px);
+    overflow: auto;
+    padding: 22px 24px;
+    border-radius: 24px;
+    background: var(--ux-surface);
+    color: var(--ux-ink);
+    transform: translateY(102%);
+    transition: transform 0.5s cubic-bezier(0.3, 1, 0.3, 1);
+  }
+  .cpu-db .cpu-cm-backdrop.is-open .u293-cm.cpu-cm {
+    transform: none;
+  }
+  .cpu-db .u293-ch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .cpu-db .u293-bk {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .cpu-db .u293-bk svg {
+    width: 11px;
+    height: 11px;
+  }
+  .cpu-db .cpu-cm-sub {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .u293-tb {
+    margin-top: 16px;
+    overflow-x: auto;
+    display: block;
+  }
+  .cpu-db .u293-r {
+    display: grid;
+    align-items: center;
+    min-width: max-content;
+    min-height: 50px;
+    border-bottom: 1px solid var(--ux-line);
+    font-size: 12.5px;
+    font-weight: 750;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.35s, transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .cpu-db .cpu-cm-backdrop.is-open .u293-r {
+    opacity: 1;
+    transform: none;
+  }
+  .cpu-db .u293-r > span {
+    padding: 8px 6px;
+    overflow-wrap: anywhere;
+  }
+  .cpu-db .u293-r > span:first-child {
+    text-align: left;
+    font-size: 11.5px;
+    color: var(--ux-ink-3);
+  }
+  .cpu-db .u293-r.is-h {
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .cpu-db .u293-best {
+    position: relative;
+  }
+  .cpu-db .u293-best::after {
+    content: attr(data-b);
+    display: block;
+    width: max-content;
+    margin: 3px auto 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #10b981;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 850;
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1) 0.5s;
+  }
+  .cpu-db .cpu-cm-backdrop.is-open .u293-best::after {
+    transform: none;
   }
 
   @media (max-width: 640px) {
-    .cpu-page .cpu-chip-grid {
-      grid-template-columns: 1fr;
+    .cpu-scr .u245-h {
+      font-size: 23px;
     }
-
-    .cpu-page .cpu-chip-card {
-      padding: 16px;
+    .cpu-db .cpu-hero-tip {
+      text-align: left;
+    }
+  }
+  @media (max-width: 860px) {
+    .cpu-db .cpu-toolbar {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .cpu-db .cpu-chip-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .cpu-db .cpu-chip {
+      padding: 15px 15px 14px;
+    }
+    .cpu-db .u317-ss {
+      width: 100%;
+    }
+    .cpu-db .u317-s {
+      flex: 1;
+    }
+    .cpu-db .u039-tab {
+      flex: 1 1 40%;
+      font-size: 12px;
+      padding: 0 8px;
+    }
+    .cpu-db .u293-tr.cpu-tray {
+      bottom: 12px;
+      min-height: 58px;
+      gap: 6px;
+    }
+    .cpu-db .u293-sl {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+    }
+    .cpu-db .u293-tx {
+      font-size: 11px;
+    }
+    .cpu-db .cpu-cm-backdrop {
+      padding: 12px;
+      align-items: flex-end;
+    }
+    .cpu-db .u293-cm.cpu-cm {
+      padding: 18px 14px;
+      border-radius: 20px;
+      max-height: 86vh;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cpu-db .u092-lens,
+    .cpu-db .u092-sg,
+    .cpu-db .u092-ch {
+      animation: none !important;
     }
   }
 </style>
