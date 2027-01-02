@@ -99,6 +99,8 @@ const digits = ('0' + Math.max(0, Math.round(value))).slice(-2);
       };
     }
 
+    let observer: MutationObserver | null = null;
+
     function setValue(next: number) {
       if (!root.isConnected || !Number.isFinite(next)) return;
       const d = Math.max(0, Math.round(next));
@@ -106,22 +108,29 @@ const digits = ('0' + Math.max(0, Math.round(value))).slice(-2);
       str.padStart(cards.length, '0').split('').forEach((ch, i) => flip(cards[i], ch));
       const label = root.dataset.label || '';
       if (label) clk.setAttribute('aria-label', label.replace('{n}', String(d)));
-      root.dataset.value = String(d);
+      const nextValue = String(d);
+      // Only write when changed, then synchronously drain self-generated records so
+      // observing data-value never re-triggers itself into an infinite microtask loop.
+      if (root.dataset.value !== nextValue) {
+        root.dataset.value = nextValue;
+      }
+      observer?.takeRecords();
     }
 
-    const observer = new MutationObserver(() => {
-      const next = Number(root.dataset.value);
+    observer = new MutationObserver(() => {
+      const raw = root.dataset.value;
+      const next = raw === undefined || raw.trim() === '' ? NaN : Number(raw);
       if (Number.isFinite(next)) setValue(next);
     });
     observer.observe(root, { attributes: true, attributeFilter: ['data-value'] });
 
-    document.addEventListener(
-      'astro:before-swap',
-      () => {
-        observer.disconnect();
-      },
-      { once: true },
-    );
+    const onBeforeSwap = () => {
+      observer?.disconnect();
+      observer = null;
+      delete root.dataset.flipReady;
+      document.removeEventListener('astro:before-swap', onBeforeSwap);
+    };
+    document.addEventListener('astro:before-swap', onBeforeSwap);
   }
 
   function initFlip() {
