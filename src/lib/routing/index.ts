@@ -10,11 +10,24 @@ import {
   type Page,
 } from '@/lib/content';
 import { config, cfg, t } from '@/lib/site';
+import { getNovelBooks, type NovelChapterEntry } from '@/lib/novels';
 export interface Route {
   path: string;
-  kind: 'home' | 'post' | 'page' | 'taxonomy' | 'term' | 'redirect';
+  kind:
+    | 'home'
+    | 'post'
+    | 'page'
+    | 'taxonomy'
+    | 'term'
+    | 'redirect'
+    | 'novels'
+    | 'novelBook'
+    | 'novelChapter';
   title: string;
   entry?: Post | Page;
+  novelEntry?: NovelChapterEntry;
+  novelSlug?: string;
+  novelChapterSlug?: string;
   posts?: Post[];
   current?: number;
   total?: number;
@@ -24,7 +37,8 @@ export interface Route {
 }
 export async function getRoutes(): Promise<Route[]> {
   const posts = await getPosts(),
-    pages = await getPages();
+    pages = await getPages(),
+    novels = await getNovelBooks();
   const chunks = paginate(homePosts(posts), config.pagination);
   const routes: Route[] = chunks.map((items, i) => ({
     path: i ? `/page/${i + 1}/` : '/',
@@ -63,7 +77,6 @@ export async function getRoutes(): Promise<Route[]> {
     ['/about/', 'about', t('about')],
     ['/links/', 'links', t('links')],
     ['/equipment/', 'kit', t('equipment')],
-    ['/music/', 'music', t('music')],
     ['/message/', 'message', t('message')],
     ['/brevity/', 'brevity', t('brevity')],
     ['/recentcomments/', 'recentcomment', t('recentComments')],
@@ -71,6 +84,26 @@ export async function getRoutes(): Promise<Route[]> {
   for (const [path, type, title] of defaults)
     if (!pages.some((p) => contentPath(p) === path))
       routes.push({ path, kind: 'page', type, title });
+  routes.push({ path: '/novels/', kind: 'novels', title: '小说', type: 'novels' });
+  for (const book of novels) {
+    routes.push({
+      path: book.path,
+      kind: 'novelBook',
+      title: book.title,
+      novelSlug: book.slug,
+      type: 'novels',
+    });
+    for (const ch of book.chapters)
+      routes.push({
+        path: ch.path,
+        kind: 'novelChapter',
+        title: `${ch.title} - ${book.title}`,
+        novelSlug: book.slug,
+        novelChapterSlug: ch.slug,
+        novelEntry: ch.entry,
+        type: 'novels',
+      });
+  }
   for (const entry of pages)
     routes.push({
       path: contentPath(entry),

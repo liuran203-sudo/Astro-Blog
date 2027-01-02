@@ -22,6 +22,7 @@ export default defineSolitudeConfig({
         { name: '分类', url: '/categories/', icon: 'lucide:folder-tree' },
         { name: '标签', url: '/tags/', icon: 'lucide:tags' },
         { name: '系列', url: '/series/', icon: 'lucide:layers' },
+        { name: '小说', url: '/novels/', icon: 'lucide:feather' },
       ],
     },
     { name: '友链', url: '/links/', icon: 'lucide:users-round' },
@@ -33,7 +34,6 @@ export default defineSolitudeConfig({
         { name: '作品', url: '/projects/', icon: 'lucide:boxes' },
         { name: '日志', url: '/update/', icon: 'lucide:notebook-pen' },
         { name: '相册集', url: '/album/', icon: 'lucide:images' },
-        { name: '音乐', url: '/music/', icon: 'lucide:music' },
       ],
     },
     {
@@ -412,7 +412,7 @@ export default defineSolitudeConfig({
     },
 
     capsule: {
-      enable: true,
+      enable: false,
       id: '8152976493',
       server: 'netease',
       type: 'playlist',
@@ -420,7 +420,7 @@ export default defineSolitudeConfig({
     },
 
     music: {
-      enable: true,
+      enable: false,
       id: '8152976493',
       server: 'netease',
       type: 'playlist',

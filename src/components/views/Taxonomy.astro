@@ -1,12 +1,19 @@
 ---
+// Lucian UX/UI Prompt #416 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#416
+// Lucian UX/UI Prompt #228 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#228
+// Lucian UX/UI Prompt #399 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#399
+// Lucian UX/UI Prompt #019 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#019
+// Lucian UX/UI Prompt #092 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#092
+// Taxonomy & term pages rebuilt with Lucian elements:
+// #416 jelly tabs (分类 / 标签), #228 cursor-lit cards, #399 word cloud (tag overview),
+// #019 multi-select chips + #092 search & empty state (term filtering).
 import Icon from '@/components/Icon.astro';
-import { cfg, url, dateLabel } from '@/lib/site';
+import { url, dateLabel } from '@/lib/site';
 import { responsiveImage } from '@/lib/images';
-import { taxonomy, contentPath } from '@/lib/content';
+import { taxonomy, contentPath, wordCount, plainText } from '@/lib/content';
 import type { Route } from '@/lib/routing';
 import type { Post, RenderedContent } from '@/types/content';
 import type { PageMetadata } from '@/types/page';
-import Aside from '@/components/layout/Aside.astro';
 
 interface Props {
   route: Route;
@@ -15,76 +22,2015 @@ interface Props {
   headings: RenderedContent['headings'];
   hideAside: boolean;
 }
-const { route, posts, p, headings, hideAside } = Astro.props;
+const { route, posts } = Astro.props;
+
+const cats = taxonomy(posts, 'categories');
+const tags = taxonomy(posts, 'tags');
+const isTax = route.kind === 'taxonomy';
+const kind: 'categories' | 'tags' =
+  route.taxonomy === 'categories' ? 'categories' : 'tags';
+const totalWords = posts.reduce(
+  (sum, post) => sum + wordCount(post.body ?? ''),
+  0,
+);
+
+// Tag -> primary category group (for #399 cloud color & legend grouping).
+const PALETTE = ['#6366f1', '#0d9488', '#d97706', '#ec4899', '#5b8def', '#8b6cff'];
+const catColor = new Map<string, string>();
+const groupOrder: { name: string; path: string; color: string }[] = [];
+const tagGroup = new Map<
+  string,
+  { groupIndex: number; href: string; name: string; count: number }
+>();
+
+for (const tag of tags) {
+  const freq = new Map<string, number>();
+  for (const post of tag.posts)
+    for (const c of new Set(post.data.categories))
+      freq.set(c, (freq.get(c) ?? 0) + 1);
+  const primary = [...freq.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  )[0]?.[0];
+  let gi = groupOrder.findIndex((g) => g.name === (primary ?? '其他'));
+  if (gi === -1) {
+    const groupName = primary ?? '其他';
+    if (!catColor.has(groupName))
+      catColor.set(groupName, PALETTE[groupOrder.length % PALETTE.length]);
+    groupOrder.push({
+      name: groupName,
+      path: primary ? (cats.find((c) => c.name === primary)?.path ?? '/categories/') : '/categories/',
+      color: catColor.get(groupName)!,
+    });
+    gi = groupOrder.length - 1;
+  }
+  tagGroup.set(tag.name, {
+    groupIndex: gi,
+    href: url(tag.path),
+    name: tag.name,
+    count: tag.posts.length,
+  });
+}
+const cloudWords = tags.map((tag) => {
+  const g = tagGroup.get(tag.name)!;
+  return {
+    name: tag.name,
+    count: tag.posts.length,
+    groupIndex: g.groupIndex,
+    href: g.href,
+  };
+});
+const groupCounts = groupOrder.map(
+  (_, gi) =>
+    cloudWords.filter((w) => w.groupIndex === gi).reduce((s, w) => s + w.count, 0),
+);
+const cloudGroups = groupOrder.map((g, i) => ({
+  ...g,
+  count: groupCounts[i],
+}));
+const maxTagCount = Math.max(1, ...tags.map((t) => t.posts.length));
+
+// Term page data.
+const termGroups = kind === 'categories' ? cats : tags;
+const termPosts = route.posts ?? [];
+const relatedTagMap = new Map<string, number>();
+for (const post of termPosts)
+  for (const t of new Set(post.data.tags)) {
+    if (kind === 'tags' && t === route.title) continue;
+    relatedTagMap.set(t, (relatedTagMap.get(t) ?? 0) + 1);
+  }
+const relatedTags = [...relatedTagMap.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 14)
+  .map(([name, count]) => ({ name, count }));
+
+const postItems = termPosts.map((post) => ({
+  post,
+  href: url(contentPath(post)),
+  image: responsiveImage(post.data.cover),
+  excerpt:
+    post.data.description?.trim() ||
+    plainText(post.body ?? '').slice(0, 96) ||
+    '这篇文章还没有写摘要，点进来读正文吧。',
+  words: wordCount(post.body ?? ''),
+}));
 ---
 
-<main
-  class:list={['layout', { 'hide-aside': hideAside }]}
-  id="content-inner"
-  class="tw:[.layout&]:relative"
->
-  <div id={route.kind === 'term' ? 'tag' : 'page'}>
-    {route.kind === 'taxonomy' ? (
-      <>
-        <h1 class="page-title tw:[#page_h1&]:text-center">{route.title}</h1>
-        <div class="category-lists">
-          <div class="tag-cloud-list is-center">
-            {taxonomy(posts, route.taxonomy!).map((group) => (
-              <a href={url(group.path)} title={group.name}>
-                <span class="tags-punctuation tw:[span&]:flex tw:[span&]:items-center tw:[#post_.post-tools-right_.tag\_share_.post-meta\_\_tag-list_.post-meta\_\_tags_span&]:flex tw:[#post_.post-tools-right_.tag\_share_.post-meta\_\_tag-list_.post-meta\_\_tags_span&]:items-center">
-                  <Icon name="lucide:hash" class="solitude" />
-                  {group.name}
-                  <span class="tagsPageCount tw:[span&]:text-center">
-                    {group.posts.length}
-                  </span>
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </>
-    ) : (
-      <>
-        <div class="article-sort-title">{route.title}</div>
-        <div class="article-sort">
-          {route.posts?.map((item) => {
-            const image = responsiveImage(item.data.cover);
-            return (
-            <div class="article-sort-item tw:[.article-sort_&]:relative tw:[.article-sort_&]:flex tw:[.article-sort_&]:items-center tw:[.article-sort_&]:overflow-hidden">
-              <a
-                class="article-sort-item-img tw:[.article-sort_.article-sort-item_&]:overflow-hidden"
-                href={url(contentPath(item))}
+<main class="layout hide-aside taxon-main" id="content-inner">
+  <div class="taxon-page ux" data-tax-page data-kind={kind}>
+    <header class="taxon-hero">
+      <p class="taxon-eyebrow">
+        {
+          isTax
+            ? 'TAXONOMY · 博客索引'
+            : `${kind === 'categories' ? 'CATEGORY' : 'TAG'} · 归档索引`
+        }
+      </p>
+      <div class="taxon-title-row">
+        <h1 class="taxon-title">
+          {isTax ? (kind === 'categories' ? '文章分类' : '文章标签') : route.title}
+        </h1>
+        <span class="taxon-total">
+          {
+            isTax
+              ? `${cats.length} 个分类 · ${tags.length} 个标签`
+              : `共 ${termPosts.length} 篇文章`
+          }
+        </span>
+      </div>
+      <p class="taxon-lead">
+        {
+          isTax
+            ? `全站共 ${posts.length} 篇公开文章、${cats.length} 个分类、${tags.length} 个标签${totalWords ? `，累计约 ${totalWords.toLocaleString('zh-CN')} 字` : ''}。点击任意${kind === 'categories' ? '分类' : '标签'}查看对应文章。`
+            : `收录在「${route.title}」下的全部公开文章。${relatedTags.length ? '可以勾选下方相关标签缩小范围（最多 5 个）。' : ''}`
+        }
+      </p>
+    </header>
+
+    {
+      isTax ? (
+        <>
+          <div class="ux u416 tax-tabs">
+            <div
+              class="u416-tl"
+              role="tablist"
+              aria-label="在分类与标签之间切换"
+              data-tax-tabs
+            >
+              <span class="u416-th" aria-hidden="true" />
+              <button
+                class="u416-tab"
+                type="button"
+                role="tab"
+                aria-selected={kind === 'categories' ? 'true' : 'false'}
+                tabindex={kind === 'categories' ? 0 : -1}
+                data-href={url('/categories/')}
               >
-                <img
-                  src={url(image.src ?? cfg.post.default.cover[0])}
-                  srcset={image.srcset}
-                  sizes="(max-width: 768px) 100vw, 180px"
-                  alt={item.data.title}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-              <div class="article-sort-item-info tw:[.article-sort_.article-sort-item_&]:flex tw:[.article-sort_.article-sort-item_&]:flex-col">
-                <div class="article-sort-item-time">
-                  <time>{dateLabel(item.data.date)}</time>
-                </div>
-                <a
-                  class="article-sort-item-title"
-                  href={url(contentPath(item))}
-                >
-                  {item.data.title}
-                </a>
-              </div>
+                分类
+              </button>
+              <button
+                class="u416-tab"
+                type="button"
+                role="tab"
+                aria-selected={kind === 'tags' ? 'true' : 'false'}
+                tabindex={kind === 'tags' ? 0 : -1}
+                data-href={url('/tags/')}
+              >
+                标签
+              </button>
             </div>
-            );
-          })}
-        </div>
-      </>
-    )}
+          </div>
+
+          {kind === 'categories' ? (
+            <section class="tax-section" aria-label="分类列表">
+              <div class="tax-toolbar">
+                <div class="u092-q tax-search">
+                  <svg viewBox="0 0 18 18" aria-hidden="true">
+                    <circle cx="8" cy="8" r="5.5" />
+                    <path d="M12.2 12.2L16 16" />
+                  </svg>
+                  <input
+                    class="u092-in"
+                    type="search"
+                    placeholder="搜索分类名称或文章标题"
+                    autocomplete="off"
+                    aria-label="搜索分类名称或文章标题"
+                    data-tax-search
+                  />
+                  <button
+                    type="button"
+                    class="u092-x"
+                    hidden
+                    data-tax-clear
+                    aria-label="清空搜索"
+                  >
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M3 3l8 8M11 3l-8 8" />
+                    </svg>
+                  </button>
+                </div>
+                <span class="tax-count" data-tax-count>
+                  {cats.length} / {cats.length} 个分类
+                </span>
+              </div>
+
+              <div class="ux u228 tax-228" data-tax-228>
+                <div class="u228-gd tax-cat-grid" role="list" aria-label="分类卡片">
+                  {cats.map((group, idx) => (
+                    <div
+                      class="u228-c"
+                      role="listitem"
+                      data-cat-card
+                      data-search={(
+                        group.name +
+                        ' ' +
+                        group.posts.map((p) => p.data.title).join(' ')
+                      ).toLowerCase()}
+                    >
+                      <div class="u228-in">
+                        <a class="tax-cat-a" href={url(group.path)}>
+                          <div class="tax-cat-top">
+                            <span class="u228-ic" aria-hidden="true">
+                              <Icon name="lucide:folder-open" class="tax-ic-svg" />
+                            </span>
+                            <span class="tax-cat-no">
+                              #{String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span class="tax-cat-num">{group.posts.length} 篇</span>
+                          </div>
+                          <b class="tax-cat-name">{group.name}</b>
+                          <div class="tax-cat-preview">
+                            {group.posts.slice(0, 3).map((p) => (
+                              <span class="tax-cat-pitem">{p.data.title}</span>
+                            ))}
+                          </div>
+                          <span class="tax-cat-go">
+                            进入分类
+                            <Icon name="lucide:arrow-up-right" class="tax-ic-sm" />
+                          </span>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div class="u092-none tax-none" data-tax-none hidden>
+                  <div class="u092-art" aria-hidden="true">
+                    <svg viewBox="0 0 150 92">
+                      <path class="u092-shelf" d="M8 30h134M8 56h134M8 82h134" />
+                      <g class="u092-lens">
+                        <circle cx="34" cy="38" r="20" />
+                        <path class="gl" d="M24 30a12 12 0 0 1 8-5" />
+                        <path d="M48 52l14 14" />
+                      </g>
+                    </svg>
+                  </div>
+                  <p class="u092-nt">没有找到匹配的分类</p>
+                  <p class="u092-ns">换个关键词，或者清空搜索看看全部分类</p>
+                  <div class="u092-sgs pop">
+                    <button class="u092-sg" type="button" data-tax-reset-search>
+                      <span>清空搜索条件</span>
+                      <Icon name="lucide:rotate-ccw" class="tax-ic-svg" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : (
+            <section class="tax-section" aria-label="标签词云">
+              <div class="ux u399 tax-399" data-tax-cloud data-max={maxTagCount}>
+                <div class="u399-hd">
+                  <b>标签词云 · {tags.length} 个标签</b>
+                  <div class="u399-sg" role="group" aria-label="词云字号模式">
+                    <button
+                      type="button"
+                      class="u399-mo is-on"
+                      aria-pressed="true"
+                    >
+                      按热度
+                    </button>
+                    <button type="button" class="u399-mo" aria-pressed="false">
+                      均衡字号
+                    </button>
+                  </div>
+                </div>
+                <div class="u399-ws" data-cloud-ws>
+                  {cloudWords.map((w) => (
+                    <button
+                      type="button"
+                      class="u399-w is-out"
+                      style={`--c:${cloudGroups[w.groupIndex].color}`}
+                      data-href={w.href}
+                      data-group={w.groupIndex}
+                      data-count={w.count}
+                      data-name={w.name}
+                    >
+                      {w.name}
+                    </button>
+                  ))}
+                </div>
+                <div class="u399-ft">
+                  <span class="u399-in" aria-live="polite">
+                    悬停词语或分组圆点查看详情，点击标签进入文章列表
+                  </span>
+                  <div class="u399-lg" data-cloud-lg>
+                    {cloudGroups.map((g) => (
+                      <button
+                        type="button"
+                        data-group={cloudGroups.indexOf(g)}
+                        data-href={url(g.path)}
+                        title={`查看「${g.name}」分类`}
+                      >
+                        <i style={`background:${g.color}`} />
+                        {g.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+        </>
+      ) : (
+        <section class="tax-section tax-term" aria-label={`${route.title} 下的文章`}>
+          <div class="tax-term-bar">
+            <a class="tax-back" href={url(`/${kind}/`)}>
+              <Icon name="lucide:arrow-left" class="tax-ic-sm" />
+              返回全部{kind === 'categories' ? '分类' : '标签'}
+            </a>
+            <div class="tax-sibling" aria-label={`切换${kind === 'categories' ? '分类' : '标签'}`}>
+              {termGroups.slice(0, 16).map((g) => (
+                <a
+                  class:list={['tax-sib-link', { 'is-current': g.name === route.title }]}
+                  href={url(g.path)}
+                  aria-current={g.name === route.title ? 'page' : undefined}
+                >
+                  {g.name}
+                  <em>{g.posts.length}</em>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {relatedTags.length > 0 && (
+            <div class="ux u019 tax-019" data-tax-019 data-max="5">
+              <div class="u019-head">
+                <div>
+                  <b>叠加相关标签筛选</b>
+                  <small>勾选后只显示同时包含这些标签的文章，最多 5 个</small>
+                </div>
+                <span class="u019-cnt">
+                  <span class="u019-dots" aria-hidden="true">
+                    <i /><i /><i /><i /><i />
+                  </span>
+                  <span class="u019-n">0/5</span>
+                </span>
+              </div>
+              <div
+                class="u019-list tax-chip-list"
+                role="group"
+                aria-label="相关标签，最多选 5 个"
+                data-chip-list
+              >
+                {relatedTags.map((t) => (
+                  <button
+                    type="button"
+                    class="u019-chip"
+                    aria-pressed="false"
+                    data-tag-chip={t.name}
+                  >
+                    <i aria-hidden="true">
+                      <svg viewBox="0 0 16 16">
+                        <path d="M3.5 8.4l3 3 6-6.4" />
+                      </svg>
+                    </i>
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+              <p class="u019-msg" aria-live="polite" data-chip-msg />
+            </div>
+          )}
+
+          <div class="tax-toolbar tax-term-toolbar">
+            <div class="u092-q tax-search">
+              <svg viewBox="0 0 18 18" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.5" />
+                <path d="M12.2 12.2L16 16" />
+              </svg>
+              <input
+                class="u092-in"
+                type="search"
+                placeholder="在当前列表里搜索标题或摘要"
+                autocomplete="off"
+                aria-label="在当前列表里搜索标题或摘要"
+                data-term-search
+              />
+              <button
+                type="button"
+                class="u092-x"
+                hidden
+                data-term-clear
+                aria-label="清空搜索"
+              >
+                <svg viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M3 3l8 8M11 3l-8 8" />
+                </svg>
+              </button>
+            </div>
+            <span class="tax-count" data-term-count>
+              显示 {postItems.length} / {postItems.length} 篇
+            </span>
+          </div>
+
+          <div class="ux u228 tax-228" data-tax-228>
+            <div class="u228-gd tax-post-grid" role="list" aria-label="文章列表">
+              {postItems.map((item) => (
+                <div
+                  class="u228-c"
+                  role="listitem"
+                  data-post-card
+                  data-tags={JSON.stringify(item.post.data.tags)}
+                  data-search={(
+                    item.post.data.title +
+                    ' ' +
+                    item.excerpt +
+                    ' ' +
+                    item.post.data.tags.join(' ')
+                  ).toLowerCase()}
+                >
+                  <div class="u228-in tax-post-in">
+                    <a class="tax-post-a" href={item.href}>
+                      {item.image.src ? (
+                        <span class="tax-post-cover">
+                          <img
+                            src={url(item.image.src)}
+                            srcset={item.image.srcset}
+                            sizes="(max-width: 768px) 100vw, 360px"
+                            alt={item.post.data.title}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </span>
+                      ) : null}
+                      <span class="tax-post-meta">
+                        <time>{dateLabel(item.post.data.date)}</time>
+                        <span>· {item.words} 字</span>
+                      </span>
+                      <b class="tax-post-title">{item.post.data.title}</b>
+                      <span class="tax-post-excerpt">{item.excerpt}</span>
+                      {item.post.data.tags.length > 0 && (
+                        <span class="tax-post-tags">
+                          {item.post.data.tags.slice(0, 4).map((t) => (
+                            <i>{t}</i>
+                          ))}
+                        </span>
+                      )}
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div class="u092-none tax-none" data-term-none hidden>
+              <div class="u092-art" aria-hidden="true">
+                <svg viewBox="0 0 150 92">
+                  <path class="u092-shelf" d="M8 30h134M8 56h134M8 82h134" />
+                  <g class="u092-lens">
+                    <circle cx="34" cy="38" r="20" />
+                    <path class="gl" d="M24 30a12 12 0 0 1 8-5" />
+                    <path d="M48 52l14 14" />
+                  </g>
+                </svg>
+              </div>
+              <p class="u092-nt" data-term-none-title>没有同时满足条件的文章</p>
+              <p class="u092-ns">去掉下面任意一个筛选条件试试</p>
+              <div class="u092-sgs" data-term-suggest />
+            </div>
+          </div>
+        </section>
+      )
+    }
   </div>
-  <Aside
-    posts={posts}
-    enabled={!hideAside}
-    headings={p.toc === false ? [] : headings}
-  />
 </main>
+
+<script>
+  function initTaxonomyPage(root: HTMLElement) {
+    if (root.dataset.taxReady === '1') return;
+    root.dataset.taxReady = '1';
+    const cleanups: Array<() => void> = [];
+    const on = (
+      el: EventTarget,
+      type: string,
+      fn: (e: Event) => void,
+      opts?: AddEventListenerOptions,
+    ) => {
+      el.addEventListener(type, fn as EventListener, opts);
+      cleanups.push(() =>
+        el.removeEventListener(type, fn as EventListener, opts),
+      );
+    };
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Shared #228 cursor-lit border glow (across visible cards, cross-gap light).
+    root.querySelectorAll<HTMLElement>('[data-tax-228]').forEach((gRoot) => {
+      const cards = Array.from(
+        gRoot.querySelectorAll<HTMLElement>('.u228-c'),
+      ).map((el) => ({ el, inner: el.querySelector<HTMLElement>('.u228-in')! }));
+      if (!cards.length) return;
+      const p = { x: -500, y: -500 };
+      let o = 0,
+        oT = 0,
+        raf = 0,
+        last = 0;
+      function apply() {
+        if (!gRoot.isConnected) return;
+        const rb = gRoot.getBoundingClientRect();
+        const k = gRoot.offsetWidth / (rb.width || 1);
+        for (const c of cards) {
+          if (c.el.hidden || !c.inner) continue;
+          const r = c.el.getBoundingClientRect();
+          const lx = p.x - (r.left - rb.left) * k,
+            ly = p.y - (r.top - rb.top) * k;
+          c.el.style.setProperty('--cx', lx.toFixed(1) + 'px');
+          c.el.style.setProperty('--cy', ly.toFixed(1) + 'px');
+          c.el.style.setProperty('--o', o.toFixed(3));
+          c.inner.style.setProperty('--cx', (lx - 1.5).toFixed(1) + 'px');
+          c.inner.style.setProperty('--cy', (ly - 1.5).toFixed(1) + 'px');
+        }
+      }
+      function frame(now: number) {
+        raf = 0;
+        if (!gRoot.isConnected) return;
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        o += (oT - o) * (rm ? 1 : Math.min(1, dt * (oT ? 8 : 2.5)));
+        apply();
+        if (Math.abs(oT - o) > 0.005) raf = requestAnimationFrame(frame);
+      }
+      function kick() {
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        }
+      }
+      on(gRoot, 'pointermove', (e) => {
+        const pe = e as PointerEvent;
+        const b = gRoot.getBoundingClientRect(),
+          k = gRoot.offsetWidth / (b.width || 1);
+        p.x = (pe.clientX - b.left) * k;
+        p.y = (pe.clientY - b.top) * k;
+        oT = 1;
+        apply();
+        kick();
+      });
+      on(gRoot, 'pointerleave', () => {
+        oT = 0;
+        kick();
+      });
+      apply();
+      cleanups.push(() => {
+        if (raf) cancelAnimationFrame(raf);
+      });
+    });
+
+    // #416 jelly thumb tabs — switch between /categories/ and /tags/.
+    const tabsRoot = root.querySelector<HTMLElement>('[data-tax-tabs]');
+    if (tabsRoot) {
+      const tl = tabsRoot,
+        th = tabsRoot.querySelector<HTMLElement>('.u416-th')!;
+      const tabs = Array.from(
+        tabsRoot.querySelectorAll<HTMLButtonElement>('.u416-tab'),
+      );
+      let cur = Math.max(
+        0,
+        tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+      );
+      let navTimer = 0;
+      const thumb = (i: number, dir: number) => {
+        const t = tabs[i],
+          W = tl.clientWidth;
+        th.style.setProperty('--tl', dir > 0 ? '.62s' : '.38s');
+        th.style.setProperty('--tr', dir > 0 ? '.38s' : '.62s');
+        th.style.setProperty('--l', t.offsetLeft + 'px');
+        th.style.setProperty('--r', W - t.offsetLeft - t.offsetWidth + 'px');
+      };
+      const select = (i: number, focus: boolean, go: boolean) => {
+        const d = i >= cur ? 1 : -1;
+        tabs.forEach((t, k) => {
+          t.setAttribute('aria-selected', String(k === i));
+          t.tabIndex = k === i ? 0 : -1;
+        });
+        thumb(i, d);
+        cur = i;
+        if (focus) tabs[i].focus({ preventScroll: true });
+        if (go) {
+          const href = tabs[i].dataset.href;
+          if (href) {
+            clearTimeout(navTimer);
+            navTimer = window.setTimeout(() => {
+              window.location.assign(href);
+            }, rm ? 0 : 200);
+          }
+        }
+      };
+      tabs.forEach((t, i) => {
+        on(t, 'click', () => {
+          if (i === cur) return;
+          select(i, false, true);
+        });
+      });
+      on(tl, 'keydown', (e) => {
+        const ke = e as KeyboardEvent;
+        const n = tabs.length;
+        const to =
+          ke.key === 'ArrowRight'
+            ? cur + 1
+            : ke.key === 'ArrowLeft'
+              ? cur - 1
+              : ke.key === 'Home'
+                ? 0
+                : ke.key === 'End'
+                  ? n - 1
+                  : null;
+        if (to === null) return;
+        ke.preventDefault();
+        select((to + n) % n, true, false);
+      });
+      on(tl, 'keydown', (e) => {
+        const ke = e as KeyboardEvent;
+        if (ke.key === 'Enter' || ke.key === ' ') {
+          const active = tabs.indexOf(
+            document.activeElement as HTMLButtonElement,
+          );
+          if (active !== -1) {
+            ke.preventDefault();
+            select(active, true, true);
+          }
+        }
+      });
+      th.style.transition = 'none';
+      thumb(cur, 1);
+      void th.offsetWidth;
+      th.style.transition = '';
+      const onResize = () => {
+        th.style.transition = 'none';
+        thumb(cur, 1);
+        void th.offsetWidth;
+        th.style.transition = '';
+      };
+      on(window, 'resize', onResize);
+      cleanups.push(() => clearTimeout(navTimer));
+    }
+
+    // Categories overview: keyword filter with #092 empty state.
+    const catSearch = root.querySelector<HTMLInputElement>('[data-tax-search]');
+    if (catSearch) {
+      const clearBtn = root.querySelector<HTMLButtonElement>('[data-tax-clear]');
+      const none = root.querySelector<HTMLElement>('[data-tax-none]');
+      const grid = root.querySelector<HTMLElement>('.tax-cat-grid');
+      const countEl = root.querySelector<HTMLElement>('[data-tax-count]');
+      const cards = Array.from(
+        root.querySelectorAll<HTMLElement>('[data-cat-card]'),
+      );
+      const run = () => {
+        const q = catSearch.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.hidden = !q;
+        let shown = 0;
+        cards.forEach((c) => {
+          const ok =
+            !q || (c.dataset.search ?? '').toLowerCase().includes(q);
+          c.hidden = !ok;
+          if (ok) shown++;
+        });
+        if (none) none.hidden = shown > 0;
+        if (grid) grid.hidden = shown === 0;
+        if (countEl) countEl.textContent = `${shown} / ${cards.length} 个分类`;
+      };
+      on(catSearch, 'input', run);
+      on(catSearch, 'search', run);
+      if (clearBtn)
+        on(clearBtn, 'click', () => {
+          catSearch.value = '';
+          run();
+          catSearch.focus();
+        });
+      const resetBtn = root.querySelector<HTMLButtonElement>(
+        '[data-tax-reset-search]',
+      );
+      if (resetBtn)
+        on(resetBtn, 'click', () => {
+          catSearch.value = '';
+          run();
+          catSearch.focus();
+        });
+    }
+
+    // #399 tag word cloud — dynamic box & center from actual container size.
+    const cloudMaybe = root.querySelector<HTMLElement>('[data-tax-cloud]');
+    if (cloudMaybe) {
+      const cloud: HTMLElement = cloudMaybe;
+      const ws = cloud.querySelector<HTMLElement>('[data-cloud-ws]')!,
+        info = cloud.querySelector<HTMLElement>('.u399-in')!,
+        lg = cloud.querySelector<HTMLElement>('[data-cloud-lg]'),
+        mos = Array.from(
+          cloud.querySelectorAll<HTMLButtonElement>('.u399-mo'),
+        ),
+        btns = Array.from(
+          cloud.querySelectorAll<HTMLButtonElement>('.u399-w'),
+        );
+      const BASE = 34;
+      const maxV = Number(cloud.dataset.max) || 10;
+      let mode = 0,
+        hov: { w?: number; c?: number } | null = null;
+      let POS: Array<{ x: number; y: number; k: number } | undefined> = [];
+      let mc: CanvasRenderingContext2D | null = null;
+      try {
+        mc = document.createElement('canvas').getContext('2d');
+      } catch {
+        mc = null;
+      }
+      const data = btns.map((b) => ({
+        name: b.dataset.name || b.textContent || '',
+        count: Number(b.dataset.count) || 1,
+        group: Number(b.dataset.group) || 0,
+        href: b.dataset.href || '/tags/',
+      }));
+      const groupNames: string[] = [];
+      const groupSums: number[] = [];
+      if (lg)
+        Array.from(lg.querySelectorAll<HTMLButtonElement>('button')).forEach(
+          (b, i) => {
+            groupNames[i] = (b.textContent || '').trim();
+            groupSums[i] = 0;
+          },
+        );
+      data.forEach((d) => {
+        groupSums[d.group] = (groupSums[d.group] || 0) + d.count;
+      });
+
+      function sizeOf(v: number) {
+        return mode === 0
+          ? 13 + Math.pow(v / maxV, 0.85) * 21
+          : 17 + (v / maxV) * 10;
+      }
+      function layout() {
+        const W = ws.clientWidth || cloud.clientWidth || 320;
+        const H = ws.clientHeight || 330;
+        const fam = getComputedStyle(cloud).fontFamily,
+          out: Array<{ x: number; y: number; k: number } | undefined> = [],
+          placed: number[][] = [];
+        // Top header (~52px) and bottom info/legend (~86px) sit inside cloud, ws spans full height.
+        const padX = W < 480 ? 8 : 22;
+        const topY = 50;
+        const botY = Math.max(topY + 120, H - 86);
+        const BOX = [padX, topY, W - padX, botY];
+        const CXY = [W / 2, (topY + botY) / 2];
+        const ratio = Math.max(
+          1.1,
+          Math.min(2.2, (BOX[2] - BOX[0]) / Math.max(120, BOX[3] - BOX[1])),
+        );
+        const stepR = W < 480 ? 2.5 : 3.2;
+        const fitScale = Math.min(1, Math.max(0.78, W / 560));
+        const order = data
+          .map((_, i) => i)
+          .sort((a, b) => data[b].count - data[a].count);
+        order.forEach((i) => {
+          const fs = sizeOf(data[i].count) * fitScale;
+          if (mc) mc.font = '850 ' + fs + 'px ' + fam;
+          const w =
+            (mc ? mc.measureText(data[i].name).width : data[i].name.length * fs) +
+            4;
+          const h = fs * 1.15;
+          let ok: number[] | null = null;
+          for (let t = 0; t < 220 && !ok; t += 0.12) {
+            const r = stepR * t;
+            const x = CXY[0] + r * Math.cos(t) * ratio - w / 2,
+              y = CXY[1] + r * Math.sin(t) - h / 2;
+            if (
+              x < BOX[0] ||
+              y < BOX[1] ||
+              x + w > BOX[2] ||
+              y + h > BOX[3]
+            )
+              continue;
+            if (
+              placed.every(
+                (p) =>
+                  x + w + 4 < p[0] ||
+                  p[0] + p[2] + 4 < x ||
+                  y + h + 2 < p[1] ||
+                  p[1] + p[3] + 2 < y,
+              )
+            )
+              ok = [x, y, w, h];
+          }
+          if (ok) {
+            placed.push(ok);
+            out[i] = { x: ok[0], y: ok[1], k: fs / BASE };
+          }
+        });
+        return out;
+      }
+      function apply() {
+        const L = layout();
+        btns.forEach((b, i) => {
+          const p = L[i],
+            was = !b.classList.contains('is-out');
+          b.style.transitionDelay = rm ? '0s' : (i % 7) * 0.025 + 's';
+          if (p) {
+            if (!was && !rm) {
+              b.style.transition = 'none';
+              b.style.transform =
+                'translate(' +
+                (p.x + 20 * p.k) +
+                'px,' +
+                (p.y + 12 * p.k) +
+                'px) scale(' +
+                p.k * 0.2 +
+                ')';
+              void b.offsetWidth;
+              b.style.transition = '';
+            }
+            b.classList.remove('is-out');
+            b.style.transform =
+              'translate(' +
+              p.x.toFixed(1) +
+              'px,' +
+              p.y.toFixed(1) +
+              'px) scale(' +
+              p.k.toFixed(3) +
+              ')';
+            b.tabIndex = 0;
+            b.setAttribute('aria-label', data[i].name + '，' + data[i].count + ' 篇文章');
+          } else {
+            b.classList.add('is-out');
+            b.tabIndex = -1;
+            const prev = POS[i];
+            if (was && prev)
+              b.style.transform =
+                'translate(' +
+                (prev.x + 20 * prev.k) +
+                'px,' +
+                (prev.y + 10 * prev.k) +
+                'px) scale(' +
+                (prev.k * 0.3).toFixed(3) +
+                ')';
+          }
+        });
+        POS = L;
+      }
+      function setHov(h: { w?: number; c?: number } | null) {
+        hov = h;
+        cloud.classList.toggle('is-f', !!h);
+        const cat = h ? (h.c != null ? h.c : data[h.w!].group) : -1;
+        btns.forEach((b, i) =>
+          b.classList.toggle('is-hl', data[i].group === cat),
+        );
+        if (lg)
+          Array.from(lg.querySelectorAll('button')).forEach((lb, i) =>
+            lb.classList.toggle('g-hov', !!h && h.c === i),
+          );
+        if (!h) {
+          info.textContent = '悬停词语或分组圆点查看详情，点击标签进入文章列表';
+          return;
+        }
+        if (h.c != null) {
+          info.textContent = `${groupNames[h.c] || '分组'} · 共 ${groupSums[h.c] || 0} 篇相关文章`;
+          return;
+        }
+        const w = data[h.w!];
+        info.textContent = `${w.name} · ${w.count} 篇文章`;
+      }
+      btns.forEach((b, i) => {
+        on(b, 'pointerenter', () => setHov({ w: i }));
+        on(b, 'pointerleave', () => setHov(null));
+        on(b, 'focus', () => setHov({ w: i }));
+        on(b, 'blur', () => setHov(null));
+        on(b, 'click', () => {
+          window.location.assign(data[i].href);
+        });
+      });
+      if (lg)
+        Array.from(lg.querySelectorAll<HTMLButtonElement>('button')).forEach(
+          (lb, i) => {
+            on(lb, 'pointerenter', () => setHov({ c: i }));
+            on(lb, 'pointerleave', () => setHov(null));
+            on(lb, 'focus', () => setHov({ c: i }));
+            on(lb, 'blur', () => setHov(null));
+            on(lb, 'click', () => {
+              const href = lb.dataset.href;
+              if (href) window.location.assign(href);
+            });
+          },
+        );
+      mos.forEach((m, i) => {
+        on(m, 'click', () => {
+          mode = i;
+          mos.forEach((x, j) => {
+            x.classList.toggle('is-on', j === i);
+            x.setAttribute('aria-pressed', String(j === i));
+          });
+          apply();
+          if (hov) setHov(hov);
+        });
+      });
+      apply();
+      setHov(null);
+      let resizeRaf = 0;
+      if (window.ResizeObserver) {
+        let rw = ws.clientWidth;
+        const ro = new ResizeObserver(() => {
+          if (Math.abs(ws.clientWidth - rw) < 4) return;
+          rw = ws.clientWidth;
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(() => apply());
+        });
+        ro.observe(cloud);
+        cleanups.push(() => {
+          ro.disconnect();
+          if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        });
+      }
+      if (document.fonts && document.fonts.ready)
+        document.fonts.ready.then(() => {
+          if (root.isConnected) apply();
+        });
+    }
+
+    // Term page: #019 chips (MAX 5) + #092 search -> intersect filter & #092 suggestions.
+    const termSearch = root.querySelector<HTMLInputElement>(
+      '[data-term-search]',
+    );
+    if (termSearch) {
+      const chipRoot = root.querySelector<HTMLElement>('[data-tax-019]');
+      const chips = chipRoot
+        ? Array.from(
+            chipRoot.querySelectorAll<HTMLButtonElement>('[data-tag-chip]'),
+          )
+        : [];
+      const MAX = 5;
+      const dots = chipRoot
+        ? Array.from(chipRoot.querySelectorAll('.u019-dots i'))
+        : [];
+      const nEl = chipRoot?.querySelector<HTMLElement>('.u019-n');
+      const msgEl = chipRoot?.querySelector<HTMLElement>('[data-chip-msg]');
+      const clearBtn = root.querySelector<HTMLButtonElement>(
+        '[data-term-clear]',
+      );
+      const countEl = root.querySelector<HTMLElement>('[data-term-count]');
+      const cards = Array.from(
+        root.querySelectorAll<HTMLElement>('[data-post-card]'),
+      );
+      const grid = root.querySelector<HTMLElement>('.tax-post-grid');
+      const none = root.querySelector<HTMLElement>('[data-term-none]');
+      const sgs = root.querySelector<HTMLElement>('[data-term-suggest]');
+      let warnTimer = 0;
+
+      const selectedTags = () =>
+        chips
+          .filter((c) => c.getAttribute('aria-pressed') === 'true')
+          .map((c) => c.dataset.tagChip || '');
+
+      function render() {
+        const sel = selectedTags();
+        const q = (termSearch!.value || '').trim().toLowerCase();
+        if (nEl) nEl.textContent = `${sel.length}/${MAX}`;
+        dots.forEach((d, i) => d.classList.toggle('on', i < sel.length));
+        if (chipRoot && !chipRoot.classList.contains('is-warn') && msgEl)
+          msgEl.textContent =
+            sel.length === MAX
+              ? '已经选满 5 个标签，再勾选前请先取消一个'
+              : sel.length
+                ? `已选 ${sel.length} 个标签，按交集筛选`
+                : '';
+        if (clearBtn) clearBtn.hidden = !q;
+        let shown = 0;
+        cards.forEach((card) => {
+          let cardTags: string[] = [];
+          try {
+            cardTags = JSON.parse(card.dataset.tags || '[]');
+          } catch {
+            cardTags = [];
+          }
+          const okTag = sel.every((t) => cardTags.includes(t));
+          const okQ =
+            !q || (card.dataset.search || '').toLowerCase().includes(q);
+          const ok = okTag && okQ;
+          card.hidden = !ok;
+          if (ok) shown++;
+        });
+        if (countEl) countEl.textContent = `显示 ${shown} / ${cards.length} 篇`;
+        if (none) none.hidden = shown > 0;
+        if (grid) grid.hidden = shown === 0;
+        if (sgs && shown === 0) {
+          sgs.innerHTML = '';
+          const addRelax = (label: string, fn: () => void) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'u092-sg';
+            b.innerHTML =
+              '<s></s><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+            b.querySelector('s')!.textContent = '放宽';
+            b.querySelector('span')!.textContent = label;
+            b.addEventListener('click', fn);
+            sgs!.appendChild(b);
+          };
+          for (const t of sel)
+            addRelax(`取消标签「${t}」`, () => {
+              const chip = chips.find((c) => c.dataset.tagChip === t);
+              if (chip) chip.setAttribute('aria-pressed', 'false');
+              render();
+            });
+          if (q)
+            addRelax('清空搜索关键词', () => {
+              termSearch!.value = '';
+              render();
+            });
+          if (!sel.length && !q)
+            addRelax('重置全部筛选', () => render());
+        }
+      }
+
+      chips.forEach((c) => {
+        on(c, 'click', () => {
+          const onChip = c.getAttribute('aria-pressed') === 'true';
+          if (!onChip && selectedTags().length >= MAX) {
+            c.classList.remove('is-no');
+            void c.offsetWidth;
+            c.classList.add('is-no');
+            if (chipRoot) {
+              chipRoot.classList.remove('is-warn');
+              void chipRoot.offsetWidth;
+              chipRoot.classList.add('is-warn');
+            }
+            if (msgEl) msgEl.textContent = '最多同时选择 5 个标签';
+            clearTimeout(warnTimer);
+            warnTimer = window.setTimeout(() => {
+              if (root.isConnected) {
+                chipRoot?.classList.remove('is-warn');
+                render();
+              }
+            }, 1600);
+            return;
+          }
+          c.setAttribute('aria-pressed', String(!onChip));
+          render();
+        });
+      });
+      on(termSearch, 'input', render);
+      on(termSearch, 'search', render);
+      if (clearBtn)
+        on(clearBtn, 'click', () => {
+          termSearch.value = '';
+          render();
+          termSearch.focus();
+        });
+      render();
+      cleanups.push(() => clearTimeout(warnTimer));
+    }
+
+    const onBeforeSwap = () => {
+      cleanups.forEach((fn) => fn());
+      delete root.dataset.taxReady;
+      document.removeEventListener('astro:before-swap', onBeforeSwap);
+    };
+    document.addEventListener('astro:before-swap', onBeforeSwap);
+  }
+
+  const initAll = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-tax-page]')
+      .forEach(initTaxonomyPage);
+  };
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>
+
+<style is:global>
+  .taxon-main.layout {
+    display: block;
+    padding-top: clamp(20px, 3.4vw, 40px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .taxon-page {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    color: var(--ux-ink);
+    font-family: inherit;
+  }
+  .taxon-page b,
+  .taxon-page strong {
+    color: var(--ux-ink);
+  }
+  .taxon-page a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Borderless editorial header (no AI card box) */
+  .taxon-hero {
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--ux-line);
+  }
+  .taxon-eyebrow {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ux-ink-3);
+  }
+  .taxon-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .taxon-title {
+    margin: 0;
+    font-size: clamp(30px, 4.6vw, 46px);
+    line-height: 1.15;
+    font-weight: 850;
+    letter-spacing: -0.035em;
+  }
+  .taxon-total {
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ux-ink-2);
+  }
+  .taxon-lead {
+    margin: 12px 0 0;
+    max-width: 68ch;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ux-ink-2);
+  }
+
+  .tax-section {
+    margin-top: 26px;
+  }
+
+  /* ---------- #416 Tabs (thumb + jelly motion preserved, panel box omitted) ---------- */
+  .tax-tabs.u416 {
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: 20px;
+  }
+  .tax-tabs .u416-tl {
+    position: relative;
+    display: flex;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+  }
+  .tax-tabs .u416-th {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: var(--l, 4px);
+    right: var(--r, 4px);
+    border-radius: 10px;
+    background: var(--ux-surface);
+    box-shadow:
+      0 0 0 1px var(--ux-line),
+      0 1px 2px var(--ux-shadow),
+      0 6px 14px -8px var(--ux-shadow-strong);
+    transition:
+      left var(--tl, 0.5s) cubic-bezier(0.3, 1.25, 0.45, 1),
+      right var(--tr, 0.5s) cubic-bezier(0.3, 1.25, 0.45, 1);
+  }
+  .tax-tabs .u416-tab {
+    position: relative;
+    z-index: 1;
+    width: 104px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ux-ink-3);
+    transition: color 0.25s;
+    cursor: pointer;
+  }
+  .tax-tabs .u416-tab:hover {
+    color: var(--ux-ink-2);
+  }
+  .tax-tabs .u416-tab[aria-selected='true'] {
+    color: var(--ux-ink);
+  }
+  .tax-tabs .u416-tab:focus-visible {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- #228 cursor-lit cards (surface & ink tokenized for light/dark) ---------- */
+  .tax-228.u228 {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ux-ink);
+    padding: 0;
+    --o: 0;
+  }
+  .tax-cat-grid.u228-gd {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-rows: none;
+    gap: 14px;
+    height: auto;
+    margin-top: 18px;
+  }
+  .tax-post-grid.u228-gd {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-rows: none;
+    gap: 14px;
+    height: auto;
+    margin-top: 18px;
+  }
+  .tax-228 .u228-c {
+    position: relative;
+    min-width: 0;
+    border-radius: 18px;
+    padding: 1.5px;
+    background:
+      radial-gradient(
+        160px circle at var(--cx) var(--cy),
+        rgba(132, 94, 247, calc(var(--o) * 1)),
+        rgba(77, 171, 247, calc(var(--o) * 0.5)) 40%,
+        transparent 70%
+      ),
+      var(--ux-line-2);
+    transition: opacity 0.25s ease;
+  }
+  .tax-228 .u228-c[hidden] {
+    display: none !important;
+  }
+  .tax-228 .u228-in {
+    position: relative;
+    height: 100%;
+    border-radius: 16.5px;
+    background:
+      radial-gradient(
+        220px circle at var(--cx) var(--cy),
+        rgba(132, 94, 247, calc(var(--o) * 0.14)),
+        transparent 60%
+      ),
+      var(--ux-surface);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    color: var(--ux-ink);
+  }
+  .tax-228 .u228-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--ux-surface-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+    color: var(--ux-accent);
+  }
+  .tax-ic-svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tax-ic-sm {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tax-cat-a {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    min-width: 0;
+  }
+  .tax-cat-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tax-cat-no {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ux-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tax-cat-num {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--ux-accent);
+    background: var(--ux-accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .tax-228 .u228-in b.tax-cat-name {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ux-ink);
+  }
+  .tax-cat-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 60px;
+    min-width: 0;
+  }
+  .tax-cat-pitem {
+    font-size: 12.5px;
+    color: var(--ux-ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tax-cat-pitem::before {
+    content: '· ';
+    color: var(--ux-ink-3);
+  }
+  .tax-cat-go {
+    margin-top: auto;
+    padding-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--ux-ink-3);
+    transition: color 0.25s;
+  }
+  .u228-c:hover .tax-cat-go {
+    color: var(--ux-accent);
+  }
+
+  /* ---------- #092 search & empty state ---------- */
+  .tax-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .tax-search.u092-q {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(100%, 380px);
+    height: 44px;
+    flex: none;
+    padding: 0 6px 0 14px;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+    transition: box-shadow 0.2s;
+  }
+  .tax-search.u092-q:focus-within {
+    box-shadow: inset 0 0 0 2px var(--ux-accent);
+  }
+  .tax-search .u092-q > svg,
+  .tax-search.u092-q > svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: var(--ux-ink-3);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .tax-search .u092-in {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ux-ink);
+  }
+  .tax-search .u092-in:focus-visible {
+    outline: none;
+  }
+  .tax-search .u092-in::placeholder {
+    color: var(--ux-ink-3);
+  }
+  .tax-search .u092-x {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--ux-ink-3);
+    cursor: pointer;
+  }
+  .tax-search .u092-x:hover {
+    color: var(--ux-ink);
+    background: var(--ux-surface-3);
+  }
+  .tax-search .u092-x svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .tax-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tax-none.u092-none {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 44px 16px 24px;
+  }
+  .tax-none[hidden] {
+    display: none !important;
+  }
+  .tax-none .u092-art {
+    width: 150px;
+    height: 92px;
+  }
+  .tax-none .u092-art svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .tax-none .u092-shelf {
+    stroke: var(--ux-line-2);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 2 9;
+  }
+  .tax-none .u092-lens {
+    animation: u092-scan 3.6s ease-in-out infinite;
+  }
+  @keyframes u092-scan {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0);
+    }
+    25% {
+      transform: translate(46px, 10px) rotate(8deg);
+    }
+    75% {
+      transform: translate(22px, -6px) rotate(-6deg);
+    }
+  }
+  .tax-none .u092-lens circle {
+    fill: color-mix(in srgb, var(--ux-accent) 12%, transparent);
+    stroke: var(--ux-ink);
+    stroke-width: 5;
+  }
+  .tax-none .u092-lens path {
+    stroke: var(--ux-ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .tax-none .u092-lens .gl {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: 0.7;
+    stroke-width: 3;
+  }
+  .tax-none .u092-nt {
+    margin: 10px 0 0;
+    font-size: 16.5px;
+    font-weight: 850;
+    color: var(--ux-ink);
+  }
+  .tax-none .u092-ns {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ux-ink-3);
+  }
+  .tax-none .u092-sgs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(100%, 380px);
+    margin-top: 16px;
+  }
+  .tax-none .u092-sgs.pop {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .tax-none .u092-sg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ux-surface-2);
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ux-ink);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .tax-none .u092-sgs.pop .u092-sg {
+    width: auto;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+  }
+  .tax-none .u092-sg:hover {
+    background: var(--ux-surface-3);
+  }
+  .tax-none .u092-sg s {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--ux-surface);
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--ux-danger);
+    font-size: 12px;
+    color: var(--ux-ink-2);
+  }
+  .tax-none .u092-sg span {
+    flex: 1;
+    text-align: left;
+  }
+  .tax-none .u092-sg svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- #399 word cloud (fluid canvas, box computed from layout) ---------- */
+  .tax-399.u399 {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    border-radius: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--ux-ink);
+    box-shadow: none;
+    border-top: 1px solid var(--ux-line);
+    border-bottom: 1px solid var(--ux-line);
+  }
+  .tax-399 .u399-hd {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 2;
+  }
+  .tax-399 .u399-hd b {
+    font-size: 13.5px;
+    font-weight: 850;
+    color: var(--ux-ink);
+  }
+  .tax-399 .u399-sg {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--ux-surface-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+  }
+  .tax-399 .u399-mo {
+    border: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: none;
+    color: var(--ux-ink-2);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tax-399 .u399-mo.is-on {
+    background: var(--ux-ink);
+    color: var(--ux-surface);
+  }
+  .tax-399 .u399-mo:focus-visible {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 2px;
+  }
+  .tax-399 .u399-ws {
+    position: absolute;
+    inset: 0;
+  }
+  .tax-399 .u399-w {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    font-size: 34px;
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--c);
+    cursor: pointer;
+    transform-origin: 0 0;
+    transition:
+      transform 0.75s cubic-bezier(0.3, 1.15, 0.4, 1),
+      opacity 0.4s;
+    will-change: transform;
+  }
+  .tax-399 .u399-w.is-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tax-399 .u399-w:focus-visible {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .tax-399.is-f .u399-w {
+    opacity: 0.14;
+  }
+  .tax-399.is-f .u399-w.is-hl {
+    opacity: 1;
+  }
+  .tax-399.is-f .u399-w.is-out {
+    opacity: 0;
+  }
+  .tax-399 .u399-ft {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .tax-399 .u399-ft .u399-lg {
+    pointer-events: auto;
+  }
+  .tax-399 .u399-in {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: normal;
+  }
+  .tax-399 .u399-lg {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 8px;
+  }
+  .tax-399 .u399-lg button {
+    border: 0;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: none;
+    color: var(--ux-ink-2);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .tax-399 .u399-lg button:hover,
+  .tax-399 .u399-lg button.g-hov,
+  .tax-399 .u399-lg button:focus-visible {
+    background: var(--ux-surface-2);
+    outline: none;
+  }
+  .tax-399 .u399-lg i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  /* ---------- Term page ---------- */
+  .tax-term-bar {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tax-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    width: fit-content;
+  }
+  .tax-back:hover {
+    color: var(--ux-accent);
+  }
+  .tax-sibling {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .tax-sib-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 650;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+    transition: background 0.2s, color 0.2s;
+  }
+  .tax-sib-link em {
+    font-style: normal;
+    font-size: 11px;
+    opacity: 0.65;
+  }
+  .tax-sib-link:hover {
+    color: var(--ux-ink);
+    background: var(--ux-surface-3);
+  }
+  .tax-sib-link.is-current {
+    background: var(--ux-ink);
+    color: var(--ux-page);
+  }
+
+  /* ---------- #019 chips (motion values preserved; list height auto) ---------- */
+  .tax-019.u019 {
+    position: relative;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  .tax-019 .u019-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tax-019 .u019-head b {
+    display: block;
+    font-size: 17px;
+    font-weight: 780;
+    letter-spacing: -0.03em;
+    color: var(--ux-ink);
+  }
+  .tax-019 .u019-head small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--ux-ink-3);
+  }
+  .tax-019 .u019-cnt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s var(--ux-ease);
+  }
+  .tax-019 .u019-dots {
+    display: flex;
+    gap: 3px;
+  }
+  .tax-019 .u019-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ux-line-2);
+    transition:
+      background-color 0.3s var(--ux-ease),
+      transform 0.4s var(--ux-spring);
+  }
+  .tax-019 .u019-dots i.on {
+    background: var(--ux-accent);
+    transform: scale(1.15);
+  }
+  .tax-019.is-warn .u019-cnt {
+    color: var(--ux-danger);
+    animation: u019-flash 0.5s var(--ux-ease);
+  }
+  @keyframes u019-flash {
+    30% {
+      transform: scale(1.08);
+    }
+  }
+  .tax-019 .u019-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px;
+    height: auto;
+  }
+  .tax-019 .u019-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ux-surface);
+    color: var(--ux-ink-2);
+    font-size: 14px;
+    font-weight: 640;
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    cursor: pointer;
+    transition:
+      background-color 0.35s var(--ux-ease),
+      color 0.3s var(--ux-ease),
+      box-shadow 0.3s var(--ux-ease),
+      padding 0.45s var(--ux-spring),
+      transform 0.4s var(--ux-spring);
+  }
+  .tax-019 .u019-chip:hover {
+    color: var(--ux-ink);
+    box-shadow: inset 0 0 0 1px var(--ux-ink-3);
+  }
+  .tax-019 .u019-chip:active {
+    transform: scale(0.94);
+  }
+  .tax-019 .u019-chip:focus-visible {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 3px;
+  }
+  .tax-019 .u019-chip i {
+    display: grid;
+    place-items: center;
+    width: 0;
+    height: 18px;
+    margin-right: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      width 0.45s var(--ux-spring),
+      margin 0.45s var(--ux-spring),
+      opacity 0.25s var(--ux-ease);
+  }
+  .tax-019 .u019-chip i svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tax-019 .u019-chip[aria-pressed='true'] {
+    background: var(--ux-ink);
+    color: var(--ux-page);
+    box-shadow: 0 10px 18px -12px var(--ux-shadow-strong);
+    padding-left: 12px;
+  }
+  .tax-019 .u019-chip[aria-pressed='true'] i {
+    width: 18px;
+    margin-right: 6px;
+    opacity: 1;
+  }
+  .tax-019 .u019-chip.is-no {
+    animation: u019-no 0.4s var(--ux-ease);
+  }
+  @keyframes u019-no {
+    20% {
+      transform: translateX(-5px);
+    }
+    45% {
+      transform: translateX(4px);
+    }
+    70% {
+      transform: translateX(-2px);
+    }
+  }
+  .tax-019 .u019-msg {
+    min-height: 20px;
+    height: auto;
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--ux-ink-3);
+    transition: color 0.3s var(--ux-ease);
+  }
+  .tax-019.is-warn .u019-msg {
+    color: var(--ux-danger);
+  }
+
+  .tax-term-toolbar {
+    padding-top: 18px;
+    border-top: 1px solid var(--ux-line);
+  }
+  .tax-post-a {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-width: 0;
+  }
+  .tax-post-cover {
+    display: block;
+    height: 136px;
+    margin: -4px -6px 4px;
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--ux-surface-2);
+  }
+  .tax-post-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s var(--ux-ease);
+  }
+  .u228-c:hover .tax-post-cover img {
+    transform: scale(1.04);
+  }
+  .tax-post-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ux-ink-3);
+  }
+  .tax-228 .u228-in b.tax-post-title {
+    margin-top: 0;
+    font-size: 16.5px;
+    font-weight: 780;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--ux-ink);
+  }
+  .tax-post-excerpt {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ux-ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tax-post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .tax-post-tags i {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+  }
+
+  @media (max-width: 768px) {
+    .taxon-main.layout {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .tax-cat-grid.u228-gd,
+    .tax-post-grid.u228-gd {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tax-399.u399 {
+      height: 390px;
+    }
+    .tax-tabs .u416-tab {
+      width: 96px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tax-tabs .u416-th {
+      transition: none !important;
+    }
+    .tax-399 .u399-w {
+      transition: none !important;
+    }
+  }
+</style>

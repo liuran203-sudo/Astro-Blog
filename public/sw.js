@@ -1,13 +1,13 @@
 /* 流然博客 Service Worker：离线壳 + 静态资源缓存。
  * 更新缓存策略或预缓存清单时请同步修改 VERSION。 */
 
-const VERSION = 'v1-2026-12-21';
+const VERSION = 'v2-2027-01-02';
 const PREFIX = 'solitude-';
 const PAGE_CACHE = `${PREFIX}pages-${VERSION}`;
 const ASSET_CACHE = `${PREFIX}assets-${VERSION}`;
 
 const ROOT = new URL('./', self.registration.scope).pathname;
-const PRECACHE_PAGES = [ROOT, `${ROOT}reader/`];
+const PRECACHE_PAGES = [ROOT, `${ROOT}novels/`];
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="zh-CN">
@@ -27,7 +27,7 @@ const OFFLINE_HTML = `<!doctype html>
 <body>
 <main>
   <h1>当前处于离线状态</h1>
-  <p>这篇文章还没有缓存到本地。联网后可以继续阅读，已经访问过的页面和书房里的书仍可离线打开。</p>
+  <p>这个页面还没有缓存到本地。联网后可以继续阅读，已经访问过的页面仍可离线打开。</p>
   <a href="${ROOT}">返回首页</a>
   <button type="button" onclick="location.reload()">重新加载</button>
 </main>

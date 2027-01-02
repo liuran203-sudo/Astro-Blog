@@ -33,12 +33,6 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
   <section class="ux u237 book-head" data-lines={JSON.stringify(headlineCopies)} aria-label="书单概览">
     <div class="book-head-krow">
       <p class="u237-k"><span>BOOKSHELF · 私人书架</span><span>FICTION ARCHIVE</span></p>
-      <div class="library-hero-mark" data-reader-secret aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
-          <path d="M4 5.5v16M8 7h8M8 11h6"></path>
-        </svg>
-      </div>
     </div>
     <h2 class="u237-h">
       <svg class="u237-u" viewBox="0 0 210 22" aria-hidden="true">
@@ -249,39 +243,9 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     <p class="u092-ns" data-empty-sub>去掉下面任意一个筛选条件试试</p>
     <div class="u092-sgs" data-empty-suggestions></div>
   </div>
-
-  <div class="reader-gate" data-reader-gate hidden>
-    <div class="reader-gate-mask" data-reader-cancel></div>
-    <form class="reader-gate-card" data-reader-form>
-      <span class="reader-gate-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect>
-          <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
-          <path d="M12 14.5v2.5"></path>
-        </svg>
-      </span>
-      <h3>书房密钥</h3>
-      <p>输入密钥后进入阅读界面。</p>
-      <input
-        class="reader-gate-input"
-        type="password"
-        data-reader-input
-        placeholder="输入密钥"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <p class="reader-gate-error" data-reader-error role="alert"></p>
-      <div class="reader-gate-actions">
-        <button class="reader-gate-cancel" type="button" data-reader-cancel>取消</button>
-        <button class="reader-gate-submit" type="submit" data-reader-submit>进入</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <script>
-  import { READER_KEY_HASH, READER_PASS_KEY } from '@/lib/reader-access';
-
   type FilterKey = 'category' | 'platform' | 'status';
 
   function setupLibrary(root: HTMLElement) {
@@ -749,88 +713,6 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     syncFavButtons();
     apply();
 
-    // ---------------- Reader secret gate (preserved original behavior) ----------------
-    const secret = root.querySelector<HTMLElement>('[data-reader-secret]');
-    const gate = root.querySelector<HTMLElement>('[data-reader-gate]');
-    const gateForm = root.querySelector<HTMLFormElement>('[data-reader-form]');
-    const gateInput = root.querySelector<HTMLInputElement>('[data-reader-input]');
-    const gateError = root.querySelector<HTMLElement>('[data-reader-error]');
-    const gateSubmit = root.querySelector<HTMLButtonElement>('[data-reader-submit]');
-
-    if (secret && gate && gateForm && gateInput && gateError && gateSubmit) {
-      const REQUIRED_TAPS = 5;
-      const TAP_WINDOW = 1600;
-      let taps = 0;
-      let tapTimer = 0;
-
-      const openGate = () => {
-        gate.hidden = false;
-        gateInput.value = '';
-        gateError.textContent = '';
-        window.setTimeout(() => gateInput.focus(), 60);
-      };
-      const closeGate = () => {
-        gate.hidden = true;
-        taps = 0;
-      };
-
-      on(secret, 'click', () => {
-        taps += 1;
-        window.clearTimeout(tapTimer);
-        tapTimer = window.setTimeout(() => {
-          taps = 0;
-        }, TAP_WINDOW);
-        if (taps >= REQUIRED_TAPS) {
-          taps = 0;
-          window.clearTimeout(tapTimer);
-          openGate();
-        }
-      });
-      listeners.push(() => window.clearTimeout(tapTimer));
-
-      gate.querySelectorAll<HTMLElement>('[data-reader-cancel]').forEach((element) => {
-        on(element, 'click', closeGate);
-      });
-
-      on(gateForm, 'submit', (async (event: Event) => {
-        event.preventDefault();
-        const value = gateInput.value.trim();
-        if (!value) {
-          gateInput.focus();
-          return;
-        }
-        gateSubmit.disabled = true;
-        try {
-          const data = new TextEncoder().encode(value);
-          if (!window.crypto?.subtle) throw new Error('unsupported');
-          const digest = await window.crypto.subtle.digest('SHA-256', data);
-          const hash = [...new Uint8Array(digest)]
-            .map((byte) => byte.toString(16).padStart(2, '0'))
-            .join('');
-          if (hash === READER_KEY_HASH) {
-            try {
-              window.sessionStorage.setItem(READER_PASS_KEY, READER_KEY_HASH);
-            } catch {
-              /* 无法写入时，下一级页面会再要求输入一次 */
-            }
-            gateError.textContent = '';
-            window.location.assign('/reader/');
-            return;
-          }
-          gateError.textContent = '密钥不正确';
-        } catch {
-          gateError.textContent = '当前环境无法校验密钥，请用 https 访问。';
-        } finally {
-          gateSubmit.disabled = false;
-        }
-      }) as EventListener);
-
-      on(document, 'keydown', (event) => {
-        const ke = event as KeyboardEvent;
-        if (ke.key === 'Escape' && !gate.hidden) closeGate();
-      });
-    }
-
     listeners.push(() => {
       root.dataset.libReady = 'false';
     });
@@ -1035,33 +917,6 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .library-lx .library-hero-mark {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    color: var(--ux-ink-3);
-    border-radius: 8px;
-    cursor: default;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    transition: color 0.3s, background-color 0.3s;
-  }
-  .library-lx .library-hero-mark:hover {
-    color: var(--ux-accent);
-    background: color-mix(in srgb, var(--ux-accent) 10%, transparent);
-  }
-  .library-lx .library-hero-mark svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   /* Toolbar (hairline separated, no outer card box) */
   .library-lx .library-toolbar {
     margin-top: 18px;
@@ -1735,108 +1590,6 @@ const countFor = (type: 'category' | 'platform' | 'status', value: string) =>
       opacity: 0;
       transform: translateY(14px) scale(0.95);
     }
-  }
-
-  /* Reader secret modal (original visual language preserved) */
-  .library-lx .reader-gate {
-    position: fixed;
-    inset: 0;
-    z-index: 140;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-  }
-  .library-lx .reader-gate[hidden] {
-    display: none !important;
-  }
-  .library-lx .reader-gate-mask {
-    position: absolute;
-    inset: 0;
-    background: rgba(10, 12, 24, 0.52);
-    backdrop-filter: blur(5px);
-  }
-  .library-lx .reader-gate-card {
-    position: relative;
-    z-index: 1;
-    width: min(100%, 360px);
-    padding: 26px 24px 22px;
-    border-radius: 20px;
-    background: var(--ux-surface);
-    color: var(--ux-ink);
-    box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.4);
-    text-align: center;
-  }
-  .library-lx .reader-gate-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    color: var(--ux-accent);
-    background: color-mix(in srgb, var(--ux-accent) 12%, transparent);
-  }
-  .library-lx .reader-gate-icon svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .library-lx .reader-gate-card h3 {
-    margin-top: 10px !important;
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--ux-ink);
-  }
-  .library-lx .reader-gate-card p {
-    margin: 6px 0 0;
-    font-size: 12.5px;
-    color: var(--ux-ink-2);
-  }
-  .library-lx .reader-gate-input {
-    width: 100%;
-    height: 42px;
-    margin-top: 14px;
-    padding: 0 12px;
-    border: 1px solid var(--ux-line-2);
-    border-radius: 11px;
-    background: var(--ux-surface-2);
-    color: var(--ux-ink);
-    font-size: 14px;
-  }
-  .library-lx .reader-gate-input:focus {
-    outline: none;
-    border-color: var(--ux-accent);
-  }
-  .library-lx .reader-gate-card p.reader-gate-error {
-    min-height: 20px;
-    margin-top: 6px;
-    color: var(--ux-danger);
-    font-size: 12px;
-  }
-  .library-lx .reader-gate-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 6px;
-  }
-  .library-lx .reader-gate-actions button {
-    height: 36px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .library-lx .reader-gate-cancel {
-    background: var(--ux-surface-2);
-    color: var(--ux-ink-2);
-  }
-  .library-lx .reader-gate-submit {
-    background: var(--ux-accent);
-    color: #fff;
   }
 
   @media (max-width: 720px) {

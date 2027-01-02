@@ -12,6 +12,10 @@ import Taxonomy from '@/components/views/Taxonomy.astro';
 import Series from '@/components/views/Series.astro';
 import Page from '@/components/views/Page.astro';
 import Redirect from '@/components/views/Redirect.astro';
+import NovelShelf from '@/components/novels/NovelShelf.astro';
+import NovelBookDetail from '@/components/novels/NovelBookDetail.astro';
+import NovelChapterView from '@/components/novels/NovelChapter.astro';
+import { getNovelBooks } from '@/lib/novels';
 
 interface Props {
   route: Route;
@@ -24,6 +28,23 @@ if (fullEntry && !fullEntry.filePath?.endsWith('.mdx') && !fullEntry.rendered)
 const result = fullEntry ? await render(fullEntry) : null;
 const Content = result?.Content;
 const headings = result?.headings ?? [];
+const isNovelRoute =
+  route.kind === 'novels' ||
+  route.kind === 'novelBook' ||
+  route.kind === 'novelChapter';
+const novelBooks = isNovelRoute ? await getNovelBooks() : [];
+const novelBook =
+  route.novelSlug !== undefined
+    ? novelBooks.find((b) => b.slug === route.novelSlug)
+    : undefined;
+const novelChapterIdx = novelBook
+  ? novelBook.chapters.findIndex((c) => c.slug === route.novelChapterSlug)
+  : -1;
+const novelChapterEntry = route.novelEntry;
+const novelResult =
+  route.kind === 'novelChapter' && novelChapterEntry
+    ? await render(novelChapterEntry)
+    : null;
 const p: import('@/types/page').PageMetadata = route.entry?.data ?? {};
 const type = route.kind === 'home' ? 'solitude' : (route.type ?? route.kind);
 const post = route.kind === 'post' ? (route.entry as Post) : undefined;
@@ -71,6 +92,41 @@ const feed =
 
 {route.kind === 'redirect' ? (
   <Redirect route={route} />
+) : route.kind === 'novels' ? (
+  <Base
+    title="小说"
+    description="原创小说书架与在线阅读目录"
+    type="novels"
+    page={{ comment: false, toc: false }}
+    toc={false}
+  >
+    <NovelShelf books={novelBooks} />
+  </Base>
+) : route.kind === 'novelBook' && novelBook ? (
+  <Base
+    title={`${novelBook.title} · 目录`}
+    description={novelBook.description}
+    type="novels"
+    page={{ comment: false, toc: false }}
+    toc={false}
+  >
+    <NovelBookDetail book={novelBook} />
+  </Base>
+) : route.kind === 'novelChapter' && novelBook && novelChapterIdx >= 0 && novelResult ? (
+  <Base
+    title={`${novelChapterEntry!.data.title} - ${novelBook.title}`}
+    description={novelChapterEntry!.data.description ?? novelBook.description}
+    type="novels"
+    page={{ comment: false, toc: false, right_menu: false }}
+    toc={false}
+  >
+    <NovelChapterView
+      book={novelBook}
+      index={novelChapterIdx}
+      entry={novelChapterEntry!}
+      Content={novelResult.Content}
+    />
+  </Base>
 ) : (
   <Base
     title={route.title}

@@ -1,0 +1,902 @@
+---
+// Lucian UX/UI Prompt #002 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#002
+// Lucian UX/UI Prompt #092 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#092
+import Icon from '@/components/Icon.astro';
+import NovelCover from '@/components/novels/NovelCover.astro';
+import { url, dateLabel } from '@/lib/site';
+import type { NovelBook } from '@/lib/novels';
+
+interface Props {
+  book: NovelBook;
+}
+const { book } = Astro.props;
+
+const first = book.chapters[0];
+const firstPath = first ? url(first.path) : url('/novels/');
+const readMinutes = Math.max(1, Math.round(book.totalWords / 450));
+const sortedTags = book.tags.slice(0, 8);
+---
+
+<main class="layout hide-aside novel-book-main" id="content-inner">
+  <div
+    class="novel-book-page ux"
+    data-novel-book
+    data-book-slug={book.slug}
+  >
+    <nav class="nv-crumb" aria-label="面包屑导航">
+      <a href={url('/novels/')}>小说</a>
+      <span>/</span>
+      <span class="nv-crumb-cur">{book.title}</span>
+    </nav>
+
+    <section class="nv-book-hero">
+      <a class="nv-hero-cover" href={firstPath} aria-label={`开始阅读《${book.title}》`}>
+        <NovelCover book={book} eager />
+      </a>
+      <div class="nv-hero-info">
+        <div class="nv-hero-badges">
+          <span class="nv-badge status" data-status={book.status}>{book.status}</span>
+          <span class="nv-badge">{book.genre}</span>
+          {sortedTags.map((t) => <span class="nv-badge tag"># {t}</span>)}
+        </div>
+        <h1 class="nv-book-title">{book.title}</h1>
+        <p class="nv-book-author">
+          {book.author} 著 · 共 {book.chapters.length} 章 · 约 {book.totalWords.toLocaleString('zh-CN')} 字
+        </p>
+        <p class="nv-book-desc">{book.description}</p>
+
+        <div class="nv-hero-cta">
+          <div class="ux u002 nv-002" data-nv-002 data-state="idle">
+            <span class="u002-glow" aria-hidden="true" />
+            <div class="u002-mag">
+              <a
+                class="u002-btn"
+                href={firstPath}
+                data-start-link
+                data-ch-title={first?.title ?? ''}
+              >
+                <span class="u002-fill" aria-hidden="true" />
+                <span class="u002-txt">
+                  <span data-start-main>开始阅读</span>
+                  <span aria-hidden="true" data-start-sub>第 01 章 · 启程</span>
+                </span>
+                <span class="u002-orb" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+                </span>
+              </a>
+            </div>
+            <span class="u002-live" aria-live="polite" />
+          </div>
+          {book.chapters.length > 1 && (
+            <a class="nv-all-link" href="#nv-chapters">
+              直达章节目录（{book.chapters.length} 章）
+            </a>
+          )}
+        </div>
+
+        <dl class="nv-book-stats">
+          <div>
+            <dt>总章数</dt>
+            <dd>{book.chapters.length} 章</dd>
+          </div>
+          <div>
+            <dt>总字数</dt>
+            <dd>{book.totalWords.toLocaleString('zh-CN')}</dd>
+          </div>
+          <div>
+            <dt>预计通读</dt>
+            <dd>约 {readMinutes} 分钟</dd>
+          </div>
+          {book.updated && (
+            <div>
+              <dt>最近更新</dt>
+              <dd>{dateLabel(book.updated)}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </section>
+
+    <section class="nv-chapters" id="nv-chapters" aria-label="章节目录">
+      <div class="nv-ch-head">
+        <div class="nv-ch-head-title">
+          <h2>章节目录</h2>
+          <span class="nv-ch-count" data-ch-count>
+            显示 {book.chapters.length} / {book.chapters.length} 章
+          </span>
+        </div>
+        {book.chapters.length > 1 && (
+          <div class="u092-q nv-ch-search">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5" />
+              <path d="M12.2 12.2L16 16" />
+            </svg>
+            <input
+              class="u092-in"
+              type="search"
+              placeholder="搜索章节标题或本章简介"
+              autocomplete="off"
+              aria-label="搜索章节"
+              data-ch-search
+            />
+            <button
+              type="button"
+              class="u092-x"
+              hidden
+              data-ch-clear
+              aria-label="清空章节搜索"
+            >
+              <svg viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M3 3l8 8M11 3l-8 8" />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {book.chapters.length > 0 ? (
+        <ol class="nv-ch-list" data-ch-list>
+          {book.chapters.map((ch, i) => (
+            <li
+              class="nv-ch-row"
+              data-ch-row
+              data-ch-key={`${book.slug}/${ch.slug}`}
+              data-search={`${ch.title} ${ch.excerpt}`.toLowerCase()}
+            >
+              <a class="nv-ch-a" href={url(ch.path)}>
+                <span class="nv-ch-no">{String(i + 1).padStart(2, '0')}</span>
+                <span class="nv-ch-mid">
+                  <strong class="nv-ch-title">{ch.title}</strong>
+                  {ch.excerpt && <span class="nv-ch-ex">{ch.excerpt}</span>}
+                </span>
+                <span class="nv-ch-side">
+                  <span class="nv-ch-prog" data-ch-prog />
+                  <span class="nv-ch-meta">
+                    {ch.words > 0 ? `${ch.words} 字` : '正文章节'}
+                    {ch.date ? ` · ${dateLabel(ch.date)}` : ''}
+                  </span>
+                </span>
+                <Icon name="lucide:chevron-right" class="nv-ch-arrow" />
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="nv-ch-empty">这部作品还没有上传章节。</p>
+      )}
+
+      <div class="nv-ch-noresult" data-ch-none hidden>
+        没有匹配的章节，<button type="button" data-ch-reset>清空搜索</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  import { getProgressMap, getLastMap } from '@/lib/novel-storage';
+
+  function initNovelBook(root: HTMLElement) {
+    if (root.dataset.bookReady === '1') return;
+    root.dataset.bookReady = '1';
+    const cleanups: Array<() => void> = [];
+    const on = (el: EventTarget, type: string, fn: (e: Event) => void) => {
+      el.addEventListener(type, fn);
+      cleanups.push(() => el.removeEventListener(type, fn));
+    };
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bookSlug = root.dataset.bookSlug || '';
+
+    // Chapter progress badges + resume target.
+    const progMap = getProgressMap();
+    const lastMap = getLastMap();
+    const rows = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-ch-row]'),
+    );
+    rows.forEach((row) => {
+      const key = row.dataset.chKey || '';
+      const p = progMap[key] ?? 0;
+      const el = row.querySelector<HTMLElement>('[data-ch-prog]');
+      if (!el) return;
+      if (p > 0.985) {
+        el.textContent = '已读';
+        el.classList.add('is-done');
+      } else if (p > 0.03) {
+        el.textContent = `读到 ${Math.round(p * 100)}%`;
+        el.classList.add('is-part');
+      }
+    });
+
+    const startLink = root.querySelector<HTMLAnchorElement>('[data-start-link]');
+    if (startLink && lastMap[bookSlug]) {
+      const target = rows.find(
+        (r) =>
+          r.querySelector<HTMLAnchorElement>('.nv-ch-a')?.getAttribute('href') ===
+          lastMap[bookSlug],
+      );
+      const chLink = target?.querySelector<HTMLAnchorElement>('.nv-ch-a');
+      const chTitle = target?.querySelector('.nv-ch-title')?.textContent?.trim();
+      const chNo = target?.querySelector('.nv-ch-no')?.textContent;
+      if (chLink && chTitle) {
+        startLink.href = chLink.href;
+        const main = startLink.querySelector<HTMLElement>('[data-start-main]');
+        const sub = startLink.querySelector<HTMLElement>('[data-start-sub]');
+        if (main) main.textContent = '继续阅读';
+        if (sub) sub.textContent = `第 ${chNo} 章 · ${chTitle}`;
+      }
+    }
+
+    // #002 magnetic arrow button.
+    const magRoot = root.querySelector<HTMLElement>('[data-nv-002]');
+    if (magRoot && startLink) {
+      const btn = startLink,
+        mag = magRoot.querySelector<HTMLElement>('.u002-mag')!,
+        txt = magRoot.querySelector<HTMLElement>('.u002-txt')!,
+        orb = magRoot.querySelector<HTMLElement>('.u002-orb')!,
+        live = magRoot.querySelector<HTMLElement>('.u002-live')!;
+      let tNav = 0,
+        tReset = 0;
+      on(magRoot, 'pointermove', (e) => {
+        if (rm) return;
+        const pe = e as PointerEvent;
+        const r = btn.getBoundingClientRect(),
+          dx = pe.clientX - (r.left + r.width / 2),
+          dy = pe.clientY - (r.top + r.height / 2),
+          p = Math.max(0, 1 - Math.hypot(dx, dy) / 240);
+        mag.style.translate = `${(dx * 0.12 * p).toFixed(1)}px ${(dy * 0.22 * p).toFixed(1)}px`;
+        txt.style.translate = `${(dx * 0.05 * p).toFixed(1)}px ${(dy * 0.08 * p).toFixed(1)}px`;
+        orb.style.translate = `${(dx * 0.1 * p).toFixed(1)}px ${(dy * 0.14 * p).toFixed(1)}px`;
+      });
+      on(magRoot, 'pointerleave', () => {
+        mag.style.translate = txt.style.translate = orb.style.translate = '0px 0px';
+      });
+      on(btn, 'click', (e) => {
+        const me = e as MouseEvent;
+        if (
+          me.defaultPrevented ||
+          me.button !== 0 ||
+          me.metaKey ||
+          me.ctrlKey ||
+          me.shiftKey ||
+          me.altKey
+        )
+          return;
+        me.preventDefault();
+        const href = btn.getAttribute('href');
+        if (!href) return;
+        clearTimeout(tNav);
+        clearTimeout(tReset);
+        magRoot.dataset.state = 'idle';
+        void btn.offsetWidth;
+        magRoot.dataset.state = 'go';
+        live.textContent = '即将进入章节';
+        tNav = window.setTimeout(
+          () => window.location.assign(href),
+          rm ? 0 : 340,
+        );
+        tReset = window.setTimeout(() => {
+          if (magRoot.isConnected) {
+            magRoot.dataset.state = 'idle';
+            live.textContent = '';
+          }
+        }, rm ? 900 : 1900);
+      });
+      cleanups.push(() => {
+        clearTimeout(tNav);
+        clearTimeout(tReset);
+      });
+    }
+
+    // Chapter keyword filter.
+    const input = root.querySelector<HTMLInputElement>('[data-ch-search]');
+    if (input) {
+      const clearBtn = root.querySelector<HTMLButtonElement>('[data-ch-clear]'),
+        countEl = root.querySelector<HTMLElement>('[data-ch-count]'),
+        none = root.querySelector<HTMLElement>('[data-ch-none]'),
+        list = root.querySelector<HTMLElement>('[data-ch-list]'),
+        reset = root.querySelector<HTMLButtonElement>('[data-ch-reset]');
+      const run = () => {
+        const q = input.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.hidden = !q;
+        let shown = 0;
+        rows.forEach((row) => {
+          const ok = !q || (row.dataset.search || '').includes(q);
+          row.hidden = !ok;
+          if (ok) shown++;
+        });
+        if (countEl)
+          countEl.textContent = `显示 ${shown} / ${rows.length} 章`;
+        if (none) none.hidden = shown > 0;
+        if (list) list.hidden = shown === 0;
+      };
+      on(input, 'input', run);
+      on(input, 'search', run);
+      if (clearBtn)
+        on(clearBtn, 'click', () => {
+          input.value = '';
+          run();
+          input.focus();
+        });
+      if (reset)
+        on(reset, 'click', () => {
+          input.value = '';
+          run();
+          input.focus();
+        });
+    }
+
+    // Persist last visited chapter when a chapter link is clicked (fallback to chapter page tracker too).
+    const onBeforeSwap = () => {
+      cleanups.forEach((fn) => fn());
+      delete root.dataset.bookReady;
+      document.removeEventListener('astro:before-swap', onBeforeSwap);
+    };
+    document.addEventListener('astro:before-swap', onBeforeSwap);
+  }
+
+  const initAll = () =>
+    document
+      .querySelectorAll<HTMLElement>('[data-novel-book]')
+      .forEach(initNovelBook);
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>
+
+<style is:global>
+  .novel-book-main.layout {
+    display: block;
+    padding-top: clamp(20px, 3.4vw, 40px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .novel-book-page {
+    width: min(100%, 980px);
+    margin: 0 auto;
+    font-family: inherit;
+  }
+  .novel-book-page a {
+    text-decoration: none;
+  }
+  .novel-book-page b,
+  .novel-book-page strong {
+    color: var(--ux-ink);
+  }
+  .nv-crumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ux-ink-3);
+  }
+  .nv-crumb a {
+    color: var(--ux-ink-2);
+  }
+  .nv-crumb a:hover {
+    color: var(--ux-accent);
+  }
+  .nv-crumb-cur {
+    color: var(--ux-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 26ch;
+  }
+
+  .nv-book-hero {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--ux-line);
+  }
+  .nv-hero-cover {
+    display: block;
+    height: 300px;
+    border-radius: 10px 16px 16px 10px;
+    overflow: hidden;
+    box-shadow:
+      -12px 20px 34px -18px rgba(0, 0, 0, 0.48),
+      0 0 0 1px var(--ux-line);
+    transition:
+      transform 0.5s var(--ux-ease),
+      box-shadow 0.5s var(--ux-ease);
+  }
+  .nv-hero-cover:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow:
+      -14px 24px 38px -18px rgba(0, 0, 0, 0.52),
+      0 0 0 1px var(--ux-line-2);
+  }
+  .nv-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .nv-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 25px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 750;
+    background: var(--ux-surface-2);
+    color: var(--ux-ink-2);
+  }
+  .nv-badge.status {
+    background: var(--ux-accent-soft);
+    color: var(--ux-accent);
+  }
+  .nv-badge.status[data-status='已完结'] {
+    background: color-mix(in srgb, var(--ux-mint) 15%, transparent);
+    color: var(--ux-mint);
+  }
+  .nv-badge.tag {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ux-line-2);
+    color: var(--ux-ink-3);
+  }
+  .nv-book-title {
+    margin: 14px 0 0;
+    font-size: clamp(28px, 4.4vw, 42px);
+    line-height: 1.2;
+    font-weight: 860;
+    letter-spacing: -0.03em;
+    color: var(--ux-ink);
+  }
+  .nv-book-author {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ux-ink-2);
+  }
+  .nv-book-desc {
+    margin: 16px 0 0;
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--ux-ink-2);
+    max-width: 62ch;
+  }
+
+  .nv-hero-cta {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px 22px;
+  }
+  .nv-002.u002 {
+    --bg: #16151b;
+    --fg: #f7f5f0;
+    --blob: linear-gradient(135deg, #8b6cff, #4f8dff 60%, #2fc7b4);
+    position: relative;
+    width: auto;
+    height: auto;
+    display: inline-block;
+  }
+  :root[data-theme='dark'] .nv-002.u002 {
+    --bg: #f4f0e8;
+    --fg: #121117;
+  }
+  .nv-002 .u002-mag {
+    transition: translate 0.9s var(--ux-spring);
+  }
+  .nv-002 .u002-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 70px;
+    padding: 0 10px 0 30px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+    isolation: isolate;
+    text-decoration: none !important;
+    box-shadow:
+      0 24px 40px -24px rgba(40, 24, 110, 0.6),
+      0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent);
+    transition:
+      transform 0.6s var(--ux-spring),
+      box-shadow 0.6s var(--ux-ease);
+  }
+  .nv-002 .u002-btn:hover {
+    box-shadow:
+      0 30px 52px -22px rgba(91, 72, 255, 0.7),
+      0 0 0 1px transparent;
+  }
+  .nv-002 .u002-btn:active {
+    transform: scale(0.96);
+  }
+  .nv-002 .u002-btn:focus-visible {
+    outline: 2px solid var(--ux-accent);
+    outline-offset: 5px;
+  }
+  .nv-002 .u002-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--blob);
+    clip-path: circle(28px at calc(100% - 38px) 50%);
+    transition: clip-path 0.8s var(--ux-ease);
+  }
+  .nv-002 .u002-btn:hover .u002-fill,
+  .nv-002 .u002-btn:focus-visible .u002-fill {
+    clip-path: circle(160% at calc(100% - 38px) 50%);
+  }
+  .nv-002 .u002-txt {
+    position: relative;
+    overflow: hidden;
+    padding: 5px 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    max-width: 280px;
+    transition:
+      translate 0.7s var(--ux-spring),
+      color 0.5s var(--ux-ease);
+  }
+  .nv-002 .u002-btn:hover .u002-txt {
+    color: #fff;
+  }
+  .nv-002 .u002-txt span {
+    display: block;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+      transform 0.6s var(--ux-spring),
+      opacity 0.35s var(--ux-ease);
+  }
+  .nv-002 .u002-txt span + span {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    transform: translateY(130%);
+    opacity: 0;
+    font-size: 15px;
+  }
+  .nv-002[data-state='go'] .u002-txt span:first-child {
+    transform: translateY(-130%);
+    opacity: 0;
+  }
+  .nv-002[data-state='go'] .u002-txt span + span {
+    transform: none;
+    opacity: 1;
+  }
+  .nv-002 .u002-orb {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    overflow: hidden;
+    flex: none;
+    transition: translate 0.7s var(--ux-spring);
+  }
+  .nv-002 .u002-orb svg {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nv-002 .u002-orb svg:last-child {
+    transform: translateX(-46px);
+  }
+  .nv-002[data-state='go'] .u002-orb svg:first-child {
+    animation: u002-out 0.55s var(--ux-ease) forwards;
+  }
+  .nv-002[data-state='go'] .u002-orb svg:last-child {
+    animation: u002-in 0.6s var(--ux-spring) 0.28s forwards;
+  }
+  @keyframes u002-out {
+    to {
+      transform: translateX(46px);
+    }
+  }
+  @keyframes u002-in {
+    to {
+      transform: none;
+    }
+  }
+  .nv-002 .u002-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 300px;
+    height: 110px;
+    margin: -40px 0 0 -150px;
+    border-radius: 50%;
+    background: var(--blob);
+    filter: blur(36px);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.7s var(--ux-ease);
+  }
+  .nv-002:hover .u002-glow {
+    opacity: 0.45;
+  }
+  .nv-002 .u002-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nv-all-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ux-ink-2);
+    border-bottom: 1px solid var(--ux-line-2);
+    padding-bottom: 2px;
+  }
+  .nv-all-link:hover {
+    color: var(--ux-accent);
+  }
+
+  .nv-book-stats {
+    margin: 26px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 34px;
+  }
+  .nv-book-stats div {
+    margin: 0;
+  }
+  .nv-book-stats dt {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ux-ink-3);
+  }
+  .nv-book-stats dd {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 780;
+    color: var(--ux-ink);
+  }
+
+  .nv-chapters {
+    margin-top: 32px;
+  }
+  .nv-ch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .nv-ch-head-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .nv-ch-head-title h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 820;
+    color: var(--ux-ink);
+  }
+  .nv-ch-count {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ux-ink-3);
+  }
+
+  .nv-ch-search.u092-q {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(100%, 300px);
+    height: 40px;
+    padding: 0 6px 0 12px;
+    border-radius: 12px;
+    background: var(--ux-surface-2);
+    box-shadow: inset 0 0 0 1px var(--ux-line);
+    transition: box-shadow 0.2s;
+  }
+  .nv-ch-search.u092-q:focus-within {
+    box-shadow: inset 0 0 0 2px var(--ux-accent);
+  }
+  .nv-ch-search > svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--ux-ink-3);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .nv-ch-search .u092-in {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ux-ink);
+  }
+  .nv-ch-search .u092-in:focus-visible {
+    outline: none;
+  }
+  .nv-ch-search .u092-x {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--ux-ink-3);
+    cursor: pointer;
+  }
+  .nv-ch-search .u092-x svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .nv-ch-list {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+  .nv-ch-list[hidden] {
+    display: none !important;
+  }
+  .nv-ch-row {
+    border-bottom: 1px solid var(--ux-line);
+  }
+  .nv-ch-row[hidden] {
+    display: none !important;
+  }
+  .nv-ch-a {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 8px;
+    border-radius: 10px;
+    transition:
+      background-color 0.25s var(--ux-ease),
+      padding-left 0.35s var(--ux-ease);
+  }
+  .nv-ch-a:hover {
+    background: var(--ux-surface-2);
+    padding-left: 14px;
+  }
+  .nv-ch-no {
+    flex: none;
+    width: 34px;
+    font-size: 14px;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    color: var(--ux-ink-3);
+  }
+  .nv-ch-mid {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .nv-ch-title {
+    font-size: 15.5px;
+    font-weight: 750;
+    color: var(--ux-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nv-ch-ex {
+    font-size: 12.5px;
+    color: var(--ux-ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nv-ch-side {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .nv-ch-meta {
+    font-size: 12px;
+    color: var(--ux-ink-3);
+    white-space: nowrap;
+  }
+  .nv-ch-prog {
+    font-size: 11.5px;
+    font-weight: 750;
+  }
+  .nv-ch-prog.is-done {
+    color: var(--ux-mint);
+  }
+  .nv-ch-prog.is-part {
+    color: var(--ux-accent);
+  }
+  .nv-ch-arrow {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--ux-ink-3);
+    transition:
+      transform 0.3s var(--ux-ease),
+      color 0.2s;
+  }
+  .nv-ch-a:hover .nv-ch-arrow {
+    transform: translateX(3px);
+    color: var(--ux-accent);
+  }
+  .nv-ch-noresult {
+    padding: 24px 0;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ux-ink-2);
+  }
+  .nv-ch-noresult button {
+    border: 0;
+    background: none;
+    color: var(--ux-accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .nv-ch-empty {
+    margin-top: 20px;
+    color: var(--ux-ink-3);
+    font-size: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .novel-book-main.layout {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .nv-book-hero {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .nv-hero-cover {
+      width: 172px;
+      height: 240px;
+    }
+    .nv-ch-a {
+      gap: 12px;
+      padding: 16px 4px;
+    }
+    .nv-ch-meta {
+      display: none;
+    }
+    .nv-002 .u002-txt,
+    .nv-002 .u002-txt span {
+      max-width: 168px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nv-002 .u002-mag,
+    .nv-002 .u002-txt,
+    .nv-002 .u002-orb,
+    .nv-hero-cover {
+      transition: none !important;
+    }
+  }
+</style>

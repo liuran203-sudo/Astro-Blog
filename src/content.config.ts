@@ -35,4 +35,28 @@ export const collections = {
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/pages' }),
     schema: common,
   }),
+  // 原创小说：放在 src/content/novels/<书slug>/<章节>.md，按文件夹聚合成一本书。
+  // 文件名/目录名以 _ 开头（如 _README.md、_模板/）会被忽略，不会发布。
+  novels: defineCollection({
+    loader: glob({
+      pattern: ['**/*.{md,mdx}', '!**/_*.{md,mdx}', '!**/_*/**'],
+      base: './src/content/novels',
+    }),
+    schema: z.object({
+      title: z.string(),
+      book: z.string(),
+      order: z.number().optional(),
+      description: z.string().optional(),
+      genre: z.string().default('原创'),
+      status: z.enum(['连载中', '已完结']).default('连载中'),
+      cover: z.string().optional(),
+      bookDesc: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      date: z.coerce.date().optional(),
+      author: z.string().optional(),
+      draft: z.boolean().default(false),
+      slug: z.string().optional(),
+      bookSlug: z.string().optional(),
+    }),
+  }),
 };
